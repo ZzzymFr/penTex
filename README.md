@@ -510,11 +510,11 @@ Both of these are committed to the repository directly (no Git LFS), so a plain 
 Run these from the repository root. The model and tokenizer paths are resolved relative to the working directory (`Main`, `vital_mini.generate`, `CropScale.DEFAULT_PATH`).
 
 ```bash
-git clone https://github.com/ZzzymFr/team-project.git
+git clone https://github.com/ZzzymFr/penTex.git
 ```
 
 ```bash
-cd team-project
+cd penTex
 ```
 
 ```bash
