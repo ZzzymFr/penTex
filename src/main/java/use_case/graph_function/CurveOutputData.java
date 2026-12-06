@@ -12,7 +12,8 @@ public class CurveOutputData {
     private final double yMin;
     private final double yMax;
     private final List<List<double[][]>> layers;
-    private final List<String> latexes;            // each function on its own, same order as layers   // one per function, each piece {xs, ys}
+    private final List<String> latexes;            // each function on its own, same order as layers   // one per
+    // function, each piece {xs, ys}
     private final List<KeyPointOutputData> keyPoints;
 
     public CurveOutputData(String latex, double xMin, double xMax, double yMin, double yMax,

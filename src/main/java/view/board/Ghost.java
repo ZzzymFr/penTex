@@ -18,15 +18,23 @@ final class Ghost extends JComponent {
     private Rectangle outline;
     private Rectangle previewClip;
 
-    Ghost() { setOpaque(false); }
+    Ghost() {
+        setOpaque(false);
+    }
+
     private Point at;
 
-    void showOutline(Rectangle bounds) { showGraphPreview(null, bounds, null); }
+    void showOutline(Rectangle bounds) {
+        showGraphPreview(null, bounds, null);
+    }
 
     void showGraphPreview(BufferedImage image, Rectangle bounds, Rectangle clip) {
         if (graphThumbnail == image && java.util.Objects.equals(outline, bounds)
-                && java.util.Objects.equals(previewClip, clip)) return;
-        Rectangle before = outline, oldClip = previewClip;
+                && java.util.Objects.equals(previewClip, clip)) {
+            return;
+        }
+        Rectangle before = outline;
+        Rectangle oldClip = previewClip;
         if (image != graphThumbnail || bounds == null || before == null
                 || before.width != bounds.width || before.height != bounds.height) {
             scaledGraphGhost = scaledGhost(image, bounds);
@@ -38,29 +46,39 @@ final class Ghost extends JComponent {
         repaintOutline(outline, previewClip);
     }
 
-    void clearOutline() { showGraphPreview(null, null, null); }
+    void clearOutline() {
+        showGraphPreview(null, null, null);
+    }
 
     private void repaintOutline(Rectangle bounds, Rectangle clip) {
-        if (bounds == null) return;
+        if (bounds == null) {
+            return;
+        }
         Rectangle dirty = new Rectangle(bounds);
         dirty.grow(4, 4);
-        if (clip != null) dirty = dirty.intersection(clip);
-        if (!dirty.isEmpty()) repaint(dirty.x, dirty.y, dirty.width, dirty.height);
+        if (clip != null) {
+            dirty = dirty.intersection(clip);
+        }
+        if (!dirty.isEmpty()) {
+            repaint(dirty.x, dirty.y, dirty.width, dirty.height);
+        }
     }
 
     /** Rasterize the translucent ghost only when its source or dimensions change.
      * Mouse movement at a fixed zoom is then just a clipped image blit.
      */
     private static BufferedImage scaledGhost(BufferedImage source, Rectangle bounds) {
-        if (source == null || bounds == null || bounds.isEmpty()) return null;
+        if (source == null || bounds == null || bounds.isEmpty()) {
+            return null;
+        }
         double fit = Math.min((double) bounds.width / source.getWidth(),
                 (double) bounds.height / source.getHeight());
-        int w = Math.max(1, (int)Math.round(source.getWidth() * fit));
-        int h = Math.max(1, (int)Math.round(source.getHeight() * fit));
+        int w = Math.max(1, (int) Math.round(source.getWidth() * fit));
+        int h = Math.max(1, (int) Math.round(source.getHeight() * fit));
         // Guard against unbounded allocations while retaining the precise placement outline.
         double cap = Math.min(1.0, 1800.0 / Math.max(w, h));
-        w = Math.max(1, (int)Math.round(w * cap));
-        h = Math.max(1, (int)Math.round(h * cap));
+        w = Math.max(1, (int) Math.round(w * cap));
+        h = Math.max(1, (int) Math.round(h * cap));
         BufferedImage raster = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = raster.createGraphics();
         try {
@@ -71,7 +89,9 @@ final class Ghost extends JComponent {
                     -(bounds.width - w) / 2f, -(bounds.height - h) / 2f,
                     bounds.width, bounds.height, 12, 12));
             g.drawImage(source, 0, 0, w, h, null);
-        } finally { g.dispose(); }
+        } finally {
+            g.dispose();
+        }
         return raster;
     }
 
@@ -84,24 +104,32 @@ final class Ghost extends JComponent {
     }
 
     void clear() {
-        if (picture == null) return;
+        if (picture == null) {
+            return;
+        }
         java.awt.Rectangle previous = dirtyBounds();
         picture = null;
         at = null;
         repaintDirty(previous);
-        if (getParent() != null && previous != null) getParent().repaint(
-                previous.x, previous.y, previous.width, previous.height);
+        if (getParent() != null && previous != null) {
+            getParent().repaint(
+                    previous.x, previous.y, previous.width, previous.height);
+        }
     }
 
     private java.awt.Rectangle dirtyBounds() {
-        if (picture == null || at == null) return null;
+        if (picture == null || at == null) {
+            return null;
+        }
         return new java.awt.Rectangle(at.x - 3, at.y - 3,
                 Math.max(1, picture.getWidth() / 2) + 6,
                 Math.max(1, picture.getHeight() / 2) + 6);
     }
 
     private void repaintDirty(java.awt.Rectangle bounds) {
-        if (bounds != null) repaint(bounds.x, bounds.y, bounds.width, bounds.height);
+        if (bounds != null) {
+            repaint(bounds.x, bounds.y, bounds.width, bounds.height);
+        }
     }
 
     @Override
@@ -111,7 +139,9 @@ final class Ghost extends JComponent {
 
     @Override
     protected void paintComponent(Graphics g) {
-        if (picture == null && outline == null) return;
+        if (picture == null && outline == null) {
+            return;
+        }
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -122,10 +152,13 @@ final class Ghost extends JComponent {
             }
             if (outline != null) {
                 java.awt.Shape originalClip = g2.getClip();
-                if (previewClip != null) g2.clip(previewClip);
+                if (previewClip != null) {
+                    g2.clip(previewClip);
+                }
                 java.awt.Shape pdfClip = g2.getClip();
                 if (scaledGraphGhost != null) {
-                    int w = scaledGraphGhost.getWidth(), h = scaledGraphGhost.getHeight();
+                    int w = scaledGraphGhost.getWidth();
+                    int h = scaledGraphGhost.getHeight();
                     g2.setComposite(AlphaComposite.SrcOver);
                     g2.drawImage(scaledGraphGhost, outline.x + (outline.width - w) / 2,
                             outline.y + (outline.height - h) / 2, null);

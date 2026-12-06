@@ -24,7 +24,8 @@ import java.awt.Window;
 public final class GlassPopups {
     private static final String KEY = "glass.lightweightPopup";
 
-    private GlassPopups() { }
+    private GlassPopups() {
+    }
 
     /** Call from a glass menu's constructor; safe to call repeatedly and in headless tests. */
     public static void useTransparentPopup(JPopupMenu menu) {
@@ -35,7 +36,9 @@ public final class GlassPopups {
 
     static synchronized void install() {
         PopupFactory current = PopupFactory.getSharedInstance();
-        if (!(current instanceof Factory)) PopupFactory.setSharedInstance(new Factory(current));
+        if (!(current instanceof Factory)) {
+            PopupFactory.setSharedInstance(new Factory(current));
+        }
     }
 
     private static boolean marked(Component contents) {
@@ -45,18 +48,28 @@ public final class GlassPopups {
     private static final class Factory extends PopupFactory {
         private final PopupFactory platform;
 
-        Factory(PopupFactory platform) { this.platform = platform; }
+        Factory(PopupFactory platform) {
+            this.platform = platform;
+        }
 
-        @Override public Popup getPopup(Component owner, Component contents, int x, int y) {
-            if (!marked(contents)) return platform.getPopup(owner, contents, x, y);
+        @Override
+        public Popup getPopup(Component owner, Component contents, int x, int y) {
+            if (!marked(contents)) {
+                return platform.getPopup(owner, contents, x, y);
+            }
             // Swing's own factory: lightweight when the menu fits inside the window.
             Popup popup = super.getPopup(owner, contents, x, y);
             return new Popup() {
-                @Override public void show() {
+                @Override
+                public void show() {
                     popup.show();
                     clearWindowBacking(owner, contents);
                 }
-                @Override public void hide() { popup.hide(); }
+
+                @Override
+                public void hide() {
+                    popup.hide();
+                }
             };
         }
     }
@@ -64,7 +77,9 @@ public final class GlassPopups {
     /** A menu that did not fit inside the window still needs a separate window: make it see-through. */
     private static void clearWindowBacking(Component owner, Component contents) {
         Window popupWindow = SwingUtilities.getWindowAncestor(contents);
-        if (popupWindow == null || popupWindow == SwingUtilities.getWindowAncestor(owner)) return;
+        if (popupWindow == null || popupWindow == SwingUtilities.getWindowAncestor(owner)) {
+            return;
+        }
         try {
             popupWindow.setBackground(new Color(0, 0, 0, 0));
         } catch (UnsupportedOperationException | IllegalArgumentException unsupported) {
@@ -73,7 +88,9 @@ public final class GlassPopups {
         if (popupWindow instanceof RootPaneContainer container) {
             JRootPane root = container.getRootPane();
             root.setOpaque(false);
-            if (container.getContentPane() instanceof JComponent content) content.setOpaque(false);
+            if (container.getContentPane() instanceof JComponent content) {
+                content.setOpaque(false);
+            }
         }
     }
 }

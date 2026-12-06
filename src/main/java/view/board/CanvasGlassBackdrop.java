@@ -18,13 +18,27 @@ final class CanvasGlassBackdrop {
     CanvasGlassBackdrop(DrawingCanvas canvas, JComponent page, Runnable repaint) {
         this.canvas = canvas;
         this.page = page;
-        Runnable changed = () -> { revision++; repaint.run(); };
+        Runnable changed = () -> {
+            revision++;
+            repaint.run();
+        };
         // The canvas input router is already installed. Its mouse events update the
         // preview first; repaint is deferred by Swing until that event has completed.
         MouseAdapter mouse = new MouseAdapter() {
-            @Override public void mousePressed(MouseEvent e) { changed.run(); }
-            @Override public void mouseDragged(MouseEvent e) { changed.run(); }
-            @Override public void mouseReleased(MouseEvent e) { changed.run(); }
+            @Override
+            public void mousePressed(MouseEvent e) {
+                changed.run();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                changed.run();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                changed.run();
+            }
         };
         canvas.addMouseListener(mouse);
         canvas.addMouseMotionListener(mouse);
@@ -37,7 +51,9 @@ final class CanvasGlassBackdrop {
         canvas.addFormulaMoveListener(id -> changed.run());
     }
 
-    long version() { return revision * 31 + canvas.contentVersion(); }
+    long version() {
+        return revision * 31 + canvas.contentVersion();
+    }
 
     /** Screen paint, not export paint: use the existing selection preview and clip.
      * Covered live graph cards are painted by the existing page when they overlap. */
@@ -48,7 +64,9 @@ final class CanvasGlassBackdrop {
             try {
                 copy.translate(origin.x, origin.y);
                 page.print(copy);
-            } finally { copy.dispose(); }
+            } finally {
+                copy.dispose();
+            }
         } else {
             canvas.print(g);
         }

@@ -53,7 +53,7 @@ public final class ExprValue {
     public static double[] withNoise(Expr e, Context context) {
         ExprValue v = new ExprValue(context);
         double value = v.value(e);
-        return new double[] {value, NOISE * v.scale};
+        return new double[]{value, NOISE * v.scale};
     }
 
     private double value(Expr e) {

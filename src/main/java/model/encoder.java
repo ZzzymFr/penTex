@@ -7,6 +7,7 @@ import ai.djl.ndarray.NDManager;
 import ai.djl.ndarray.types.DataType;
 import ai.djl.ndarray.types.Shape;
 import ai.djl.translate.TranslateException;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
@@ -34,17 +35,25 @@ public final class encoder implements AutoCloseable {
     }
 
     private static void validateName(String name) {
-        if (name == null || !METHODS.contains(name)) throw new IllegalArgumentException("未知视觉编码器: " + name);
+        if (name == null || !METHODS.contains(name)) {
+            throw new IllegalArgumentException("未知视觉编码器: " + name);
+        }
     }
 
     public NDManager manager() {
-        if (closed) throw new IllegalStateException("encoder 已关闭");
+        if (closed) {
+            throw new IllegalStateException("encoder 已关闭");
+        }
         return runtime.manager();
     }
 
-    public Device device() { return manager().getDevice(); }
+    public Device device() {
+        return manager().getDevice();
+    }
 
-    public NDArray forward(NDArray features) throws TranslateException { return forward(features, null); }
+    public NDArray forward(NDArray features) throws TranslateException {
+        return forward(features, null);
+    }
 
     /** features: FLOAT32 [B,S,256]；memoryMask: BOOL [B,S] 或 null；true 屏蔽补边，无因果遮罩。 */
     public NDArray forward(NDArray features, NDArray memoryMask) throws TranslateException {
@@ -70,10 +79,13 @@ public final class encoder implements AutoCloseable {
         return runtime.callMini(scope, methodName, runtime.copyInput(scope, features), mask);
     }
 
-    @Override public void close() {
+    @Override
+    public void close() {
         if (!closed) {
             closed = true;
-            if (ownsRuntime) runtime.close();
+            if (ownsRuntime) {
+                runtime.close();
+            }
         }
     }
 }

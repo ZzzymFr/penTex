@@ -22,16 +22,23 @@ final class PopupGraphing extends PopupCardTool<GraphSession> {
 
     private GraphDropHandler pdfDrop = (definition, image, point) -> false;
     private java.util.function.BiConsumer<entity.graph.GraphDefinition, BufferedImage> graphCreated =
-            (definition, image) -> { };
+            (definition, image) -> {
+            };
+
     void setGraphCreatedListener(java.util.function.BiConsumer<entity.graph.GraphDefinition,
-            BufferedImage> listener) { graphCreated = java.util.Objects.requireNonNull(listener); }
+            BufferedImage> listener) {
+        graphCreated = java.util.Objects.requireNonNull(listener);
+    }
+
     void setPdfDropHandler(GraphDropHandler handler) {
         pdfDrop = java.util.Objects.requireNonNull(handler);
     }
+
     void restore(entity.graph.GraphDefinition definition, java.awt.Point canvasPosition) {
         super.restore(definition.functions(), definition.xPair(), definition.yPair(),
                 definition.zPair(), canvasPosition, definition.camera());
     }
+
     void restoreSaved(entity.graph.GraphDefinition definition, java.awt.geom.Rectangle2D bounds,
                       String encodedDefinition) {
         super.restoreSaved(definition.functions(), definition.xPair(), definition.yPair(),
@@ -86,7 +93,9 @@ final class PopupGraphing extends PopupCardTool<GraphSession> {
 
         @Override
         public String graphDefinition() {
-            if (!viewModel.getState().hasGraph()) return "";
+            if (!viewModel.getState().hasGraph()) {
+                return "";
+            }
             return interface_adapter.graph.GraphDefinitionCodec.encode(
                     interface_adapter.graph.GraphDefinitionMapper.from(viewModel.getState())
                             .withCamera(((GraphCard) card).cameraState()));
@@ -138,6 +147,7 @@ final class PopupGraphing extends PopupCardTool<GraphSession> {
         void restoreCamera(entity.graph.GraphDefinition.Camera state) {
             ((GraphCard) card).restoreCamera(state);
         }
+
         private boolean transferPending;
         private BufferedImage dragThumbnail;
         private java.awt.Point activeDragPointer;
@@ -151,7 +161,9 @@ final class PopupGraphing extends PopupCardTool<GraphSession> {
             // Render the current (possibly rotated) view once per gesture, not for
             // every mouse movement. 3D snapshots finish asynchronously on the EDT.
             card.snapshotLater(SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT, image -> {
-                if (image == null) return;
+                if (image == null) {
+                    return;
+                }
                 dragThumbnail = image;
                 if (draggingGraph && activeDragPointer != null && pdfDrop.accepts(activeDragPointer)) {
                     pdfDrop.preview(activeDragPointer, (double) image.getWidth() / image.getHeight(), image);
@@ -181,9 +193,13 @@ final class PopupGraphing extends PopupCardTool<GraphSession> {
             boolean toPdf = cursorOnScreen != null && !transferPending && onCanvas()
                     && pdfDrop.shouldAttemptDropOnRelease(cursorOnScreen);
             // A successful copy leaves the source graph at its original Canvas location.
-            if (toPdf) restoreGraphDragOrigin();
+            if (toPdf) {
+                restoreGraphDragOrigin();
+            }
             forgetGraphDragOrigin();
-            if (!toPdf) return;
+            if (!toPdf) {
+                return;
+            }
             transferPending = true;
             var definition = interface_adapter.graph.GraphDefinitionMapper.from(viewModel.getState())
                     .withCamera(((GraphCard) card).cameraState());
@@ -192,7 +208,9 @@ final class PopupGraphing extends PopupCardTool<GraphSession> {
             // The destination creates its own independent interactive graph session.
             card.snapshotLater(SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT, image -> {
                 try {
-                    if (image != null && onCanvas()) pdfDrop.drop(definition, image, destination);
+                    if (image != null && onCanvas()) {
+                        pdfDrop.drop(definition, image, destination);
+                    }
                 } finally {
                     transferPending = false;
                 }

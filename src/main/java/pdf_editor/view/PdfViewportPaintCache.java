@@ -17,7 +17,8 @@ final class PdfViewportPaintCache {
     private Rectangle area;
     private Object state;
     private GraphicsConfiguration configuration;
-    private double scaleX, scaleY;
+    private double scaleX;
+    private double scaleY;
     private boolean valid;
     private final PdfBufferedViewportCache buffered = new PdfBufferedViewportCache();
     private boolean preferBuffered;
@@ -26,7 +27,8 @@ final class PdfViewportPaintCache {
     boolean paint(Graphics2D target, Rectangle visible, Object nextState,
                   Consumer<Graphics2D> painter) {
         AffineTransform transform = target.getTransform();
-        double sx = transform.getScaleX(), sy = transform.getScaleY();
+        double sx = transform.getScaleX();
+        double sy = transform.getScaleY();
         GraphicsConfiguration config = target.getDeviceConfiguration();
         if (visible.isEmpty() || !Double.isFinite(sx) || !Double.isFinite(sy) || sx <= 0 || sy <= 0 || transform.getShearX() != 0
                 || transform.getShearY() != 0 || config == null
@@ -34,7 +36,8 @@ final class PdfViewportPaintCache {
                 || alpha.getAlpha() != 1f
                 || (alpha.getRule() != AlphaComposite.SRC_OVER && alpha.getRule() != AlphaComposite.SRC)
                 || Math.ceil(visible.width * sx) * Math.ceil(visible.height * sy) > MAX_DEVICE_PIXELS) {
-            clear(); return false;
+            clear();
+            return false;
         }
         // A volatile image has the screen configuration's native default transform on
         // HiDPI. Never silently downsample a Retina or scaled Windows page into a 1x raster.
@@ -60,10 +63,16 @@ final class PdfViewportPaintCache {
             } catch (RuntimeException unavailable) {
                 return fallback(target, visible, nextState, painter);
             }
-            if (image == null) return fallback(target, visible, nextState, painter);
-            configuration = config; scaleX = sx; scaleY = sy;
+            if (image == null) {
+                return fallback(target, visible, nextState, painter);
+            }
+            configuration = config;
+            scaleX = sx;
+            scaleY = sy;
         }
-        if (!visible.equals(area)) valid = false;
+        if (!visible.equals(area)) {
+            valid = false;
+        }
         Rectangle damage = valid ? PdfPageDamage.between(state, nextState, visible) : new Rectangle(visible);
         area = new Rectangle(visible);
         int status = image.validate(config);
@@ -89,12 +98,18 @@ final class PdfViewportPaintCache {
                     g.setClip(damage);
                     painter.accept(g);
                 }
-            } finally { g.dispose(); }
-            if (!matching) return fallback(target, visible, nextState, painter);
+            } finally {
+                g.dispose();
+            }
+            if (!matching) {
+                return fallback(target, visible, nextState, painter);
+            }
             valid = true;
         }
         state = nextState;
-        if (image.contentsLost()) return fallback(target, visible, nextState, painter);
+        if (image.contentsLost()) {
+            return fallback(target, visible, nextState, painter);
+        }
         target.drawImage(image, visible.x, visible.y, null);
         return !image.contentsLost() || fallback(target, visible, nextState, painter);
     }
@@ -107,11 +122,19 @@ final class PdfViewportPaintCache {
     }
 
     private void clearNative() {
-        if (image != null) image.flush();
-        image = null; area = null; state = null; configuration = null; valid = false;
+        if (image != null) {
+            image.flush();
+        }
+        image = null;
+        area = null;
+        state = null;
+        configuration = null;
+        valid = false;
     }
 
     void clear() {
-        clearNative(); buffered.clear(); preferBuffered = false;
+        clearNative();
+        buffered.clear();
+        preferBuffered = false;
     }
 }

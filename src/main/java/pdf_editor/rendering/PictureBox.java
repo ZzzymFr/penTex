@@ -24,7 +24,9 @@ public final class PictureBox implements InlineObject {
     private final double zoom;
     private final int size;
     private final BufferedImage image;
-    private final int width, height, room;
+    private final int width;
+    private final int height;
+    private final int room;
 
     private PictureBox(String source, int size, double zoom) {
         this.source = source;
@@ -37,7 +39,8 @@ public final class PictureBox implements InlineObject {
             read = ImageIO.read(new ByteArrayInputStream(picture.png()));
         } catch (IOException | RuntimeException unreadable) { /* drawn as an empty frame */ }
         image = read;
-        double w = picture == null ? 48 : picture.width(), h = picture == null ? 36 : picture.height();
+        double w = picture == null ? 48 : picture.width();
+        double h = picture == null ? 36 : picture.height();
         double cap = DisplayFormula.COLUMN;
         double scale = (w > cap ? cap / w : 1) * zoom;
         width = Math.max(1, (int) (w * scale));
@@ -45,16 +48,32 @@ public final class PictureBox implements InlineObject {
         room = Math.round(this.size * 0.3f);
     }
 
-    public static PictureBox of(PdfDocument.NoteSpan span) { return new PictureBox(span.source(), span.size(), 1.0); }
+    public static PictureBox of(PdfDocument.NoteSpan span) {
+        return new PictureBox(span.source(), span.size(), 1.0);
+    }
 
     /** Whether its image could be read. */
-    public boolean readable() { return image != null; }
+    public boolean readable() {
+        return image != null;
+    }
 
-    @Override public int getIconWidth() { return width; }
-    @Override public int getIconHeight() { return room + height; }
-    @Override public int ascent() { return room + height; }
+    @Override
+    public int getIconWidth() {
+        return width;
+    }
 
-    @Override public void paint(Graphics2D g, float x, float top) {
+    @Override
+    public int getIconHeight() {
+        return room + height;
+    }
+
+    @Override
+    public int ascent() {
+        return room + height;
+    }
+
+    @Override
+    public void paint(Graphics2D g, float x, float top) {
         Graphics2D c = (Graphics2D) g.create();
         try {
             c.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
@@ -67,12 +86,18 @@ public final class PictureBox implements InlineObject {
                 c.setStroke(new BasicStroke(1f));
                 c.draw(new Rectangle2D.Float(x, top + room, width - 1, height - 1));
             }
-        } finally { c.dispose(); }
+        } finally {
+            c.dispose();
+        }
     }
 
-    @Override public PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
+    @Override
+    public PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
         return PdfDocument.NoteSpan.block(Structure.GRAPHICS, source, size, fontFamily);
     }
 
-    @Override public InlineObject zoomed(int size, double zoom) { return new PictureBox(source, size, zoom); }
+    @Override
+    public InlineObject zoomed(int size, double zoom) {
+        return new PictureBox(source, size, zoom);
+    }
 }

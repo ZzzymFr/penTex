@@ -18,7 +18,9 @@ final class BeamSearch {
     private boolean done;
 
     BeamSearch(int width, int maxLength) {
-        if (width < 1) throw new IllegalArgumentException("beam_width has to be >= 1");
+        if (width < 1) {
+            throw new IllegalArgumentException("beam_width has to be >= 1");
+        }
         if (maxLength < 2 || maxLength > vital_mini.MAX_LEN) {
             throw new IllegalArgumentException("not available MAXLEN");
         }
@@ -26,15 +28,25 @@ final class BeamSearch {
         this.maxLength = maxLength;
     }
 
-    int size() { return tokens.length; }
-    int length() { return tokens[0].length; }
-    boolean isDone() { return done; }
+    int size() {
+        return tokens.length;
+    }
+
+    int length() {
+        return tokens[0].length;
+    }
+
+    boolean isDone() {
+        return done;
+    }
 
     long[] tokenIds() {
         long[] ids = new long[Math.multiplyExact(size(), length())];
         int offset = 0;
         for (int[] sequence : tokens) {
-            for (int id : sequence) ids[offset++] = id;
+            for (int id : sequence) {
+                ids[offset++] = id;
+            }
         }
         return ids;
     }
@@ -42,7 +54,9 @@ final class BeamSearch {
     /** 每条活跃假设的最后一个 token，按 [K] 展平；有 KV 缓存时只需把它们送进 decoder。 */
     long[] lastTokenIds() {
         long[] ids = new long[size()];
-        for (int i = 0; i < ids.length; i++) ids[i] = tokens[i][tokens[i].length - 1];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = tokens[i][tokens[i].length - 1];
+        }
         return ids;
     }
 
@@ -53,7 +67,9 @@ final class BeamSearch {
 
     /** 输入每条活跃假设最后一位的 logits，按 [K,V] 展平。 */
     void advance(float[] logits) {
-        if (done) throw new IllegalStateException("Beam Search performed");
+        if (done) {
+            throw new IllegalStateException("Beam Search performed");
+        }
         int vocab = vital_mini.VOCAB_LENGTH;
         if (logits.length != Math.multiplyExact(size(), vocab)) {
             throw new IllegalArgumentException("logits must be [K,VOCAB_LENGTH]");
@@ -69,14 +85,22 @@ final class BeamSearch {
                 }
                 max = Math.max(max, value);
             }
-            if (max == Double.NEGATIVE_INFINITY) continue;
+            if (max == Double.NEGATIVE_INFINITY) {
+                continue;
+            }
             double sum = 0;
-            for (int id = 0; id < vocab; id++) sum += Math.exp(logits[offset + id] - max);
+            for (int id = 0; id < vocab; id++) {
+                sum += Math.exp(logits[offset + id] - max);
+            }
             double logSum = Math.log(sum);
             for (int id = 0; id < vocab; id++) {
-                if (id == vital_mini.BOS_ID || id == vital_mini.PAD_ID) continue;
+                if (id == vital_mini.BOS_ID || id == vital_mini.PAD_ID) {
+                    continue;
+                }
                 double score = scores[parent] + (logits[offset + id] - max) - logSum;
-                if (Double.isFinite(score)) candidates.add(new Candidate(parent, id, score));
+                if (Double.isFinite(score)) {
+                    candidates.add(new Candidate(parent, id, score));
+                }
             }
         }
         candidates.sort(Comparator.comparingDouble(Candidate::score).reversed()
@@ -108,11 +132,15 @@ final class BeamSearch {
                 nextTokens.add(sequence);
                 nextScores.add(candidate.score());
                 nextParents.add((long) candidate.parent());
-                if (nextTokens.size() == width) break;
+                if (nextTokens.size() == width) {
+                    break;
+                }
             }
         }
         if (nextTokens.isEmpty()) {
-            if (bestFinished == null) throw new IllegalStateException("not available token");
+            if (bestFinished == null) {
+                throw new IllegalStateException("not available token");
+            }
             done = true;
             return;
         }
@@ -131,5 +159,6 @@ final class BeamSearch {
         return score / Math.pow(Math.max(length, 1), LENGTH_ALPHA);
     }
 
-    private record Candidate(int parent, int token, double score) { }
+    private record Candidate(int parent, int token, double score) {
+    }
 }

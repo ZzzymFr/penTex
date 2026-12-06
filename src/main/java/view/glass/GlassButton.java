@@ -46,8 +46,15 @@ public class GlassButton extends JButton {
         setFocusable(true);
         setRequestFocusEnabled(false);
         addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override public void focusGained(java.awt.event.FocusEvent e) { repaint(); }
-            @Override public void focusLost(java.awt.event.FocusEvent e) { repaint(); }
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                repaint();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                repaint();
+            }
         });
         setOpaque(false);
         setRolloverEnabled(true);
@@ -91,9 +98,13 @@ public class GlassButton extends JButton {
         repaint();
     }
 
-    @Override public void removeNotify() {
-        animator.stop(); clock.reset(); hovering = false;
-        hover.snap(0); press.snap(0);
+    @Override
+    public void removeNotify() {
+        animator.stop();
+        clock.reset();
+        hovering = false;
+        hover.snap(0);
+        press.snap(0);
         super.removeNotify();
     }
 

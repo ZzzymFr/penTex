@@ -79,7 +79,11 @@ public final class CanvasDocument {
     /** Only the deliberately picked strokes, in drawing order. */
     public List<Stroke> selectedInk() {
         List<Stroke> selected = new ArrayList<>();
-        for (Stroke stroke : inkModel.strokes()) if (picks.contains(stroke)) selected.add(stroke);
+        for (Stroke stroke : inkModel.strokes()) {
+            if (picks.contains(stroke)) {
+                selected.add(stroke);
+            }
+        }
         return List.copyOf(selected);
     }
 
@@ -88,16 +92,20 @@ public final class CanvasDocument {
     /** Puts the content back as saved, with nothing picked. */
     public void restore(CanvasSnapshot back) {
         inkModel.replaceAll(back.strokes(), back.colors(), back.widths(), back.book().copy());
-        pictures.clear(); pictures.addAll(back.pictures());
+        pictures.clear();
+        pictures.addAll(back.pictures());
         graphs.restore(back.graphs());
         picks.setPrimaryPicture(null);
         picks.clearPictures();
-        picks.clearStrokes(); picks.clearAnswers();
+        picks.clearStrokes();
+        picks.clearAnswers();
     }
 
     /** Clear: removes all ink, answers, pictures and graph cards. */
     public void removeEverything() {
-        pictures.clear();picks.setPrimaryPicture(null);picks.clearPictures();
+        pictures.clear();
+        picks.setPrimaryPicture(null);
+        picks.clearPictures();
         graphs.clear();
         inkModel.clearStrokes();
         for (Formula f : inkModel.book().all()) {
@@ -117,11 +125,13 @@ public final class CanvasDocument {
     public Erasure planErase(Point2D from, Point2D to, double radius, boolean precise) {
         List<Stroke> after = precise
                 ? InkEditor.eraseAlong(inkModel.strokes(), from.getX(), from.getY(), to.getX(), to.getY(), radius)
-                : InkEditor.removeTouchedAlong(inkModel.strokes(), from.getX(), from.getY(), to.getX(), to.getY(), radius);
+                : InkEditor.removeTouchedAlong(inkModel.strokes(), from.getX(), from.getY(), to.getX(), to.getY(),
+                radius);
         List<Long> rubbed = new ArrayList<>();
         for (Formula f : inkModel.book().all()) {
             CanvasAnswer a = f.getAnswer();
-            if (a != null && AnswerInk.touches(a, a.getPenWidth(), from.getX(), from.getY(), to.getX(), to.getY(), radius)) {
+            if (a != null && AnswerInk.touches(a, a.getPenWidth(), from.getX(), from.getY(), to.getX(), to.getY(),
+                    radius)) {
                 rubbed.add(f.getId());  // the ink, not the empty bits of its box
             }
         }
@@ -129,9 +139,10 @@ public final class CanvasDocument {
         // with the same single checkpoint as strokes erased in this gesture.
         List<CanvasPicture> imagesTouched = new ArrayList<>();
         for (CanvasPicture asset : pictures) {
-            if (asset.box().intersects(to.getX()-radius, to.getY()-radius, 2*radius, 2*radius)
-                    || asset.box().intersects(from.getX()-radius, from.getY()-radius, 2*radius, 2*radius))
+            if (asset.box().intersects(to.getX() - radius, to.getY() - radius, 2 * radius, 2 * radius)
+                    || asset.box().intersects(from.getX() - radius, from.getY() - radius, 2 * radius, 2 * radius)) {
                 imagesTouched.add(asset);
+            }
         }
         boolean changed = after != inkModel.strokes() || !rubbed.isEmpty() || !imagesTouched.isEmpty();
         return new Erasure(after, rubbed, imagesTouched, changed);
@@ -145,7 +156,9 @@ public final class CanvasDocument {
         if (!imagesTouched.isEmpty()) {
             pictures.removeAll(imagesTouched);
             picks.removePictures(imagesTouched);
-            if (imagesTouched.contains(picks.primaryPicture())) picks.setPrimaryPicture(null);
+            if (imagesTouched.contains(picks.primaryPicture())) {
+                picks.setPrimaryPicture(null);
+            }
             events.inkChanged();
         }
         for (long id : rubbed) {
@@ -201,7 +214,9 @@ public final class CanvasDocument {
                 CanvasPicture next = current.withBox(drag.committed(current.box()));
                 pictures.set(pictures.indexOf(current), next);
                 replacements.add(next);
-                if (picks.primaryPicture() == current) picks.setPrimaryPicture(next);
+                if (picks.primaryPicture() == current) {
+                    picks.setPrimaryPicture(next);
+                }
             }
             picks.clearPictures();
             picks.addPictures(replacements);
@@ -315,7 +330,11 @@ public final class CanvasDocument {
         Rectangle bounds = AnswerLayout.bounds(selectionPreview());
         for (CanvasPicture picture : picks.pictures()) {
             Rectangle image = picturePreviewBounds(picture).getBounds();
-            if (bounds == null) bounds = image; else bounds.add(image);
+            if (bounds == null) {
+                bounds = image;
+            } else {
+                bounds.add(image);
+            }
         }
         for (CanvasAnswer a : answerPreview()) {
             if (bounds == null) {

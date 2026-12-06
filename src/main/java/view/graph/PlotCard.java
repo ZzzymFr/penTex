@@ -31,17 +31,25 @@ public abstract class PlotCard extends JComponent {
         void viewChanged();
 
         /** Capture source placement before a header drag; copying must not move its source. */
-        default void dragStarted() { }
+        default void dragStarted() {
+        }
 
         /** Optional cross-workspace drop handoff after a card header drag. */
-        default void dragFinished(Point cursorOnScreen) { }
+        default void dragFinished(Point cursorOnScreen) {
+        }
 
         /** Cross-workspace handoff is checked while dragging, not only on mouse release. */
-        default void dragMoved(Point cursorOnScreen) { }
+        default void dragMoved(Point cursorOnScreen) {
+        }
 
         /** A workspace may support smaller media than a floating Canvas card. */
-        default double minimumWidth() { return MIN_WIDTH; }
-        default double minimumHeight() { return MIN_HEIGHT; }
+        default double minimumWidth() {
+            return MIN_WIDTH;
+        }
+
+        default double minimumHeight() {
+            return MIN_HEIGHT;
+        }
     }
 
     static final double WHEEL_STEP = 1.12;
@@ -201,10 +209,14 @@ public abstract class PlotCard extends JComponent {
         private final javax.swing.Timer dragPointer = new javax.swing.Timer(25, event -> followPointer());
 
         private void followPointer() {
-            if (drag != Drag.MOVE) return;
+            if (drag != Drag.MOVE) {
+                return;
+            }
             try {
                 java.awt.PointerInfo info = java.awt.MouseInfo.getPointerInfo();
-                if (info != null) updateDrag(info.getLocation());
+                if (info != null) {
+                    updateDrag(info.getLocation());
+                }
             } catch (java.awt.HeadlessException | SecurityException unavailable) {
                 // Local mouse events remain functional when pointer lookup is blocked.
             }
@@ -212,11 +224,19 @@ public abstract class PlotCard extends JComponent {
 
         /** Mouse releases can be delivered to the PDF sibling instead of the clipped Canvas. */
         private void watchCrossComponentRelease() {
-            if (!PlotCard.this.isShowing()) return;
-            if (!dragPointer.isRunning()) dragPointer.start();
-            if (outsideCardEvents != null) return;
+            if (!PlotCard.this.isShowing()) {
+                return;
+            }
+            if (!dragPointer.isRunning()) {
+                dragPointer.start();
+            }
+            if (outsideCardEvents != null) {
+                return;
+            }
             java.awt.Window owner = SwingUtilities.getWindowAncestor(PlotCard.this);
-            if (owner == null) return;
+            if (owner == null) {
+                return;
+            }
             outsideCardEvents = event -> {
                 if (event instanceof MouseEvent mouse && mouse.getSource() instanceof java.awt.Component source
                         && source != PlotCard.this && SwingUtilities.getWindowAncestor(source) == owner) {
@@ -230,7 +250,7 @@ public abstract class PlotCard extends JComponent {
                 } else if (event instanceof java.awt.event.WindowEvent window
                         && window.getWindow() == owner
                         && (window.getID() == java.awt.event.WindowEvent.WINDOW_DEACTIVATED
-                            || window.getID() == java.awt.event.WindowEvent.WINDOW_LOST_FOCUS)) {
+                        || window.getID() == java.awt.event.WindowEvent.WINDOW_LOST_FOCUS)) {
                     cancelDrag();
                 }
             };
@@ -255,7 +275,9 @@ public abstract class PlotCard extends JComponent {
             boolean moving = drag == Drag.MOVE;
             drag = Drag.NONE;
             stopWatching();
-            if (moving) host.dragFinished(null); // discard outline, never commit
+            if (moving) {
+                host.dragFinished(null); // discard outline, never commit
+            }
         }
 
         @Override
@@ -287,11 +309,17 @@ public abstract class PlotCard extends JComponent {
         }
 
         private void updateDrag(Point now) {
-            if (drag == Drag.NONE || lastScreen == null) return;
+            if (drag == Drag.NONE || lastScreen == null) {
+                return;
+            }
             double dx = now.x - lastScreen.x;
             double dy = now.y - lastScreen.y;
-            if (dx == 0 && dy == 0) return;
-            if (!moved && pressScreen.distance(now) < CLICK_SLOP) return;
+            if (dx == 0 && dy == 0) {
+                return;
+            }
+            if (!moved && pressScreen.distance(now) < CLICK_SLOP) {
+                return;
+            }
             moved = true;
             lastScreen = now;
             switch (drag) {
@@ -310,24 +338,36 @@ public abstract class PlotCard extends JComponent {
         }
 
         @Override
-        public void mouseDragged(MouseEvent e) { updateDrag(e.getLocationOnScreen()); }
+        public void mouseDragged(MouseEvent e) {
+            updateDrag(e.getLocationOnScreen());
+        }
 
         private void finishDrag(Point releasedAt, Point local) {
             Drag was = drag;
             drag = Drag.NONE;
             stopWatching();
-            if (was == Drag.NONE) return;
+            if (was == Drag.NONE) {
+                return;
+            }
             if (moved) {
                 host.viewChanged();
-                if (was == Drag.MOVE) host.dragFinished(releasedAt);
+                if (was == Drag.MOVE) {
+                    host.dragFinished(releasedAt);
+                }
             } else if (was == Drag.PLOT) {
-                if (local != null) plotClicked(local);
+                if (local != null) {
+                    plotClicked(local);
+                }
             }
-            if (was == Drag.PLOT && local != null) hover(local);
+            if (was == Drag.PLOT && local != null) {
+                hover(local);
+            }
         }
 
         @Override
-        public void mouseReleased(MouseEvent e) { finishDrag(e.getLocationOnScreen(), e.getPoint()); }
+        public void mouseReleased(MouseEvent e) {
+            finishDrag(e.getLocationOnScreen(), e.getPoint());
+        }
 
         @Override
         public void mouseClicked(MouseEvent e) {

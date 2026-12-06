@@ -128,7 +128,9 @@ public final class decoder implements AutoCloseable {
     }
 
     private static void validateMask(NDArray mask, NDArray features, String name) {
-        if (mask == null) return;
+        if (mask == null) {
+            return;
+        }
         Shape expected = new Shape(features.getShape().get(0), features.getShape().get(1));
         if (mask.getDataType() != DataType.BOOLEAN || !mask.getShape().equals(expected)) {
             throw new IllegalArgumentException(name + " 必须为 BOOL " + expected);
@@ -136,7 +138,9 @@ public final class decoder implements AutoCloseable {
     }
 
     private void checkOpen() {
-        if (closed) throw new IllegalStateException("decoder 已关闭");
+        if (closed) {
+            throw new IllegalStateException("decoder 已关闭");
+        }
     }
 
     @Override

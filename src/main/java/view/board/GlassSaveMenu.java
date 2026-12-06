@@ -5,7 +5,9 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.plaf.basic.BasicPopupMenuUI;
+
 import view.glass.GlassPopups;
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -37,7 +39,8 @@ final class GlassSaveMenu extends JPopupMenu {
         GlassPopups.useTransparentPopup(this);
         setBorder(BorderFactory.createEmptyBorder(5, 5, 8, 5));
         rows = new JPanel(null) {
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 RoundRectangle2D border = new RoundRectangle2D.Double(.5, .5,
@@ -52,12 +55,14 @@ final class GlassSaveMenu extends JPopupMenu {
         };
         rows.setOpaque(false);
         if (state.phase() == SaveMenuState.Phase.SAVING) {
-            addRow("Saving…", "Changes are being saved", "saving-canvas", () -> {});
+            addRow("Saving…", "Changes are being saved", "saving-canvas", () -> {
+            });
         } else if (state.phase() == SaveMenuState.Phase.NEW) {
             addRow("Save New Canvas…", "Give this canvas a name", "save-current-canvas", save);
         } else {
             if (state.canSaveInPlace()) {
-                addRow("Save to “" + state.compactName() + "”", "Update the saved version", "save-current-canvas", save);
+                addRow("Save to “" + state.compactName() + "”", "Update the saved version", "save-current-canvas",
+                        save);
             }
             addRow("Save as New Canvas…", "Keep the original and save a copy", "save-as-new-canvas", saveAs);
         }
@@ -84,7 +89,8 @@ final class GlassSaveMenu extends JPopupMenu {
         return rows.getComponentCount() * 58 + (rows.getComponentCount() - 1) * 1 + INNER_GAP * 2;
     }
 
-    @Override public void doLayout() {
+    @Override
+    public void doLayout() {
         super.doLayout();
         layoutRows();
     }
@@ -97,7 +103,8 @@ final class GlassSaveMenu extends JPopupMenu {
         }
     }
 
-    @Override public Dimension getPreferredSize() {
+    @Override
+    public Dimension getPreferredSize() {
         Dimension inner = rows.getPreferredSize();
         return new Dimension(inner.width + 10, inner.height + 13);
     }
@@ -105,6 +112,7 @@ final class GlassSaveMenu extends JPopupMenu {
     /** Custom-drawn JButton avoids the default platform JMenuItem icon/shortcut gutters. */
     static final class MenuAction extends JButton {
         private final String description;
+
         MenuAction(String title, String description, String name, Runnable action) {
             super(title);
             this.description = description;
@@ -118,15 +126,22 @@ final class GlassSaveMenu extends JPopupMenu {
             setRolloverEnabled(true);
             addActionListener(e -> action.run());
         }
-        String getDescription() { return description; }
-        @Override public Dimension getPreferredSize() {
+
+        String getDescription() {
+            return description;
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
             FontMetrics titleMetrics = getFontMetrics(getFont());
             Font small = BoardTheme.font(11.3f);
             FontMetrics detailMetrics = getFontMetrics(small);
             return new Dimension(Math.max(170, Math.max(titleMetrics.stringWidth(getText()),
                     detailMetrics.stringWidth(description)) + 32), 58);
         }
-        @Override protected void paintComponent(Graphics graphics) {
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);

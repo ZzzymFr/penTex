@@ -237,7 +237,7 @@ final class Skeleton {
             count += pa ? 1 : 0;
             flips += !pa && pb ? 1 : 0;
         }
-        return new int[] {count, flips};
+        return new int[]{count, flips};
     }
 
     private static final int NOISE = 2;
@@ -250,8 +250,8 @@ final class Skeleton {
     private static boolean removable(boolean[] on, int w, int x, int y, boolean first, int minNeighbours) {
         // p2..p9 clockwise from north
         boolean[] p = {
-            on[(y - 1) * w + x], on[(y - 1) * w + x + 1], on[y * w + x + 1], on[(y + 1) * w + x + 1],
-            on[(y + 1) * w + x], on[(y + 1) * w + x - 1], on[y * w + x - 1], on[(y - 1) * w + x - 1],
+                on[(y - 1) * w + x], on[(y - 1) * w + x + 1], on[y * w + x + 1], on[(y + 1) * w + x + 1],
+                on[(y + 1) * w + x], on[(y + 1) * w + x - 1], on[y * w + x - 1], on[(y - 1) * w + x - 1],
         };
         int count = 0;
         int flips = 0;

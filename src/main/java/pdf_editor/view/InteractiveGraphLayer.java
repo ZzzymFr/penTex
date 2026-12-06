@@ -36,7 +36,10 @@ import java.util.function.Supplier;
 final class InteractiveGraphLayer {
     private static final int MAX_RENDER_SIDE = 3200;
     private static final int PHASE_FALLBACK_IDLE_MS = 160;
-    private record FallbackRequest(int revision, GraphDefinition definition, Supplier<BufferedImage> render) { }
+
+    private record FallbackRequest(int revision, GraphDefinition definition, Supplier<BufferedImage> render) {
+    }
+
     private static final ExecutorService CALCULATE = Executors.newCachedThreadPool(task -> {
         Thread worker = new Thread(task, "pdf-interactive-graph");
         worker.setDaemon(true);
@@ -48,13 +51,16 @@ final class InteractiveGraphLayer {
     private final Map<String, Live> live = new LinkedHashMap<>();
     private Supplier<view.canvas.PhaseSession> phases;
     private java.util.function.Predicate<String> phaseCheck = equation -> false;
+
     void setPhaseSessions(Supplier<view.canvas.PhaseSession> factory, java.util.function.Predicate<String> checker) {
         phases = Objects.requireNonNull(factory);
         phaseCheck = Objects.requireNonNull(checker);
     }
+
     private PdfPlotSession newPlot(GraphDefinition definition) {
-        if (phases != null && interface_adapter.phase.PhaseDefinitionMapper.isPhase(definition, phaseCheck))
+        if (phases != null && interface_adapter.phase.PhaseDefinitionMapper.isPhase(definition, phaseCheck)) {
             return PdfPlotSession.phase(phases.get());
+        }
         return PdfPlotSession.graph(sessions.get());
     }
 
@@ -72,19 +78,27 @@ final class InteractiveGraphLayer {
             return;
         }
         for (PdfDocument.Placement placement : controller.placements()) {
-            if (placement.isNote() || !placement.material().isInteractiveGraph()) continue;
+            if (placement.isNote() || !placement.material().isInteractiveGraph()) {
+                continue;
+            }
             Live entry = live.computeIfAbsent(placement.id(),
                     id -> new Live(id, placement.material().graphDefinition()));
             boolean selected = controller.isSelected(placement.id()) && !page.isTextEditorShowing();
             if (selected && entry.ready) {
                 Rectangle bounds = page.graphScreenBounds(placement);
-                if (!entry.surface.getBounds().equals(bounds)) entry.surface.setBounds(bounds);
+                if (!entry.surface.getBounds().equals(bounds)) {
+                    entry.surface.setBounds(bounds);
+                }
                 entry.surface.setActive(true);
-            } else entry.deactivate();
+            } else {
+                entry.deactivate();
+            }
         }
         for (Live entry : live.values()) {
             PdfDocument.Placement placement = currentPlacement(entry.id);
-            if (placement == null) entry.deactivate();
+            if (placement == null) {
+                entry.deactivate();
+            }
         }
     }
 
@@ -104,12 +118,16 @@ final class InteractiveGraphLayer {
 
     /** Capture range and camera state synchronously, independent of asynchronous PNG rendering. */
     void captureViews() {
-        for (Live entry : live.values()) entry.captureView();
+        for (Live entry : live.values()) {
+            entry.captureView();
+        }
     }
 
     /** On final close, preserve the last image as well as the current viewport. */
     void flushPendingFallbacks() {
-        for (Live entry : live.values()) entry.flushFallback();
+        for (Live entry : live.values()) {
+            entry.flushFallback();
+        }
     }
 
     /** The actual visible live GraphCard, if one is selected on this PDF page. */
@@ -117,7 +135,9 @@ final class InteractiveGraphLayer {
         for (Live entry : live.values()) {
             if (entry.card.isVisible()) {
                 PdfDocument.Placement current = currentPlacement(entry.id);
-                if (current != null) return current;
+                if (current != null) {
+                    return current;
+                }
             }
         }
         return null;
@@ -128,21 +148,31 @@ final class InteractiveGraphLayer {
         PdfDocument document = controller.documentSnapshot();
         for (List<PdfDocument.Placement> placements : document.pages()) {
             for (PdfDocument.Placement item : placements) {
-                if (!item.isNote() && item.material().isInteractiveGraph())
+                if (!item.isNote() && item.material().isInteractiveGraph()) {
                     live.computeIfAbsent(item.id(),
                             id -> new Live(id, item.material().graphDefinition()));
+                }
             }
         }
     }
 
     private PdfDocument.Placement currentPlacement(String id) {
-        for (PdfDocument.Placement placement : controller.placements())
-            if (placement.id().equals(id)) return placement;
+        for (PdfDocument.Placement placement : controller.placements()) {
+            if (placement.id().equals(id)) {
+                return placement;
+            }
+        }
         return null;
     }
+
     private PdfDocument.Placement anyPlacement(String id) {
-        for (List<PdfDocument.Placement> items : controller.documentSnapshot().pages())
-            for (PdfDocument.Placement p : items) if (id.equals(p.id())) return p;
+        for (List<PdfDocument.Placement> items : controller.documentSnapshot().pages()) {
+            for (PdfDocument.Placement p : items) {
+                if (id.equals(p.id())) {
+                    return p;
+                }
+            }
+        }
         return null;
     }
 
@@ -152,21 +182,41 @@ final class InteractiveGraphLayer {
     void prepareSnapshots(Runnable success, Consumer<String> failure) {
         ensureDocumentGraphs();
         List<Live> entries = new ArrayList<>();
-        for (Live entry : live.values()) if (anyPlacement(entry.id) != null) entries.add(entry);
-        if (entries.isEmpty()) { success.run(); return; }
+        for (Live entry : live.values()) {
+            if (anyPlacement(entry.id) != null) {
+                entries.add(entry);
+            }
+        }
+        if (entries.isEmpty()) {
+            success.run();
+            return;
+        }
         prepareNext(entries, 0, success, failure);
     }
+
     private void prepareNext(List<Live> entries, int i, Runnable success, Consumer<String> failure) {
-        if (i >= entries.size()) { success.run(); return; }
+        if (i >= entries.size()) {
+            success.run();
+            return;
+        }
         Live entry = entries.get(i);
-        if (live.get(entry.id) != entry) { failure.accept("PDF document changed"); return; }
-        if (entry.error != null) { failure.accept(entry.error); return; }
+        if (live.get(entry.id) != entry) {
+            failure.accept("PDF document changed");
+            return;
+        }
+        if (entry.error != null) {
+            failure.accept(entry.error);
+            return;
+        }
         if (!entry.ready) {
             entry.whenReady.add(() -> prepareNext(entries, i, success, failure));
             return;
         }
         PdfDocument.Placement placement = anyPlacement(entry.id);
-        if (placement == null) { prepareNext(entries, i+1, success, failure); return; }
+        if (placement == null) {
+            prepareNext(entries, i + 1, success, failure);
+            return;
+        }
         entry.captureView();
         int width = Math.max(8, Math.min(MAX_RENDER_SIDE, Math.round(placement.width() * 4)));
         int height = Math.max(8, Math.min(MAX_RENDER_SIDE, Math.round(placement.height() * 4)));
@@ -179,18 +229,25 @@ final class InteractiveGraphLayer {
                 failure.accept("Graph changed during export; please export again");
                 return;
             }
-            if (image == null) { failure.accept("Graph renderer returned no image"); return; }
+            if (image == null) {
+                failure.accept("Graph renderer returned no image");
+                return;
+            }
             controller.updateGraphSnapshot(entry.id, png(image), image.getWidth(), image.getHeight());
-            prepareNext(entries, i+1, success, failure);
+            prepareNext(entries, i + 1, success, failure);
         });
     }
 
     private static byte[] png(BufferedImage image) {
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            if (!ImageIO.write(image, "png", bytes)) throw new IOException("PNG encoder unavailable");
+            if (!ImageIO.write(image, "png", bytes)) {
+                throw new IOException("PNG encoder unavailable");
+            }
             return bytes.toByteArray();
-        } catch (IOException failure) { throw new IllegalStateException("Graph snapshot failed", failure); }
+        } catch (IOException failure) {
+            throw new IllegalStateException("Graph snapshot failed", failure);
+        }
     }
 
     private final class Live implements PlotCard.Host {
@@ -206,6 +263,7 @@ final class InteractiveGraphLayer {
         private FallbackRequest pendingFallback;
         private boolean fallbackRunning;
         private final Timer fallbackTimer = new Timer(PHASE_FALLBACK_IDLE_MS, e -> renderFallback());
+
         Live(String id, GraphDefinition definition) {
             this.id = id;
             fallbackTimer.setRepeats(false);
@@ -215,25 +273,40 @@ final class InteractiveGraphLayer {
             card.setHost(this);
             card.addMouseListener(new MouseAdapter() {
                 private boolean popupOnPress;
-                @Override public void mousePressed(MouseEvent e) {
+
+                @Override
+                public void mousePressed(MouseEvent e) {
                     popupOnPress = e.isPopupTrigger();
-                    if (popupOnPress) page.graphContextMenu(id, e);
+                    if (popupOnPress) {
+                        page.graphContextMenu(id, e);
+                    }
                 }
-                @Override public void mouseReleased(MouseEvent e) {
-                    if (e.isPopupTrigger() && !popupOnPress) page.graphContextMenu(id, e);
+
+                @Override
+                public void mouseReleased(MouseEvent e) {
+                    if (e.isPopupTrigger() && !popupOnPress) {
+                        page.graphContextMenu(id, e);
+                    }
                     popupOnPress = false;
                 }
             });
             page.add(surface, 0);
             session.listen(stateChanged -> {
-                if (SwingUtilities.isEventDispatchThread()) surface.invalidateFrame();
-                else SwingUtilities.invokeLater(surface::invalidateFrame);
-                if (!stateChanged) return;
+                if (SwingUtilities.isEventDispatchThread()) {
+                    surface.invalidateFrame();
+                } else {
+                    SwingUtilities.invokeLater(surface::invalidateFrame);
+                }
+                if (!stateChanged) {
+                    return;
+                }
                 SwingUtilities.invokeLater(() -> {
-                    if (live.get(id) != this) return;
-                    if (session.error() != null)
+                    if (live.get(id) != this) {
+                        return;
+                    }
+                    if (session.error() != null) {
                         error = session.error();
-                    else if (session.ready()) {
+                    } else if (session.ready()) {
                         session.restore(definition);
                         surface.invalidateFrame();
                         ready = true;
@@ -254,7 +327,9 @@ final class InteractiveGraphLayer {
                     session.execute(definition);
                 } catch (RuntimeException bad) {
                     SwingUtilities.invokeLater(() -> {
-                        if (live.get(id) != this) return;
+                        if (live.get(id) != this) {
+                            return;
+                        }
                         error = bad.getMessage() == null ? bad.toString() : bad.getMessage();
                         List<Runnable> callbacks = List.copyOf(whenReady);
                         whenReady.clear();
@@ -263,7 +338,11 @@ final class InteractiveGraphLayer {
                 }
             });
         }
-        private PdfDocument.Placement placement() { return currentPlacement(id); }
+
+        private PdfDocument.Placement placement() {
+            return currentPlacement(id);
+        }
+
         private void begin() {
             if (!transforming) {
                 controller.select(id);
@@ -271,54 +350,94 @@ final class InteractiveGraphLayer {
                 transforming = true;
             }
         }
-        @Override public void moveBy(double dx, double dy) {
+
+        @Override
+        public void moveBy(double dx, double dy) {
             PdfDocument.Placement p = placement();
-            if (p == null) return;
+            if (p == null) {
+                return;
+            }
             begin();
-            controller.transform((float)(p.x() + dx / page.zoom()),
-                    (float)(p.y() + dy / page.zoom()), p.width(), p.height());
-            refresh(); page.repaint();
+            controller.transform((float) (p.x() + dx / page.zoom()),
+                    (float) (p.y() + dy / page.zoom()), p.width(), p.height());
+            refresh();
+            page.repaint();
         }
-        @Override public double minimumWidth() { return 90 * page.zoom(); }
-        @Override public double minimumHeight() { return 70 * page.zoom(); }
-        @Override public void resizeTo(double w, double h) {
+
+        @Override
+        public double minimumWidth() {
+            return 90 * page.zoom();
+        }
+
+        @Override
+        public double minimumHeight() {
+            return 70 * page.zoom();
+        }
+
+        @Override
+        public void resizeTo(double w, double h) {
             PdfDocument.Placement p = placement();
-            if (p == null) return;
+            if (p == null) {
+                return;
+            }
             begin();
-            controller.transform(p.x(), p.y(), (float)(w / page.zoom()), (float)(h / page.zoom()));
-            refresh(); page.repaint();
+            controller.transform(p.x(), p.y(), (float) (w / page.zoom()), (float) (h / page.zoom()));
+            refresh();
+            page.repaint();
         }
-        @Override public void close() {
+
+        @Override
+        public void close() {
             controller.select(id);
             controller.deleteSelected();
-            refresh(); page.repaint();
+            refresh();
+            page.repaint();
         }
+
         void captureView() {
-            if (!ready || live.get(id) != this || anyPlacement(id) == null) return;
-            if (!session.ready() || session.error() != null) return;
+            if (!ready || live.get(id) != this || anyPlacement(id) == null) {
+                return;
+            }
+            if (!session.ready() || session.error() != null) {
+                return;
+            }
             try {
                 controller.updateGraphView(id, session.definition());
             } catch (IllegalArgumentException invalidRange) {
                 // Retain the previous valid range during an incomplete graph interaction.
             }
         }
+
         private GraphDefinition validDefinition() {
-            try { return session.definition(); }
-            catch (IllegalArgumentException invalidRange) { return null; }
+            try {
+                return session.definition();
+            } catch (IllegalArgumentException invalidRange) {
+                return null;
+            }
         }
+
         private void deactivate() {
             // Do not briefly show the pre-gesture image when the live card is hidden.
-            if (surface.isVisible()) flushFallback();
+            if (surface.isVisible()) {
+                flushFallback();
+            }
             surface.setActive(false);
         }
+
         private void cancelFallback() {
             fallbackTimer.stop();
             pendingFallback = null;
         }
+
         private void renderFallback() {
             FallbackRequest request = pendingFallback;
-            if (request == null || fallbackRunning) return;
-            if (live.get(id) != this || anyPlacement(id) == null) { cancelFallback(); return; }
+            if (request == null || fallbackRunning) {
+                return;
+            }
+            if (live.get(id) != this || anyPlacement(id) == null) {
+                cancelFallback();
+                return;
+            }
             fallbackRunning = true;
             CALCULATE.execute(() -> {
                 BufferedImage picture = null;
@@ -333,10 +452,13 @@ final class InteractiveGraphLayer {
                 byte[] encoded = bytes;
                 SwingUtilities.invokeLater(() -> {
                     fallbackRunning = false;
-                    if (live.get(id) != this) return;
+                    if (live.get(id) != this) {
+                        return;
+                    }
                     if (pendingFallback == request && request.revision() == renderRevision) {
-                        if (anyPlacement(id) == null) cancelFallback();
-                        else if (encoded != null && session.ready() && session.error() == null
+                        if (anyPlacement(id) == null) {
+                            cancelFallback();
+                        } else if (encoded != null && session.ready() && session.error() == null
                                 && request.definition().equals(validDefinition())) {
                             controller.updateGraphView(id, request.definition());
                             controller.updateGraphSnapshot(id, encoded, image.getWidth(), image.getHeight());
@@ -352,12 +474,17 @@ final class InteractiveGraphLayer {
                 });
             });
         }
+
         private void flushFallback() {
-            if (pendingFallback == null) return;
+            if (pendingFallback == null) {
+                return;
+            }
             cancelFallback();
             ++renderRevision;
             PdfDocument.Placement item = anyPlacement(id);
-            if (item == null || !ready || !session.ready() || session.error() != null) return;
+            if (item == null || !ready || !session.ready() || session.error() != null) {
+                return;
+            }
             captureView();
             int width = Math.max(8, Math.min(MAX_RENDER_SIDE, Math.round(item.width() * 3)));
             int height = Math.max(8, Math.min(MAX_RENDER_SIDE, Math.round(item.height() * 3)));
@@ -369,7 +496,9 @@ final class InteractiveGraphLayer {
                 System.err.println("PDF phase snapshot failed: " + failure.getMessage());
             }
         }
-        @Override public void viewChanged() {
+
+        @Override
+        public void viewChanged() {
             surface.invalidateFrame();
             transforming = false;
             // Phase wheel gestures generate many events. Freeze only data here;

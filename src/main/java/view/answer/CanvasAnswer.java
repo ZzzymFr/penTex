@@ -125,7 +125,8 @@ public final class CanvasAnswer {
 
     // box and font scale together
     public CanvasAnswer scaled(double anchorX, double anchorY, double factor) {
-        return new CanvasAnswer(text, runs, latex, error, anchorX + (x - anchorX) * factor, anchorY + (y - anchorY) * factor,
+        return new CanvasAnswer(text, runs, latex, error, anchorX + (x - anchorX) * factor,
+                anchorY + (y - anchorY) * factor,
                 width * factor, height * factor, (float) (fontSize * factor), color, penWidth);
     }
 }

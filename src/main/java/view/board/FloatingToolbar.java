@@ -1,13 +1,11 @@
 package view.board;
 
 import view.DrawingCanvas;
-import view.board.PdfPanel;
 
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -90,7 +88,9 @@ public final class FloatingToolbar {
             pdfPointerMode = false;
             bar.select(itemFor((DrawingCanvas.Tool) e.getNewValue()));
             optionsOpen = false;
-            if (options.isVisible()) options.setVisible(false);
+            if (options.isVisible()) {
+                options.setVisible(false);
+            }
             bar.repaint();
         });
         canvas.addUserActionListener(() -> SwingUtilities.invokeLater(bar::repaint));  // Undo / Clear greys
@@ -148,8 +148,9 @@ public final class FloatingToolbar {
 
     private boolean chooseTool(DrawingCanvas.Tool tool) {
         boolean wasPointer = pdfPointerMode;
-        if (wasPointer || canvas.getTool() != tool)
+        if (wasPointer || canvas.getTool() != tool) {
             pdfPanel.editor().pageView().clearPageSelection();
+        }
         pdfPointerMode = false;
         boolean sameSelection = tool == DrawingCanvas.Tool.LASSO
                 && canvas.getTool() == DrawingCanvas.Tool.RECTANGLE;
@@ -268,8 +269,12 @@ public final class FloatingToolbar {
 
     // past an edge it still follows, just less and less
     private static int soften(int v, int lo, int hi, int size) {
-        if (v < lo) return lo + Math.round(Motion.rubberband(v - lo, size));
-        if (v > hi) return hi + Math.round(Motion.rubberband(v - hi, size));
+        if (v < lo) {
+            return lo + Math.round(Motion.rubberband(v - lo, size));
+        }
+        if (v > hi) {
+            return hi + Math.round(Motion.rubberband(v - hi, size));
+        }
         return v;
     }
 
@@ -283,12 +288,16 @@ public final class FloatingToolbar {
 
     // px/s over the last ~90ms; zero if the mouse sat still before letting go
     private float[] releaseVelocity() {
-        if (samples.size() < 2) return new float[]{0, 0};
+        if (samples.size() < 2) {
+            return new float[]{0, 0};
+        }
         long[] a = samples.peekFirst();
         long[] b = samples.peekLast();
         long sinceLast = System.nanoTime() - b[0];
         float secs = (b[0] - a[0]) / 1e9f;
-        if (secs <= 0.005f || sinceLast > VELOCITY_WINDOW_NS) return new float[]{0, 0};
+        if (secs <= 0.005f || sinceLast > VELOCITY_WINDOW_NS) {
+            return new float[]{0, 0};
+        }
         return new float[]{(b[1] - a[1]) / secs, (b[2] - a[2]) / secs};
     }
 

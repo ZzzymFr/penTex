@@ -27,7 +27,9 @@ final class PanelStandIn extends JComponent {
     void take(JComponent panel) {
         int w = panel.getWidth();
         int h = panel.getHeight();
-        if (w <= 0 || h <= 0) return;
+        if (w <= 0 || h <= 0) {
+            return;
+        }
         panel.validate();
         GraphicsConfiguration gc = panel.getGraphicsConfiguration();
         double scale = gc == null ? 1 : Math.max(1, gc.getDefaultTransform().getScaleX());
@@ -48,7 +50,9 @@ final class PanelStandIn extends JComponent {
     }
 
     void follow(JComponent panel) {
-        if (picture == null) return;
+        if (picture == null) {
+            return;
+        }
         setBounds(panel.getBounds());
         setVisible(panel.isVisible());
     }
@@ -58,15 +62,20 @@ final class PanelStandIn extends JComponent {
         setVisible(false);
     }
 
-    @Override public boolean isOpaque() {
+    @Override
+    public boolean isOpaque() {
         return picture != null;
     }
 
-    @Override public boolean contains(int x, int y) {
+    @Override
+    public boolean contains(int x, int y) {
         return false;
     }
 
-    @Override protected void paintComponent(Graphics g) {
-        if (picture != null) g.drawImage(picture, 0, 0, getWidth(), getHeight(), null);
+    @Override
+    protected void paintComponent(Graphics g) {
+        if (picture != null) {
+            g.drawImage(picture, 0, 0, getWidth(), getHeight(), null);
+        }
     }
 }

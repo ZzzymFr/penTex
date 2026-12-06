@@ -24,7 +24,8 @@ public final class GraphNumbers {
         }
         double abs = Math.abs(v);
         if (abs >= 1e6 || abs < 1e-4) {
-            return String.format(Locale.ROOT, "%.3e", v).replaceAll("\\.?0+e", "e").replace("e+0", "e").replace("e-0", "e-").replace("e+", "e");
+            return String.format(Locale.ROOT, "%.3e", v).replaceAll("\\.?0+e", "e")
+                    .replace("e+0", "e").replace("e-0", "e-").replace("e+", "e");
         }
         return new BigDecimal(v).round(new MathContext(4)).stripTrailingZeros().toPlainString();
     }

@@ -379,12 +379,18 @@ public final class LimitCalculator {
     private static boolean isRoundoffPlateau(List<Double> samples, double noise) {
         int n = samples.size();
         if (n < MIN_SAMPLES + 1 || !Double.isFinite(noise) || noise < 0
-                || !closedIn(samples)) return false;
+                || !closedIn(samples)) {
+            return false;
+        }
         double last = samples.get(n - 1);
         double tolerance = Math.max(16 * noise, 32 * Math.ulp(last));
-        if (!Double.isFinite(last) || !Double.isFinite(tolerance)) return false;
+        if (!Double.isFinite(last) || !Double.isFinite(tolerance)) {
+            return false;
+        }
         for (int i = n - 4; i < n; i++) {
-            if (Math.abs(samples.get(i) - last) > tolerance) return false;
+            if (Math.abs(samples.get(i) - last) > tolerance) {
+                return false;
+            }
         }
         return true;
     }
@@ -504,7 +510,7 @@ public final class LimitCalculator {
                 || Math.abs(median(rest) - clean.value) > NOISE_CENTRE * Math.max(1, Math.abs(clean.value))) {
             return null;
         }
-        return new double[] {clean.value, clean.error};
+        return new double[]{clean.value, clean.error};
     }
 
     private static double median(List<Double> values) {
@@ -617,7 +623,7 @@ public final class LimitCalculator {
                 }
             }
         }
-        return new double[] {bestValue, bestError};
+        return new double[]{bestValue, bestError};
     }
 
     // within error of 0 -> just 0

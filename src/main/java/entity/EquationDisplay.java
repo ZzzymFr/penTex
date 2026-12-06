@@ -10,11 +10,14 @@ public final class EquationDisplay {
     private static final Pattern PLAIN_BRACKET_MATRIX = Pattern.compile(
             "(?<!\\\\left)\\[(\\s*\\\\begin\\{matrix\\}.*?\\\\end\\{matrix\\}\\s*)\\]", Pattern.DOTALL);
 
-    private EquationDisplay() { }
+    private EquationDisplay() {
+    }
 
     /** LaTeX to hand to JLaTeXMath: stretches plain brackets that wrap a plain matrix. */
     public static String typeset(String latex) {
-        if (latex == null) return null;
+        if (latex == null) {
+            return null;
+        }
         String sized = PLAIN_PAREN_MATRIX.matcher(latex).replaceAll("\\\\left($1\\\\right)");
         return PLAIN_BRACKET_MATRIX.matcher(sized).replaceAll("\\\\left[$1\\\\right]");
     }
@@ -28,7 +31,9 @@ public final class EquationDisplay {
 
     public static String formula(String source, String result) {
         String text = source == null ? "" : source.trim();
-        if (result != null && !result.isBlank()) return text.replaceFirst("\\s*=+\\s*$", "").trim();
+        if (result != null && !result.isBlank()) {
+            return text.replaceFirst("\\s*=+\\s*$", "").trim();
+        }
         return text;
     }
 
@@ -48,7 +53,9 @@ public final class EquationDisplay {
     public static String equation(String source, String result) {
         String right = answer(result);
         String left = formula(source, result);
-        if (right.isBlank()) return left;
+        if (right.isBlank()) {
+            return left;
+        }
         return left.isBlank() ? "= " + right : left + separator(source, result) + right;
     }
 }

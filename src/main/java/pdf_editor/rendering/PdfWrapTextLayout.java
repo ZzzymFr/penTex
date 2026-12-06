@@ -24,19 +24,33 @@ public final class PdfWrapTextLayout {
     private static final float INSET_X = NoteTextDocumentFactory.TEXT_INSETS.left;
     private static final float INSET_Y = NoteTextDocumentFactory.TEXT_INSETS.top;
     private static final Color INK = new Color(31, 48, 72);
-    private PdfWrapTextLayout() { }
+
+    private PdfWrapTextLayout() {
+    }
 
     /** A run of one style on a line; {@code baseline} is where its text (or formula) baseline is drawn. */
-    public record Segment(String text, PdfDocument.NoteSpan style, float x, float baseline) { }
-    public record Line(float top, float baseline, float height, List<Segment> segments) { }
-    public record Page(int from, int until, List<Line> lines) { }
-    private record Glyph(char character, PdfDocument.NoteSpan style) { }
-    private record Slot(float x, float width) { }
+    public record Segment(String text, PdfDocument.NoteSpan style, float x, float baseline) {
+    }
+
+    public record Line(float top, float baseline, float height, List<Segment> segments) {
+    }
+
+    public record Page(int from, int until, List<Line> lines) {
+    }
+
+    private record Glyph(char character, PdfDocument.NoteSpan style) {
+    }
+
+    private record Slot(float x, float width) {
+    }
 
     private static List<Glyph> glyphs(List<PdfDocument.NoteSpan> spans) {
         List<Glyph> all = new ArrayList<>();
-        for (PdfDocument.NoteSpan span : spans)
-            for (char c : span.text().toCharArray()) all.add(new Glyph(c, span));
+        for (PdfDocument.NoteSpan span : spans) {
+            for (char c : span.text().toCharArray()) {
+                all.add(new Glyph(c, span));
+            }
+        }
         return all;
     }
 
@@ -63,7 +77,9 @@ public final class PdfWrapTextLayout {
 
     // A piece's height in a Swing row (GlyphView/IconView preferred span, truncated to int as BoxView does).
     private static int swingSpan(Graphics2D g, Glyph glyph) {
-        if (glyph.style().isObject()) return object(glyph.style()).getIconHeight();
+        if (glyph.style().isObject()) {
+            return object(glyph.style()).getIconHeight();
+        }
         return g.getFontMetrics(font(glyph.style())).getHeight();
     }
 
@@ -79,7 +95,8 @@ public final class PdfWrapTextLayout {
             return (int) (f.alignment() * f.getIconHeight());
         }
         FontMetrics fm = g.getFontMetrics(font(style));
-        float h = fm.getHeight(), d = fm.getDescent();
+        float h = fm.getHeight();
+        float d = fm.getDescent();
         float align = h > 0 ? (h - d) / h : 0;
         return (int) (align * (int) h);
     }
@@ -88,7 +105,9 @@ public final class PdfWrapTextLayout {
     // drawn at height - descent below its top (GlyphPainter1), a formula's own baseline is its ascent.
     private static float drawnBaseline(Graphics2D g, PdfDocument.NoteSpan style, float top, int rowAscent) {
         float pieceTop = top + rowAscent - Math.min(swingAscent(g, style), rowAscent);
-        if (style.isObject()) return pieceTop + object(style).ascent();
+        if (style.isObject()) {
+            return pieceTop + object(style).ascent();
+        }
         FontMetrics fm = g.getFontMetrics(font(style));
         return pieceTop + fm.getHeight() - fm.getDescent();
     }
@@ -98,20 +117,30 @@ public final class PdfWrapTextLayout {
         float right = PdfDocument.BODY_LEFT + PdfDocument.BODY_WIDTH - INSET_X;
         List<float[]> exclusions = new ArrayList<>();
         for (PdfDocument.Placement p : objects) {
-            if (p.isNote() || p.imageLayer() != PdfDocument.ImageLayer.WRAP_TEXT) continue;
-            if (y + height <= p.y() - GUTTER || y >= p.y() + p.height() + GUTTER) continue;
+            if (p.isNote() || p.imageLayer() != PdfDocument.ImageLayer.WRAP_TEXT) {
+                continue;
+            }
+            if (y + height <= p.y() - GUTTER || y >= p.y() + p.height() + GUTTER) {
+                continue;
+            }
             float from = Math.max(left, p.x() - GUTTER);
             float to = Math.min(right, p.x() + p.width() + GUTTER);
-            if (from < to) exclusions.add(new float[] {from, to});
+            if (from < to) {
+                exclusions.add(new float[]{from, to});
+            }
         }
         exclusions.sort(Comparator.comparingDouble(a -> a[0]));
         List<Slot> slots = new ArrayList<>();
         float start = left;
         for (float[] ex : exclusions) {
-            if (ex[0] > start) slots.add(new Slot(start, ex[0]-start));
+            if (ex[0] > start) {
+                slots.add(new Slot(start, ex[0] - start));
+            }
             start = Math.max(start, ex[1]);
         }
-        if (start < right) slots.add(new Slot(start, right-start));
+        if (start < right) {
+            slots.add(new Slot(start, right - start));
+        }
         slots.removeIf(s -> s.width() < 20);
         return slots;
     }
@@ -132,11 +161,15 @@ public final class PdfWrapTextLayout {
      */
     public static Page page(List<PdfDocument.NoteSpan> before, List<PdfDocument.NoteSpan> story, int from,
                             List<PdfDocument.Placement> objects) {
-        Objects.requireNonNull(before); Objects.requireNonNull(story); Objects.requireNonNull(objects);
+        Objects.requireNonNull(before);
+        Objects.requireNonNull(story);
+        Objects.requireNonNull(objects);
         List<Glyph> chars = glyphs(story);
         List<ParagraphFormats.Format> formats = ParagraphFormats.of(before, story);
         int[] starts = ParagraphFormats.starts(story);
-        if (from < 0 || from > chars.size()) throw new IndexOutOfBoundsException(from);
+        if (from < 0 || from > chars.size()) {
+            throw new IndexOutOfBoundsException(from);
+        }
         BufferedImage measure = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = measure.createGraphics();
         List<Line> lines = new ArrayList<>();
@@ -150,11 +183,15 @@ public final class PdfWrapTextLayout {
                 if (format.column() != null) {
                     // a minipage or multicols: its paragraphs on this page, in their columns
                     Laid group = group(graphics, chars, formats, starts, at, paragraph, top, bottom, lines.isEmpty());
-                    if (group == null) break;
+                    if (group == null) {
+                        break;
+                    }
                     lines.addAll(group.lines());
                     at = group.until();
                     top += group.height();
-                    if (group.partial()) break;
+                    if (group.partial()) {
+                        break;
+                    }
                     continue;
                 }
                 FontMetrics initial = graphics.getFontMetrics(font(chars.get(at).style()));
@@ -165,22 +202,31 @@ public final class PdfWrapTextLayout {
                 if (slot == null) {
                     // An image may span the entire text column; resume below it.
                     top += height;
-                    if (top + height > bottom) break;
+                    if (top + height > bottom) {
+                        break;
+                    }
                     continue;
                 }
-                if (top + height > bottom) break;
+                if (top + height > bottom) {
+                    break;
+                }
                 Row row = row(graphics, chars, starts, formats, at, slot.x(), slot.width(), top);
-                if (top + row.line().height() > bottom) break;
+                if (top + row.line().height() > bottom) {
+                    break;
+                }
                 lines.add(row.line());
                 at = row.next();
                 top += row.line().height();
             }
-        } finally { graphics.dispose(); }
+        } finally {
+            graphics.dispose();
+        }
         return new Page(from, at, List.copyOf(lines));
     }
 
     /** One laid row, and where the next one starts; {@code endsParagraph} when it took its paragraph's newline. */
-    private record Row(Line line, int next, boolean endsParagraph) { }
+    private record Row(Line line, int next, boolean endsParagraph) {
+    }
 
     /**
      * The row starting at {@code at} in a slot of the text column ({@code slotX}, {@code slotWidth}) with its
@@ -206,19 +252,34 @@ public final class PdfWrapTextLayout {
         boolean newline = false;
         while (end < chars.size()) {
             Glyph glyph = chars.get(end);
-            if (glyph.character() == '\n') {newline = true; break;}
+            if (glyph.character() == '\n') {
+                newline = true;
+                break;
+            }
             float advance = advance(graphics, glyph);
-            if (used + advance > rowWidth && end > at) break;
-            if (used + advance > rowWidth) {end++; used += advance; break;}
+            if (used + advance > rowWidth && end > at) {
+                break;
+            }
+            if (used + advance > rowWidth) {
+                end++;
+                used += advance;
+                break;
+            }
             used += advance;
             int glyphAscent = swingAscent(graphics, glyph);
             ascent = Math.max(ascent, glyphAscent);
             below = Math.max(below, swingSpan(graphics, glyph) - glyphAscent);
-            if (Character.isWhitespace(glyph.character())) lastSpace = end;
+            if (Character.isWhitespace(glyph.character())) {
+                lastSpace = end;
+            }
             end++;
         }
-        if (!newline && end < chars.size() && lastSpace > at) end = lastSpace + 1;
-        if (end == at && !newline) end++;
+        if (!newline && end < chars.size() && lastSpace > at) {
+            end = lastSpace + 1;
+        }
+        if (end == at && !newline) {
+            end++;
+        }
         // Swing keeps a paragraph's newline on its last row (and an invisible final newline in the
         // text's last font after the very last character); it counts toward that row's height.
         Glyph lineEnd = newline ? chars.get(end)
@@ -243,14 +304,16 @@ public final class PdfWrapTextLayout {
             Glyph glyph = chars.get(i);
             if (style != glyph.style() && style != null || glyph.style().isObject() && !run.isEmpty()) {
                 fragments.add(new Segment(run.toString(), style, runX, drawnBaseline(graphics, style, top, rowAscent)));
-                run = new StringBuilder(); runX = x;
+                run = new StringBuilder();
+                runX = x;
             }
             style = glyph.style();
             run.append(glyph.character());
             x += advance(graphics, glyph);
         }
-        if (style != null && !run.isEmpty())
+        if (style != null && !run.isEmpty()) {
             fragments.add(new Segment(run.toString(), style, runX, drawnBaseline(graphics, style, top, rowAscent)));
+        }
         int next = newline ? end + 1 : end;
         return new Row(new Line(top, top + rowAscent, tallest, List.copyOf(fragments)), next,
                 newline || next >= chars.size());
@@ -258,8 +321,10 @@ public final class PdfWrapTextLayout {
 
     // ---- column layouts (minipage, multicols) ----
 
-    /** Lines of a column layout on this page; {@code partial} when its first paragraph had to be cut at the page end. */
-    private record Laid(List<Line> lines, int until, float height, boolean partial) { }
+    /** Lines of a column layout on this page; {@code partial} when its first paragraph had to be cut at the page end
+     * . */
+    private record Laid(List<Line> lines, int until, float height, boolean partial) {
+    }
 
     /**
      * The paragraphs of the column layout that starts at {@code at} (in {@code paragraph}): as many of them as
@@ -276,7 +341,9 @@ public final class PdfWrapTextLayout {
             ParagraphFormats.Format f = formats.get(p);
             int start = p == paragraph ? at : starts[p];
             // the empty paragraph after the text's final newline isn't laid out (nor set in columns)
-            if (f.column() == null || f.column().group() != id || start >= chars.size()) break;
+            if (f.column() == null || f.column().group() != id || start >= chars.size()) {
+                break;
+            }
             from.add(start);
             columns.add(f.column());
         }
@@ -288,12 +355,15 @@ public final class PdfWrapTextLayout {
             int[] widths = ColumnLayout.widths(text, prefix);
             int[] heights = new int[m];
             for (int i = 0; i < m; i++) {
-                int index = i, width = widths[i];
+                int index = i;
+                int width = widths[i];
                 heights[i] = measured.computeIfAbsent(((long) i << 32) | width,
                         k -> paragraphHeight(g, chars, starts, formats, from.get(index), width));
             }
             ColumnLayout.Placed placed = ColumnLayout.place(text, prefix, heights);
-            if (top + placed.height() > bottom) continue;
+            if (top + placed.height() > bottom) {
+                continue;
+            }
             List<Line> lines = new ArrayList<>();
             int until = at;
             for (int i = 0; i < m; i++) {
@@ -310,27 +380,34 @@ public final class PdfWrapTextLayout {
             }
             return new Laid(lines, until, placed.height(), false);
         }
-        if (!pageEmpty) return null;
+        if (!pageEmpty) {
+            return null;
+        }
         // not even its first paragraph fits on an empty page: as many of its rows as fit, in its column
         int width = ColumnLayout.widths(text, columns.subList(0, 1))[0];
-        int x = ColumnLayout.place(text, columns.subList(0, 1), new int[] {0}).x()[0];
+        int x = ColumnLayout.place(text, columns.subList(0, 1), new int[]{0}).x()[0];
         List<Line> lines = new ArrayList<>();
         float rowTop = top;
         int next = at;
         while (next < chars.size()) {
             Row row = row(g, chars, starts, formats, next, left + x, width, rowTop);
-            if (rowTop + row.line().height() > bottom) break;
+            if (rowTop + row.line().height() > bottom) {
+                break;
+            }
             lines.add(row.line());
             rowTop += row.line().height();
             next = row.next();
-            if (row.endsParagraph()) break;
+            if (row.endsParagraph()) {
+                break;
+            }
         }
         return lines.isEmpty() ? null : new Laid(lines, next, rowTop - top, true);
     }
 
     // a paragraph's height (from start, to its newline) at a column width: the sum of its rows', as Swing's
     // paragraph view adds them up
-    private static int paragraphHeight(Graphics2D g, List<Glyph> chars, int[] starts, List<ParagraphFormats.Format> formats,
+    private static int paragraphHeight(Graphics2D g, List<Glyph> chars, int[] starts,
+                                       List<ParagraphFormats.Format> formats,
                                        int start, int width) {
         float height = 0;
         int next = start;
@@ -352,10 +429,18 @@ public final class PdfWrapTextLayout {
     // a trailing space included, plus its first-line indent) is set off by (int)(spare * alignment).
     private static float alignment(Graphics2D g, List<Glyph> chars, int at, int end, ParagraphFormats.Format format,
                                    float span, int firstLine) {
-        if (format.align() == ParagraphFormats.Align.LEFT) return 0;
+        if (format.align() == ParagraphFormats.Align.LEFT) {
+            return 0;
+        }
         int width = firstLine;
-        for (int i = at; i < end; i++) if (chars.get(i).character() != '\n') width += (int) advance(g, chars.get(i));
-        if (width >= span) return 0;
+        for (int i = at; i < end; i++) {
+            if (chars.get(i).character() != '\n') {
+                width += (int) advance(g, chars.get(i));
+            }
+        }
+        if (width >= span) {
+            return 0;
+        }
         float align = format.align() == ParagraphFormats.Align.CENTER ? 0.5f : 1f;
         return (int) ((span - width) * align);
     }
@@ -367,40 +452,51 @@ public final class PdfWrapTextLayout {
 
     /** Reflow the whole story, taking each page's actual wrap-text images into account. */
     public static List<List<PdfDocument.NoteSpan>> paginate(List<PdfDocument.NoteSpan> story,
-                                                              PdfDocument snapshot, int firstPage) {
+                                                            PdfDocument snapshot, int firstPage) {
         Objects.requireNonNull(snapshot);
         // numbers follow on from the pages before, and label widths depend on them: number first
         List<PdfDocument.NoteSpan> before = new ArrayList<>();
-        for (int p = 0; p < Math.min(firstPage, snapshot.pageCount()); p++) before.addAll(snapshot.body(p));
+        for (int p = 0; p < Math.min(firstPage, snapshot.pageCount()); p++) {
+            before.addAll(snapshot.body(p));
+        }
         story = pdf_editor.domain.StructureNumbering.number(before, story);
-        if (PdfBodyFlowLayout.plainText(story).isEmpty()) return List.of(List.of());
+        if (PdfBodyFlowLayout.plainText(story).isEmpty()) {
+            return List.of(List.of());
+        }
         List<List<PdfDocument.NoteSpan>> result = layOut(before, story, snapshot, firstPage);
         // a table of contents lists the headings with their pages: fill it in, and lay out again if that
         // moved anything (its length can change); page numbers settle in a pass or two, as with LaTeX
         for (int pass = 0; pass < 3; pass++) {
             List<List<PdfDocument.NoteSpan>> all = new ArrayList<>();
-            for (int p = 0; p < Math.min(firstPage, snapshot.pageCount()); p++) all.add(snapshot.body(p));
+            for (int p = 0; p < Math.min(firstPage, snapshot.pageCount()); p++) {
+                all.add(snapshot.body(p));
+            }
             all.addAll(result);
             List<PdfDocument.NoteSpan> filled = pdf_editor.domain.StructureNumbering.withContents(story,
                     pdf_editor.domain.StructureNumbering.encode(pdf_editor.domain.StructureNumbering.contents(all)));
-            if (filled == story) break;
+            if (filled == story) {
+                break;
+            }
             story = filled;
             result = layOut(before, story, snapshot, firstPage);
         }
         return result;
     }
 
-    private static List<List<PdfDocument.NoteSpan>> layOut(List<PdfDocument.NoteSpan> before, List<PdfDocument.NoteSpan> story,
+    private static List<List<PdfDocument.NoteSpan>> layOut(List<PdfDocument.NoteSpan> before,
+                                                           List<PdfDocument.NoteSpan> story,
                                                            PdfDocument snapshot, int firstPage) {
         String text = PdfBodyFlowLayout.plainText(story);
         List<List<PdfDocument.NoteSpan>> result = new ArrayList<>();
-        int offset = 0, page = firstPage;
+        int offset = 0;
+        int page = firstPage;
         while (offset < text.length()) {
             List<PdfDocument.Placement> images = page < snapshot.pageCount()
                     ? snapshot.placements(page) : List.of();
             Page layout = page(before, story, offset, images);
-            if (layout.until() <= offset)
-                throw new IllegalStateException("Text cannot fit on page " + (page+1));
+            if (layout.until() <= offset) {
+                throw new IllegalStateException("Text cannot fit on page " + (page + 1));
+            }
             result.add(PdfBodyFlowLayout.slice(story, offset, layout.until()));
             offset = layout.until();
             page++;
@@ -417,11 +513,15 @@ public final class PdfWrapTextLayout {
     /** As {@link #render(List, List, int, int)}, for a page that follows the text {@code before}. */
     public static BufferedImage render(List<PdfDocument.NoteSpan> before, List<PdfDocument.NoteSpan> spans,
                                        List<PdfDocument.Placement> placements, int width, int height) {
-        width = Math.max(8,width); height = Math.max(8,height);
+        width = Math.max(8, width);
+        height = Math.max(8, height);
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
-        try { paint(g, before, spans, placements, width, height); }
-        finally { g.dispose(); }
+        try {
+            paint(g, before, spans, placements, width, height);
+        } finally {
+            g.dispose();
+        }
         return image;
     }
 
@@ -434,11 +534,12 @@ public final class PdfWrapTextLayout {
     /** As {@link #paint(Graphics2D, List, List, int, int)}, for a page that follows the text {@code before}. */
     public static void paint(Graphics2D g, List<PdfDocument.NoteSpan> before, List<PdfDocument.NoteSpan> spans,
                              List<PdfDocument.Placement> placements, int width, int height) {
-        width = Math.max(8,width); height = Math.max(8,height);
+        width = Math.max(8, width);
+        height = Math.max(8, height);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.scale(width/(double)PdfDocument.BODY_WIDTH, height/(double)PdfDocument.BODY_HEIGHT);
-        g.translate(-PdfDocument.BODY_LEFT,-PdfDocument.BODY_TOP);
+        g.scale(width / (double) PdfDocument.BODY_WIDTH, height / (double) PdfDocument.BODY_HEIGHT);
+        g.translate(-PdfDocument.BODY_LEFT, -PdfDocument.BODY_TOP);
         g.setColor(INK);
         for (Line line : page(before, spans, 0, placements).lines()) {
             for (Segment run : line.segments()) {
@@ -448,12 +549,12 @@ public final class PdfWrapTextLayout {
                     continue;
                 }
                 g.setFont(font(run.style()));
-                g.drawString(run.text(),run.x(),run.baseline());
+                g.drawString(run.text(), run.x(), run.baseline());
                 if (run.style().underline()) {
                     FontMetrics fm = g.getFontMetrics();
-                    float under = run.baseline() + Math.max(1, fm.getDescent()/2f);
-                    g.drawLine(Math.round(run.x()),Math.round(under),
-                            Math.round(run.x()+fm.stringWidth(run.text())),Math.round(under));
+                    float under = run.baseline() + Math.max(1, fm.getDescent() / 2f);
+                    g.drawLine(Math.round(run.x()), Math.round(under),
+                            Math.round(run.x() + fm.stringWidth(run.text())), Math.round(under));
                 }
             }
         }

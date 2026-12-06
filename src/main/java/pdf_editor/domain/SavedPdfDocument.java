@@ -13,8 +13,13 @@ public record SavedPdfDocument(UUID id, String name, Instant modifiedAt, PdfDocu
         Objects.requireNonNull(modifiedAt);
         document = Objects.requireNonNull(document).copy();
         if (name.isBlank() || name.length() > 200 || page < 0 || page >= document.pageCount()
-                || !Double.isFinite(zoom) || zoom < 0.35 || zoom > 3.0)
+                || !Double.isFinite(zoom) || zoom < 0.35 || zoom > 3.0) {
             throw new IllegalArgumentException("Invalid PDF save metadata");
+        }
     }
-    @Override public PdfDocument document() { return document.copy(); }
+
+    @Override
+    public PdfDocument document() {
+        return document.copy();
+    }
 }

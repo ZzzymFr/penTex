@@ -158,7 +158,8 @@ public final class FormulaGrouper {
             grew = false;
             Rectangle box = boundsOf(group);
             for (Stroke s : ink.strokes()) {
-                Rectangle b = group.contains(s) || skip.contains(s) || ink.book().isBound(s) ? null : boundsOf(List.of(s));
+                Rectangle b = group.contains(s) || skip.contains(s) || ink.book().isBound(s) ? null :
+                        boundsOf(List.of(s));
                 if (b != null && box != null && AnswerLayout.sameNewFormula(box, h, b)) {
                     group.add(s);
                     grew = true;

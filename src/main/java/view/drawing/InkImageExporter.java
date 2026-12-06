@@ -30,7 +30,9 @@ public final class InkImageExporter {
     public static BufferedImage inColor(List<Stroke> selected, InkModel ink) {
         Formula selectedFormula = wholeAnsweredFormula(selected, ink.book());
         Rectangle box = AnswerLayout.bounds(selected);
-        if (selectedFormula != null) box = box.union(selectedFormula.getAnswer().getBox().getBounds());
+        if (selectedFormula != null) {
+            box = box.union(selectedFormula.getAnswer().getBox().getBounds());
+        }
         BufferedImage image = new BufferedImage(Math.max(1, (box.width + 2 * MARGIN) * RESOLUTION),
                 Math.max(1, (box.height + 2 * MARGIN) * RESOLUTION), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
@@ -42,7 +44,9 @@ public final class InkImageExporter {
                 g.setColor(ink.colorOf(stroke));
                 CanvasPainter.drawStroke(g, stroke);
             }
-            if (selectedFormula != null) CanvasPainter.drawAnswer(g, selectedFormula.getAnswer());
+            if (selectedFormula != null) {
+                CanvasPainter.drawAnswer(g, selectedFormula.getAnswer());
+            }
         } finally {
             g.dispose();
         }

@@ -9,12 +9,12 @@ import java.util.regex.Pattern;
 final class CanvasLatex {
     private static final Pattern PIECE = Pattern.compile(
             "(?<frac>\\d+)/(?<den>\\d+)"
-            + "|×10\\^(?<exp>-?\\d+)"
-            + "|_(?<sub>\\d{2,})"
-            + "|(?<more> \\(and \\d+ more\\))"
-            + "|\\b(?<join>or|and)\\b"
-            + "|\\b(?<word>true for all |no solution|undefined|true|false)"
-            + "|(?<sym>[∞≤≥≠{}])");
+                    + "|×10\\^(?<exp>-?\\d+)"
+                    + "|_(?<sub>\\d{2,})"
+                    + "|(?<more> \\(and \\d+ more\\))"
+                    + "|\\b(?<join>or|and)\\b"
+                    + "|\\b(?<word>true for all |no solution|undefined|true|false)"
+                    + "|(?<sym>[∞≤≥≠{}])");
 
     private CanvasLatex() {
     }

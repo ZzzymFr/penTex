@@ -54,8 +54,10 @@ public final class SolutionTracer {
         double travelled = 0;
         for (int step = 0; step < MAX_STEPS; step++) {
             double[] k1 = direction(eq, h, v, sx, sy, sign);
-            double[] k2 = k1 == null ? null : direction(eq, h + STEP / 2 * k1[0] * sx, v + STEP / 2 * k1[1] * sy, sx, sy, sign);
-            double[] k3 = k2 == null ? null : direction(eq, h + STEP / 2 * k2[0] * sx, v + STEP / 2 * k2[1] * sy, sx, sy, sign);
+            double[] k2 = k1 == null ? null : direction(eq, h + STEP / 2 * k1[0] * sx, v + STEP / 2 * k1[1] * sy, sx,
+                    sy, sign);
+            double[] k3 = k2 == null ? null : direction(eq, h + STEP / 2 * k2[0] * sx, v + STEP / 2 * k2[1] * sy, sx,
+                    sy, sign);
             double[] k4 = k3 == null ? null : direction(eq, h + STEP * k3[0] * sx, v + STEP * k3[1] * sy, sx, sy, sign);
             if (k4 == null) {
                 break;   // undefined or resting

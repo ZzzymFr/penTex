@@ -42,9 +42,11 @@ public class AnswerCanvasPage extends CanvasPage {
     static final int POPUP_DELAY_MILLIS = 500;
 
     /** Optional source-aware export callback. Older two-argument integrations remain supported. */
-    @FunctionalInterface public interface FormulaResultSink {
+    @FunctionalInterface
+    public interface FormulaResultSink {
         void accept(long sourceId, String latex, String result);
     }
+
     private final FormulaResultSink pdfResultSink;
     private final Map<Long, Long> exportedRevisions = new HashMap<>();
     private final AnswerWorker worker;
@@ -62,7 +64,8 @@ public class AnswerCanvasPage extends CanvasPage {
     private final GlassPageNotices notices = new GlassPageNotices(this);
     private long errorFor = -1;       // formula the error card is about
     private int running;              // Calculate jobs still going
-    private Runnable calculating = () -> { };  // takes the Calculating… card down
+    private Runnable calculating = () -> {
+    };  // takes the Calculating… card down
     private PopupGraphing graphing;   // one board only: Graph in the popup
     private PopupPhasePortrait phase; // one board only: Phase Portrait for an ode, null if not wired
     private Predicate<String> differential = latex -> false;
@@ -81,7 +84,8 @@ public class AnswerCanvasPage extends CanvasPage {
     // no evaluate feature, just a placeholder
     public AnswerCanvasPage(SharedCanvas sharedCanvas) {
         super(sharedCanvas);
-        this.pdfResultSink = (id, latex, result) -> {};
+        this.pdfResultSink = (id, latex, result) -> {
+        };
         this.worker = null;
         this.popup = null;
         this.pauseTimer = null;
@@ -91,7 +95,8 @@ public class AnswerCanvasPage extends CanvasPage {
     }
 
     public AnswerCanvasPage(SharedCanvas sharedCanvas, EvaluateController controller, MathLabViewModel viewModel) {
-        this(sharedCanvas, controller, viewModel, (id, latex, result) -> {});
+        this(sharedCanvas, controller, viewModel, (id, latex, result) -> {
+        });
     }
 
     public AnswerCanvasPage(SharedCanvas sharedCanvas, EvaluateController controller, MathLabViewModel viewModel,
@@ -131,8 +136,12 @@ public class AnswerCanvasPage extends CanvasPage {
                 placePopup();
                 faint.place();
                 // Restored graphs may finish computing before the Canvas gets its real size.
-                if (graphing != null) graphing.placeRanges();
-                if (phase != null) phase.placeRanges();
+                if (graphing != null) {
+                    graphing.placeRanges();
+                }
+                if (phase != null) {
+                    phase.placeRanges();
+                }
             }
         });
 
@@ -209,46 +218,70 @@ public class AnswerCanvasPage extends CanvasPage {
     /** Only successful, newly created native Graph cards publish to History and Library. */
     public void setGraphCreatedListener(java.util.function.BiConsumer<entity.graph.GraphDefinition,
             java.awt.image.BufferedImage> publisher) {
-        if (graphing != null) graphing.setGraphCreatedListener(publisher);
+        if (graphing != null) {
+            graphing.setGraphCreatedListener(publisher);
+        }
     }
 
     /** History restoration uses sessions without the new-graph publication listener. */
     public void setGraphRestoreSessions(java.util.function.Supplier<GraphSession> factory) {
-        if (graphing != null) graphing.setRestoreKits(factory);
+        if (graphing != null) {
+            graphing.setRestoreKits(factory);
+        }
     }
+
     /** Quiet ODE sessions use the existing phase tool and never publish another History entry. */
     public void setPhaseRestoreSessions(java.util.function.Supplier<PhaseSession> factory) {
-        if (phase != null) phase.setRestoreKits(factory);
+        if (phase != null) {
+            phase.setRestoreKits(factory);
+        }
     }
 
     /** A History phase portrait uses the same restoration/card lifecycle as native graphs.
      * The archived display title may contain the presenter's system separator; the existing
      * differential equation parser accepts it. Legacy archives contain no viewport ranges. */
     public boolean restoreHistoryPhase(String latex, java.awt.Point canvasTopLeft) {
-        if (phase == null || latex == null || latex.isBlank()) return false;
+        if (phase == null || latex == null || latex.isBlank()) {
+            return false;
+        }
         String equation = interface_adapter.phase.PhaseDefinitionMapper.equation(latex);
-        if (!differential.test(equation)) return false;
+        if (!differential.test(equation)) {
+            return false;
+        }
         phase.restore(java.util.List.of(equation), null, null, null, canvasTopLeft, null);
         return true;
     }
 
     /** History restoration uses the same interactive graph engine as freshly recognized ink. */
     public boolean restoreHistoryGraph(entity.graph.GraphDefinition definition, java.awt.Point canvasTopLeft) {
-        if (graphing == null) return false;
+        if (graphing == null) {
+            return false;
+        }
         java.util.Objects.requireNonNull(definition);
         if (phase != null && interface_adapter.phase.PhaseDefinitionMapper.isPhase(definition, differential)) {
             phase.restore(java.util.List.of(interface_adapter.phase.PhaseDefinitionMapper.equation(definition.functions().get(0))),
                     definition.xPair(), definition.yPair(), null, canvasTopLeft, null);
-        } else graphing.restore(definition, canvasTopLeft);
+        } else {
+            graphing.restore(definition, canvasTopLeft);
+        }
         return true;
     }
+
     /** Clear the previous Canvas's live UI and rebuild its saved graph cards without republishing History. */
     public void restoreSavedCanvasGraphs(workspace.domain.CanvasState state) {
-        if (graphing != null) graphing.clearLives();
-        if (phase != null) phase.clearLives();
-        if (graphing == null) return;
+        if (graphing != null) {
+            graphing.clearLives();
+        }
+        if (phase != null) {
+            phase.clearLives();
+        }
+        if (graphing == null) {
+            return;
+        }
         for (workspace.domain.CanvasState.Asset asset : state.assets()) {
-            if (!asset.graph() || asset.graphDefinition().isEmpty()) continue;
+            if (!asset.graph() || asset.graphDefinition().isEmpty()) {
+                continue;
+            }
             try {
                 entity.graph.GraphDefinition definition =
                         interface_adapter.graph.GraphDefinitionCodec.decode(asset.graphDefinition());
@@ -263,9 +296,13 @@ public class AnswerCanvasPage extends CanvasPage {
 
     /** Cross-divider handoff is injected by the board, not implemented in the graph use case. */
     public void setGraphDropHandler(GraphDropHandler handler) {
-        if (graphing != null) graphing.setPdfDropHandler(handler);
-        if (phase != null) phase.setCopyHandoff(handler,
-                session -> interface_adapter.phase.PhaseDefinitionMapper.from(session.viewModel().getState()));
+        if (graphing != null) {
+            graphing.setPdfDropHandler(handler);
+        }
+        if (phase != null) {
+            phase.setCopyHandoff(handler,
+                    session -> interface_adapter.phase.PhaseDefinitionMapper.from(session.viewModel().getState()));
+        }
     }
 
     // the area the board floats things over (same coords as the canvas)
@@ -517,7 +554,9 @@ public class AnswerCanvasPage extends CanvasPage {
     }
 
     private void recognized(FormulaCapture capture, long gen, String latex, String problem) {
-        if (gen == generation) reading.hideNow();
+        if (gen == generation) {
+            reading.hideNow();
+        }
         if (!getSharedCanvas().isCurrent(capture.getId(), capture.getRevision())) {
             return;  // ink changed while we were reading it
         }
@@ -626,7 +665,8 @@ public class AnswerCanvasPage extends CanvasPage {
         Rectangle eq = eqWorld == null ? null : toArea(eqWorld);
         Formula answered = formula(shown.getId());
         if (answered != null && answered.getAnswer() != null) {
-            f = f.union(toArea(answered.getAnswer().getBox().getBounds()));  // lasso'd answered one: keep the answer clear
+            f = f.union(toArea(answered.getAnswer().getBox().getBounds()));  // lasso'd answered one: keep the answer
+            // clear
             eq = null;
         }
         popup.fitWidth(area.getWidth());

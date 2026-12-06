@@ -1,7 +1,14 @@
 package view.board.doc;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Graphics2D;
+import java.awt.Graphics;
+import java.awt.RenderingHints;
+import javax.swing.BorderFactory;
+import javax.swing.JPanel;
+
 
 /**
  * Segmented control for the ribbon tabs: a grey rounded track, and a white raised rounded rectangle
@@ -26,18 +33,22 @@ final class SegmentTrack extends JPanel {
         if (!placed || !isShowing()) {
             placed = false;  // snap on the next layout
         }
-        if (isShowing()) timer.start();
+        if (isShowing()) {
+            timer.start();
+        }
         repaint();
     }
 
-    @Override public void removeNotify() {
+    @Override
+    public void removeNotify() {
         timer.stop();
         clock.reset();
         placed = false;
         super.removeNotify();
     }
 
-    @Override public void doLayout() {
+    @Override
+    public void doLayout() {
         super.doLayout();
         if (chosen != null && (!placed || !timer.isRunning())) {
             pillX.snap(chosen.getX());
@@ -61,7 +72,8 @@ final class SegmentTrack extends JPanel {
         repaint();
     }
 
-    @Override protected void paintComponent(Graphics g) {
+    @Override
+    protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         int h = getHeight();
@@ -72,12 +84,15 @@ final class SegmentTrack extends JPanel {
             int ph = h - 6;
             for (int i = 1; i <= 2; i++) {
                 g2.setColor(new Color(0, 0, 0, 10));
-                g2.fillRoundRect(Math.round(pillX.x), y + i, Math.round(pillW.x), ph, DocChrome.BUTTON_ARC, DocChrome.BUTTON_ARC);
+                g2.fillRoundRect(Math.round(pillX.x), y + i, Math.round(pillW.x), ph, DocChrome.BUTTON_ARC,
+                        DocChrome.BUTTON_ARC);
             }
             g2.setColor(Color.WHITE);
-            g2.fillRoundRect(Math.round(pillX.x), y, Math.round(pillW.x), ph, DocChrome.BUTTON_ARC, DocChrome.BUTTON_ARC);
+            g2.fillRoundRect(Math.round(pillX.x), y, Math.round(pillW.x), ph, DocChrome.BUTTON_ARC,
+                    DocChrome.BUTTON_ARC);
             g2.setColor(new Color(0, 0, 0, 14));
-            g2.drawRoundRect(Math.round(pillX.x), y, Math.round(pillW.x), ph, DocChrome.BUTTON_ARC, DocChrome.BUTTON_ARC);
+            g2.drawRoundRect(Math.round(pillX.x), y, Math.round(pillW.x), ph, DocChrome.BUTTON_ARC,
+                    DocChrome.BUTTON_ARC);
         }
         g2.dispose();
     }

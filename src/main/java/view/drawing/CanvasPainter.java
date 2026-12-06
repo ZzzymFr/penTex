@@ -141,7 +141,8 @@ public final class CanvasPainter {
         for (int i = 1; i <= 5; i++) {
             g.setColor(new Color(15, 23, 42, 7));
             g.fill(new RoundRectangle2D.Double(graphCard.getX() - i * 0.6 * unit, graphCard.getY() + i * 0.8 * unit,
-                    graphCard.getWidth() + i * 1.2 * unit, graphCard.getHeight() + i * 0.6 * unit, arc + i * unit, arc + i * unit));
+                    graphCard.getWidth() + i * 1.2 * unit, graphCard.getHeight() + i * 0.6 * unit, arc + i * unit,
+                    arc + i * unit));
         }
         if (covered) {
             g.dispose();
@@ -234,14 +235,19 @@ public final class CanvasPainter {
      * Does not modify the PDF renderer or the source/serialized image.
      */
     public static BufferedImage transparentPaper(BufferedImage input) {
-        if (input == null) throw new IllegalArgumentException("Rendered image required");
-        int w = input.getWidth(), h = input.getHeight();
+        if (input == null) {
+            throw new IllegalArgumentException("Rendered image required");
+        }
+        int w = input.getWidth();
+        int h = input.getHeight();
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 int pixel = input.getRGB(x, y);
                 int oldAlpha = (pixel >>> 24) & 255;
-                int r = (pixel >>> 16) & 255, g = (pixel >>> 8) & 255, b = pixel & 255;
+                int r = (pixel >>> 16) & 255;
+                int g = (pixel >>> 8) & 255;
+                int b = pixel & 255;
                 int darkness = 255 - Math.min(r, Math.min(g, b));
                 int a = oldAlpha * darkness / 255;
                 // Un-premultiply the ink against white to keep antialiased edges dark.
@@ -291,7 +297,8 @@ public final class CanvasPainter {
             Graphics2D glow = (Graphics2D) world.create();
             glow.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             glow.setColor(SELECTION_HALO);
-            glow.fill(new RoundRectangle2D.Double(box.getX() - 4, box.getY() - 4, box.getWidth() + 8, box.getHeight() + 8, 8, 8));
+            glow.fill(new RoundRectangle2D.Double(box.getX() - 4, box.getY() - 4, box.getWidth() + 8,
+                    box.getHeight() + 8, 8, 8));
             glow.dispose();
             drawAnswer(world, a);
         }

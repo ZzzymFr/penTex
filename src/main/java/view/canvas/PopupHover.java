@@ -25,10 +25,15 @@ final class PopupHover {
     // the answer page
     interface Host {
         boolean canOffer(long formulaId);    // free to show this one now
+
         void offer(long formulaId);          // put the popup up for it (may read it first)
+
         void withdraw();                     // take it down
+
         boolean wanted(Formula f);           // may it pop up at all
+
         Rectangle popupBounds();             // what you see of it, area coords; null if hidden
+
         String latexOf(long id, long revision);  // read already, null if not
     }
 

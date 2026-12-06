@@ -34,7 +34,7 @@ public final class ExactDerivative implements PointDerivative {
         double below = DerivativeNode.numberAt(body, context.withVariable(variable, x - step));
         double above = DerivativeNode.numberAt(body, context.withVariable(variable, x + step));
         if (Double.isNaN(here) || Double.isNaN(below) || Double.isNaN(above)) {
-            return new double[] {Double.NaN, 0};
+            return new double[]{Double.NaN, 0};
         }
         if (Double.isInfinite(here) || Double.isInfinite(below) || Double.isInfinite(above)) {
             return null;
@@ -44,7 +44,7 @@ public final class ExactDerivative implements PointDerivative {
         if (Double.isInfinite(value[0]) || value[1] > MAX_NOISE * Math.max(1, Math.abs(value[0]))) {
             return null;
         }
-        return new double[] {Math.abs(value[0]) <= value[1] ? 0 : value[0], 0};
+        return new double[]{Math.abs(value[0]) <= value[1] ? 0 : value[0], 0};
     }
 
     @Override

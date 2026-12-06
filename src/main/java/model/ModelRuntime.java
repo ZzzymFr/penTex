@@ -28,7 +28,9 @@ final class ModelRuntime implements AutoCloseable {
 
     ModelRuntime(Path filename) throws IOException, MalformedModelException {
         Path path = filename.toAbsolutePath();
-        if (!Files.isRegularFile(path)) throw new IOException("TorchScript 文件不存在: " + path);
+        if (!Files.isRegularFile(path)) {
+            throw new IOException("TorchScript 文件不存在: " + path);
+        }
         if (System.getProperty("ENGINE_CACHE_DIR") == null && System.getenv("ENGINE_CACHE_DIR") == null
                 && Files.isDirectory(Path.of(".runtime", "djl"))) {
             System.setProperty("ENGINE_CACHE_DIR", Path.of(".runtime", "djl").toAbsolutePath().toString());
@@ -46,7 +48,9 @@ final class ModelRuntime implements AutoCloseable {
     }
 
     NDManager manager() {
-        if (closed) throw new IllegalStateException("模型运行时已关闭");
+        if (closed) {
+            throw new IllegalStateException("模型运行时已关闭");
+        }
         return manager;
     }
 
@@ -57,7 +61,9 @@ final class ModelRuntime implements AutoCloseable {
     }
 
     NDArray callPixel(NDManager scope, String method, NDArray... arguments) throws TranslateException {
-        if (!PIXEL_METHODS.contains(method)) throw new IllegalArgumentException("不是 vital_pixel 的层: " + method);
+        if (!PIXEL_METHODS.contains(method)) {
+            throw new IllegalArgumentException("不是 vital_pixel 的层: " + method);
+        }
         return single(method, invoke(scope, method, arguments));
     }
 
@@ -67,7 +73,9 @@ final class ModelRuntime implements AutoCloseable {
 
     /** 返回多个 Tensor 的方法（如 decoder_start / decoder_step），按导出时的元组顺序。 */
     NDList callMiniList(NDManager scope, String method, NDArray... arguments) throws TranslateException {
-        if (!MINI_METHODS.contains(method)) throw new IllegalArgumentException("不是 vital_mini 的层: " + method);
+        if (!MINI_METHODS.contains(method)) {
+            throw new IllegalArgumentException("不是 vital_mini 的层: " + method);
+        }
         return invoke(scope, method, arguments);
     }
 
@@ -84,7 +92,9 @@ final class ModelRuntime implements AutoCloseable {
         try (NDArray marker = scope.create(0)) {
             marker.setName("module_method:" + method);
             NDList inputs = new NDList(marker);
-            for (NDArray argument : arguments) inputs.add(argument);
+            for (NDArray argument : arguments) {
+                inputs.add(argument);
+            }
             NDList outputs = predictor.predict(inputs);
             outputs.attach(scope);
             return outputs;
@@ -95,10 +105,14 @@ final class ModelRuntime implements AutoCloseable {
     public void close() {
         if (!closed) {
             closed = true;
-            try { predictor.close(); }
-            finally {
-                try { manager.close(); }
-                finally { model.close(); }
+            try {
+                predictor.close();
+            } finally {
+                try {
+                    manager.close();
+                } finally {
+                    model.close();
+                }
             }
         }
     }

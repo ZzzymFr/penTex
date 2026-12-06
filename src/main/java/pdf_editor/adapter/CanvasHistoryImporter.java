@@ -2,13 +2,16 @@ package pdf_editor.adapter;
 
 import interface_adapter.history.CanvasHistorySelection;
 import pdf_editor.use_case.MaterialStore;
+
 import java.util.Objects;
 
 /** Adapter from a Canvas History selection into structured PDF materials.
- * Source Canvas entries remain untouched; each imported entry appears on PDF and is archived in History if not already present.
+ * Source Canvas entries remain untouched; each imported entry appears on PDF and is archived in History if not
+ * already present.
  */
 public final class CanvasHistoryImporter {
-    private CanvasHistoryImporter() { }
+    private CanvasHistoryImporter() {
+    }
 
     public static int importAt(CanvasHistorySelection selection, PdfEditorController controller,
                                float pageX, float pageY) {
@@ -29,7 +32,10 @@ public final class CanvasHistoryImporter {
             float height = asset.isGraph()
                     ? width * asset.image().getHeight() / Math.max(1f, asset.image().getWidth())
                     : (float) Math.max(50, Math.min(160, asset.height()));
-            if (height > 575) { width *= 575 / height; height = 575; }
+            if (height > 575) {
+                width *= 575 / height;
+                height = 575;
+            }
             float x = pageX + (float) (asset.x() - minX);
             float y = pageY + (float) (asset.y() - minY);
             controller.place(material, x, y, width, height);

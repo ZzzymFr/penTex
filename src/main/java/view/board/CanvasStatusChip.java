@@ -45,7 +45,8 @@ final class CanvasStatusChip extends JComponent {
     private boolean pressed;
     private boolean compact;
     private long lastSavedAt = System.currentTimeMillis();
-    private Runnable renameAction = () -> {};
+    private Runnable renameAction = () -> {
+    };
     /** Uses the very same backdrop source as the adjacent History/Save/Open glass. */
     private Consumer<Graphics2D> backdrop;
     private LongSupplier backdropVersion;
@@ -54,6 +55,7 @@ final class CanvasStatusChip extends JComponent {
     void setLiveBackdropVersion(LongSupplier version) {
         liveBackdropVersion = Objects.requireNonNull(version);
     }
+
     private final GlassBackdropCache opticalBackdrop = new GlassBackdropCache(this::repaint);
 
     // status line cross-fades when the state changes (Edited -> Saved), instead of snapping
@@ -61,21 +63,48 @@ final class CanvasStatusChip extends JComponent {
     private final Motion.Clock fadeClock = new Motion.Clock();
     private final Timer fadeTimer = new Timer(Motion.FRAME_MS, e -> stepFade());
     // "Saved · 3 min ago" stays current
-    private final Timer clock = new Timer(30_000, e -> { updateTooltip(); repaint(); });
+    private final Timer clock = new Timer(30_000, e -> {
+        updateTooltip();
+        repaint();
+    });
 
     CanvasStatusChip() {
         setOpaque(false);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         fade.snap(1f);
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseEntered(MouseEvent e) { hovered = true; repaint(); }
-            @Override public void mouseExited(MouseEvent e) { hovered = false; pressed = false; repaint(); }
-            @Override public void mousePressed(MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) { pressed = true; repaint(); }  // feedback on the way down
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                hovered = true;
+                repaint();
             }
-            @Override public void mouseReleased(MouseEvent e) { pressed = false; repaint(); }
-            @Override public void mouseClicked(MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) renameAction.run();
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                hovered = false;
+                pressed = false;
+                repaint();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    pressed = true;
+                    repaint();
+                }  // feedback on the way down
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                pressed = false;
+                repaint();
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    renameAction.run();
+                }
             }
         });
         updateTooltip();
@@ -88,7 +117,9 @@ final class CanvasStatusChip extends JComponent {
         repaint();
     }
 
-    void setRenameAction(Runnable action) { renameAction = Objects.requireNonNull(action); }
+    void setRenameAction(Runnable action) {
+        renameAction = Objects.requireNonNull(action);
+    }
 
     /** Narrow window: just the round document icon with a badge; name and status go to the tooltip. */
     void setCompact(boolean compact) {
@@ -100,12 +131,15 @@ final class CanvasStatusChip extends JComponent {
         }
     }
 
-    boolean isCompact() { return compact; }
+    boolean isCompact() {
+        return compact;
+    }
 
     void setState(SaveMenuState next) {
         Objects.requireNonNull(next);
-        if (next.phase() == SaveMenuState.Phase.SAVED && state.phase() != SaveMenuState.Phase.SAVED)
+        if (next.phase() == SaveMenuState.Phase.SAVED && state.phase() != SaveMenuState.Phase.SAVED) {
             lastSavedAt = System.currentTimeMillis();
+        }
         if (next.phase() != state.phase()) {
             previous = state;
             if (isShowing() && !Motion.reduced()) {
@@ -122,10 +156,23 @@ final class CanvasStatusChip extends JComponent {
         repaint();
     }
 
-    SaveMenuState state() { return state; }
+    SaveMenuState state() {
+        return state;
+    }
 
-    @Override public void addNotify() { super.addNotify(); clock.start(); }
-    @Override public void removeNotify() { clock.stop(); fadeTimer.stop(); opticalBackdrop.clear(); super.removeNotify(); }
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        clock.start();
+    }
+
+    @Override
+    public void removeNotify() {
+        clock.stop();
+        fadeTimer.stop();
+        opticalBackdrop.clear();
+        super.removeNotify();
+    }
 
     private void stepFade() {
         if (fade.step(1f, Motion.ENTER, fadeClock.tick())) {
@@ -140,8 +187,11 @@ final class CanvasStatusChip extends JComponent {
                 : "Open saved canvases or rename this one");
     }
 
-    @Override public Dimension getPreferredSize() {
-        if (compact) return new Dimension(HEIGHT, HEIGHT);
+    @Override
+    public Dimension getPreferredSize() {
+        if (compact) {
+            return new Dimension(HEIGHT, HEIGHT);
+        }
         FontMetrics title = getFontMetrics(BoardTheme.semibold(13.5f));
         FontMetrics small = getFontMetrics(BoardTheme.font(11f));
         int text = Math.max(title.stringWidth(fittedName()) + 16, small.stringWidth(subtitle(state)) + 14);
@@ -169,12 +219,14 @@ final class CanvasStatusChip extends JComponent {
 
     // what's behind, blurred, so it reads as the same glass as the bar next to it
     private GlassBackdropCache.Sample glassBackdrop(int w, int h) {
-        if (backdrop == null || backdropVersion == null) return null;
+        if (backdrop == null || backdropVersion == null) {
+            return null;
+        }
         return opticalBackdrop.region(w, h, false, new java.awt.Point(getX(), getY()),
                 backdropVersion.getAsLong(), fadeTimer.isRunning(), GlassBackdropCache.SCALE,
                 liveBackdropVersion.getAsLong(), (bounds, scale) -> {
-                    BufferedImage snapshot = new BufferedImage(Math.max(1,(int)Math.ceil(bounds.width*scale)),
-                            Math.max(1,(int)Math.ceil(bounds.height*scale)), BufferedImage.TYPE_INT_ARGB);
+                    BufferedImage snapshot = new BufferedImage(Math.max(1, (int) Math.ceil(bounds.width * scale)),
+                            Math.max(1, (int) Math.ceil(bounds.height * scale)), BufferedImage.TYPE_INT_ARGB);
                     Graphics2D source = snapshot.createGraphics();
                     try {
                         source.scale(scale, scale);
@@ -183,19 +235,25 @@ final class CanvasStatusChip extends JComponent {
                         source.translate(-bounds.x, -bounds.y);
                         source.clip(bounds);
                         backdrop.accept(source);
-                    } finally { source.dispose(); }
+                    } finally {
+                        source.dispose();
+                    }
                     return snapshot;
                 });
     }
 
-    @Override protected void paintComponent(Graphics graphics) {
+    @Override
+    protected void paintComponent(Graphics graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-            int w = getWidth(), h = getHeight();
-            if (w < 4 || h < 4) return;
+            int w = getWidth();
+            int h = getHeight();
+            if (w < 4 || h < 4) {
+                return;
+            }
             RoundRectangle2D body = new RoundRectangle2D.Double(1, 1, w - 2.0, h - 3.0, h - 3, h - 3);
             paintGlass(g, body, w, h);
             if (compact) {
@@ -203,7 +261,9 @@ final class CanvasStatusChip extends JComponent {
             } else {
                 paintFull(g, w);
             }
-        } finally { g.dispose(); }
+        } finally {
+            g.dispose();
+        }
     }
 
     // frosted capsule: blurred scene, white veil, top gloss, bright rim; corners stay transparent
@@ -216,7 +276,9 @@ final class CanvasStatusChip extends JComponent {
         java.awt.Shape prior = g.getClip();
         g.clip(body);
         GlassBackdropCache.Sample scene = glassBackdrop(w, h);
-        if (scene != null) scene.paint(g);
+        if (scene != null) {
+            scene.paint(g);
+        }
         int veil = pressed ? 150 : hovered ? 196 : 172;
         g.setColor(new Color(255, 255, 255, veil));
         g.fill(body);
@@ -280,7 +342,9 @@ final class CanvasStatusChip extends JComponent {
     }
 
     private void statusLine(Graphics2D g0, SaveMenuState s, int x, float alpha) {
-        if (alpha <= 0.01f) return;
+        if (alpha <= 0.01f) {
+            return;
+        }
         Graphics2D g = (Graphics2D) g0.create();
         g.setComposite(java.awt.AlphaComposite.SrcOver.derive(alpha));
         int baseline = 34;
@@ -331,8 +395,10 @@ final class CanvasStatusChip extends JComponent {
         switch (state.phase()) {
             case MODIFIED -> badge(g, bx, by, EDITED);
             case SAVING -> badge(g, bx, by, new Color(142, 142, 147));
-            case NEW -> { }
-            case SAVED -> { }
+            case NEW -> {
+            }
+            case SAVED -> {
+            }
         }
     }
 

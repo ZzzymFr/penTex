@@ -107,9 +107,12 @@ public final class SurfaceNets {
                     int count = 0;
                     for (int a = 0; a <= 1; a++) {
                         for (int b = 0; b <= 1; b++) {
-                            count += add(sum, ex[i][j + a][k + b], xs[i], xs[i + 1], ys[j + a], ys[j + a], zs[k + b], zs[k + b]);
-                            count += add(sum, ey[i + a][j][k + b], xs[i + a], xs[i + a], ys[j], ys[j + 1], zs[k + b], zs[k + b]);
-                            count += add(sum, ez[i + a][j + b][k], xs[i + a], xs[i + a], ys[j + b], ys[j + b], zs[k], zs[k + 1]);
+                            count += add(sum, ex[i][j + a][k + b], xs[i], xs[i + 1], ys[j + a], ys[j + a], zs[k + b],
+                                    zs[k + b]);
+                            count += add(sum, ey[i + a][j][k + b], xs[i + a], xs[i + a], ys[j], ys[j + 1], zs[k + b],
+                                    zs[k + b]);
+                            count += add(sum, ez[i + a][j + b][k], xs[i + a], xs[i + a], ys[j + b], ys[j + b], zs[k],
+                                    zs[k + 1]);
                         }
                     }
                     if (count > 0) {

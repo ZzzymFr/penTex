@@ -2,26 +2,19 @@ package view.board;
 
 import view.DrawingCanvas;
 import interface_adapter.history.HistoryItem;
+
 import javax.swing.JPopupMenu;
 import java.util.function.Function;
 import java.util.function.Supplier;
-
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Frame;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
-import java.awt.Window;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
 /**
@@ -62,8 +55,11 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     private SaveMenuState lastSaveState = SaveMenuState.newCanvas();
     // Coalesce rapid pen/pan events: serializing image assets for the dirty check is expensive.
     private final javax.swing.Timer saveStateDebounce = new javax.swing.Timer(150, e -> {
-        if (isPanelAnimating() || view.glass.GlassDialogs.isAnimating(this)) scheduleSaveStateRefresh();
-        else refreshSaveState();
+        if (isPanelAnimating() || view.glass.GlassDialogs.isAnimating(this)) {
+            scheduleSaveStateRefresh();
+        } else {
+            refreshSaveState();
+        }
     });
     // side panels slide in / out (shown width), instead of popping; a divider drag tracks 1:1
     // 1px: the last sub-pixel creep costs full frames and nobody sees it
@@ -98,7 +94,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     public BoardWindow(JComponent page, DrawingCanvas canvas,
                        java.util.function.Function<HistoryPanel.DragHost, HistoryPanel> history,
                        JComponent pdf, Function<String, Boolean> deleteHistory) {
-        this(page, canvas, history, pdf, deleteHistory, () -> {}, () -> {});
+        this(page, canvas, history, pdf, deleteHistory, () -> {
+        }, () -> {
+        });
     }
 
     /** Composition-root commands own Save/Open, not the layout view. */
@@ -174,7 +172,10 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         historyClose.finish();
         pdfBar = bar(15f);
         // Default to real split view, with no second overlay mode in the UI.
-        pdfBar.action("PDF", Icons::document, () -> {pdfOverlay = false; setPdfOpen(!pdfOpen, true);}, () -> true);
+        pdfBar.action("PDF", Icons::document, () -> {
+            pdfOverlay = false;
+            setPdfOpen(!pdfOpen, true);
+        }, () -> true);
         pdfBar.finish();
         pdfClose = bar(15f);
         pdfClose.action(null, Icons::close, () -> setPdfOpen(false, true), () -> true);
@@ -242,10 +243,14 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     /** Show saving feedback immediately, then restore the workspace's authoritative state. */
     private void runSaveWithStatus(Runnable action) {
         saveStatusChip.setState(new SaveMenuState(lastSaveState.name(), SaveMenuState.Phase.SAVING));
-        if (saveStatusChip.isShowing())
+        if (saveStatusChip.isShowing()) {
             saveStatusChip.paintImmediately(0, 0, saveStatusChip.getWidth(), saveStatusChip.getHeight());
-        try { action.run(); }
-        finally { refreshSaveState(); }
+        }
+        try {
+            action.run();
+        } finally {
+            refreshSaveState();
+        }
     }
 
     /** The menu always opens from the chevron, with options appropriate to the current state. */
@@ -272,7 +277,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     private void repaintGlassChrome() {
         for (JComponent component : new JComponent[]{historyBar, historyClose, pdfBar, pdfClose,
                 saveStatusChip, fullscreenExit, floatingToolbar}) {
-            if (component != null && component.isVisible()) component.repaint();
+            if (component != null && component.isVisible()) {
+                component.repaint();
+            }
         }
     }
 
@@ -281,7 +288,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     }
 
     /** A view-only hint for optional background-work scheduling. */
-    public boolean isPanelAnimating() { return panelsMoving; }
+    public boolean isPanelAnimating() {
+        return panelsMoving;
+    }
 
     public boolean isPdfOpen() {
         return pdfOpen;
@@ -289,10 +298,14 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
 
     // Programmatic reveals (imports, restore, etc.) retain immediate layout semantics.
     // Only a direct user toggle animates; business paths must not wait for a timer.
-    public void setHistoryOpen(boolean open) { setHistoryOpen(open, false); }
+    public void setHistoryOpen(boolean open) {
+        setHistoryOpen(open, false);
+    }
 
     private void setHistoryOpen(boolean open, boolean animate) {
-        if (!animate) snapPanels = true;
+        if (!animate) {
+            snapPanels = true;
+        }
         historyOpen = open;
         if (open) {
             historyBar.select(historyItem);
@@ -302,22 +315,35 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         relayout();
     }
 
-    public void setPdfOpen(boolean open) { setPdfOpen(open, false); }
+    public void setPdfOpen(boolean open) {
+        setPdfOpen(open, false);
+    }
 
     private void setPdfOpen(boolean open, boolean animate) {
-        if (!animate) snapPanels = true;
-        if (open != pdfOpen) { pdfFitGeneration++; }
+        if (!animate) {
+            snapPanels = true;
+        }
+        if (open != pdfOpen) {
+            pdfFitGeneration++;
+        }
         if (!open) {
             focusMorph.cancel();
-            pdfFullscreen = false; pdfJustOpened = false; ghost.clearOutline();
+            pdfFullscreen = false;
+            pdfJustOpened = false;
+            ghost.clearOutline();
         }
         boolean firstOpen = open && !pdfOpen;
         pdfOpen = open;
-        if (firstOpen) pdfJustOpened = true;
+        if (firstOpen) {
+            pdfJustOpened = true;
+        }
         relayout();
     }
 
-    public boolean isPdfFullscreen() { return pdfFullscreen; }
+    public boolean isPdfFullscreen() {
+        return pdfFullscreen;
+    }
+
     /** Full PDF focus mode, escaped with Esc or the View ribbon control. */
     public void setPdfFullscreen(boolean fullscreen) {
         boolean animate = fullscreen != pdfFullscreen && isShowing() && getWidth() > 0 && getHeight() > 0;
@@ -328,7 +354,10 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
             morphFrom = focusMorph.isVisible() ? focusMorph.liveRect() : pdfRect();
             before = snapshot();
         }
-        if (fullscreen) { pdfOpen = true; ghost.clearOutline(); }
+        if (fullscreen) {
+            pdfOpen = true;
+            ghost.clearOutline();
+        }
         if (pdfFullscreen != fullscreen) {
             pdfFitGeneration++;
             panelTimer.stop();
@@ -337,34 +366,50 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
             snapPanels = true;
         }
         pdfFullscreen = fullscreen;
-        if (fullscreen) pdfJustOpened = true;
+        if (fullscreen) {
+            pdfJustOpened = true;
+        }
         relayout();
-        if (animate) morphFocus(before, morphFrom);
+        if (animate) {
+            morphFocus(before, morphFrom);
+        }
     }
 
     private void morphFocus(java.awt.image.BufferedImage before, Rectangle from) {
         // only in the tree while it runs, on top of everything incl. the floating toolbar
-        if (focusMorph.getParent() == this) setComponentZOrder(focusMorph, 0);
-        else add(focusMorph, 0);
+        if (focusMorph.getParent() == this) {
+            setComponentZOrder(focusMorph, 0);
+        } else {
+            add(focusMorph, 0);
+        }
         focusMorph.setBounds(0, 0, getWidth(), getHeight());
         focusMorph.begin(before, from);
         validate();  // final layout now; its deferred PDF fit is queued before us
         long generation = pdfFitGeneration;
         SwingUtilities.invokeLater(() -> {
-            if (generation != pdfFitGeneration || !focusMorph.isVisible()) return;
+            if (generation != pdfFitGeneration || !focusMorph.isVisible()) {
+                return;
+            }
             validate();
             focusMorph.setCapturing(true);
             java.awt.image.BufferedImage after;
-            try { after = snapshot(); }
-            finally { focusMorph.setCapturing(false); }
+            try {
+                after = snapshot();
+            } finally {
+                focusMorph.setCapturing(false);
+            }
             focusMorph.land(after, pdfRect());
         });
     }
 
     // where the PDF sits on screen; closed = a sliver at the right edge it comes in from
     private Rectangle pdfRect() {
-        if (pdfFullscreen) return new Rectangle(0, 0, getWidth(), getHeight());
-        if (!pdf.isVisible()) return new Rectangle(getWidth(), 0, 0, getHeight());
+        if (pdfFullscreen) {
+            return new Rectangle(0, 0, getWidth(), getHeight());
+        }
+        if (!pdf.isVisible()) {
+            return new Rectangle(getWidth(), 0, 0, getHeight());
+        }
         return pdf.getBounds().intersection(new Rectangle(0, 0, getWidth(), getHeight()));
     }
 
@@ -391,14 +436,23 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         }
         return img;
     }
+
     public void addFloatingToolbar(JComponent toolbar) {
         floatingToolbar = java.util.Objects.requireNonNull(toolbar);
         add(toolbar, 0); // Swing index 0 paints over both panes
-        revalidate();repaint();
+        revalidate();
+        repaint();
     }
-    public boolean isPdfOverlay() { return pdfOverlay; }
+
+    public boolean isPdfOverlay() {
+        return pdfOverlay;
+    }
+
     /** Overlay keeps the canvas at full width behind the PDF pane; split reserves its own width. */
-    public void setPdfOverlay(boolean overlay) { pdfOverlay = overlay; relayout(); }
+    public void setPdfOverlay(boolean overlay) {
+        pdfOverlay = overlay;
+        relayout();
+    }
 
     double getHistoryRatio() {
         return historyRatio;
@@ -443,7 +497,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         int w = getWidth();
         int h = getHeight();
         // a resize mid-morph would stretch the pictures: just show the live layout
-        if (focusMorph.isVisible() && (focusMorph.getWidth() != w || focusMorph.getHeight() != h)) focusMorph.cancel();
+        if (focusMorph.isVisible() && (focusMorph.getWidth() != w || focusMorph.getHeight() != h)) {
+            focusMorph.cancel();
+        }
         if (pdfFullscreen) {
             layoutPdfFullscreen(w, h);
             return;
@@ -451,24 +507,35 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         layoutPanelsAndCanvas(w, h);
         layoutChrome(w);
         ghost.setBounds(0, 0, w, h);
-        if (!panelsMoving) finishPdfOpen();
+        if (!panelsMoving) {
+            finishPdfOpen();
+        }
     }
 
     /** Full-screen PDF: only the PDF panel and its exit button. */
     private void layoutPdfFullscreen(int w, int h) {
         clearPanelTransition();
-        history.setVisible(false);historyDivider.setVisible(false);
-        pdf.setVisible(true);pdfDivider.setVisible(false);
+        history.setVisible(false);
+        historyDivider.setVisible(false);
+        pdf.setVisible(true);
+        pdfDivider.setVisible(false);
         page.setVisible(false);
-        historyBar.setVisible(false);historyClose.setVisible(false);saveStatusChip.setVisible(false);
-        pdfBar.setVisible(false);pdfClose.setVisible(false);
+        historyBar.setVisible(false);
+        historyClose.setVisible(false);
+        saveStatusChip.setVisible(false);
+        pdfBar.setVisible(false);
+        pdfClose.setVisible(false);
         fullscreenExit.setVisible(true);
         int margin = GlassBar.MARGIN;
         Dimension closeSize = fullscreenExit.getPreferredSize();
         fullscreenExit.setBounds(w - BoardTheme.SIDE - fullscreenExit.capsuleWidth() - margin,
                 BoardTheme.TOP - margin, closeSize.width, closeSize.height);
-        if (floatingToolbar != null) floatingToolbar.setVisible(false);
-        if (titleStrip != null) titleStrip.setVisible(false);
+        if (floatingToolbar != null) {
+            floatingToolbar.setVisible(false);
+        }
+        if (titleStrip != null) {
+            titleStrip.setVisible(false);
+        }
         pdf.setBounds(0, 0, w, h);
         ghost.setBounds(0, 0, w, h);
         historyStandIn.drop();
@@ -481,9 +548,14 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         int half = SplitDivider.HIT / 2;
         page.setVisible(true);
         fullscreenExit.setVisible(false);
-        historyBar.setVisible(true);pdfBar.setVisible(true);
-        if (floatingToolbar != null) floatingToolbar.setVisible(true);
-        if (titleStrip != null) titleStrip.setVisible(true);
+        historyBar.setVisible(true);
+        pdfBar.setVisible(true);
+        if (floatingToolbar != null) {
+            floatingToolbar.setVisible(true);
+        }
+        if (titleStrip != null) {
+            titleStrip.setVisible(true);
+        }
         // In split mode the Canvas really owns a smaller viewport: panels never overlap it.
         // Ratio constraints are based on the remaining width after History.
         int fullHw = Math.min(SplitMath.panelWidth(historyRatio, w), Math.max(0, w - 340));
@@ -541,27 +613,36 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
             transitionVisible = new Rectangle(visibleCanvas);
             int narrowWidth = Math.min(visibleCanvas.width, targetCanvas.width);
             // Keep the smallest fitting extent so the toolbar does not remeasure labels every frame.
-            if (transitionDock != null) narrowWidth = Math.min(narrowWidth, transitionDock.width);
+            if (transitionDock != null) {
+                narrowWidth = Math.min(narrowWidth, transitionDock.width);
+            }
             transitionDock = new Rectangle(0, 0, Math.max(0, narrowWidth), h);
             Rectangle stablePage = new Rectangle(hw + rightEdge - transitionRightLimit, 0,
                     transitionRightLimit, h);
             setCanvasBounds(stablePage);
             int delta = desiredPan - transitionPan;
             transitionPan = desiredPan;
-            if (delta != 0) canvas.panBy(delta, 0);
+            if (delta != 0) {
+                canvas.panBy(delta, 0);
+            }
             transitionMask.showViewport(visibleCanvas, w, h);
         } else {
             setCanvasBounds(visibleCanvas);
             int delta = lastCanvasRight >= 0 && lastBoardWidth == w ? rightEdge - lastCanvasRight : 0;
             delta -= transitionPan;
-            if (delta != 0) canvas.panBy(delta, 0);
+            if (delta != 0) {
+                canvas.panBy(delta, 0);
+            }
             resetPanelTransition();
             lastCanvasRight = rightEdge;
             lastBoardWidth = w;
         }
         Rectangle currentDock = pageBounds();
-        if (wasTransitioning != panelsMoving) firePropertyChange("canvasDockBounds", null, currentDock);
-        else if (!previousDock.equals(currentDock)) firePropertyChange("canvasDockBounds", previousDock, currentDock);
+        if (wasTransitioning != panelsMoving) {
+            firePropertyChange("canvasDockBounds", null, currentDock);
+        } else if (!previousDock.equals(currentDock)) {
+            firePropertyChange("canvasDockBounds", previousDock, currentDock);
+        }
 
     }
 
@@ -593,7 +674,8 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         pdfBar.setBounds(w - BoardTheme.SIDE - pdfBar.capsuleWidth() - m, BoardTheme.TOP - m, pb.width, pb.height);
         Dimension pc = pdfClose.getPreferredSize();
         pdfClose.setVisible(pdfOpen);
-        pdfClose.setBounds(w - BoardTheme.SIDE - pdfBar.capsuleWidth() - pdfClose.capsuleWidth() - 13 - m, BoardTheme.TOP - m,
+        pdfClose.setBounds(w - BoardTheme.SIDE - pdfBar.capsuleWidth() - pdfClose.capsuleWidth() - 13 - m,
+                BoardTheme.TOP - m,
                 pc.width, pc.height);
         if (titleStrip != null) {
             titleStrip.setBounds(0, 0, w, BoardTheme.TITLEBAR_H);
@@ -643,10 +725,14 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     }
 
     private void setCanvasBounds(Rectangle bounds) {
-        if (page.getBounds().equals(bounds)) return;
+        if (page.getBounds().equals(bounds)) {
+            return;
+        }
         boolean resize = page.getWidth() != bounds.width || page.getHeight() != bounds.height;
         page.setBounds(bounds);
-        if (resize) page.doLayout();
+        if (resize) {
+            page.doLayout();
+        }
     }
 
     private void resetPanelTransition() {
@@ -658,10 +744,14 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     }
 
     private void clearPanelTransition() {
-        if (transitionVisible == null) return;
+        if (transitionVisible == null) {
+            return;
+        }
         // Fullscreen/removal interrupts the view transition. Undo only its temporary
         // anchor adjustment; the next normal layout applies the final split pan.
-        if (transitionPan != 0) canvas.panBy(-transitionPan, 0);
+        if (transitionPan != 0) {
+            canvas.panBy(-transitionPan, 0);
+        }
         resetPanelTransition();
     }
 
@@ -690,31 +780,46 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         Rectangle beforeCanvas = pageBounds();
         doLayout();
         Rectangle canvasDirty = beforeCanvas.union(pageBounds());
-        if (!canvasDirty.isEmpty()) repaint(canvasDirty);
+        if (!canvasDirty.isEmpty()) {
+            repaint(canvasDirty);
+        }
         repaintPanelArea(beforeHistory, history);
         repaintPanelArea(beforePdf, pdf);
     }
 
     private void repaintPanelArea(Rectangle before, JComponent panel) {
-        Rectangle dirty = panel.isVisible() ? (before.isEmpty() ? panel.getBounds() : before.union(panel.getBounds())) : before;
+        Rectangle dirty = panel.isVisible() ?
+                (before.isEmpty() ? panel.getBounds() : before.union(panel.getBounds())) : before;
         Rectangle visible = dirty.intersection(new Rectangle(0, 0, getWidth(), getHeight()));
-        if (!visible.isEmpty()) repaint(visible);
+        if (!visible.isEmpty()) {
+            repaint(visible);
+        }
     }
 
     // Fit only once, after the final layout; a restored document consumes this call
     // without replacing its persisted zoom. Closing before the callback cancels it.
     private void finishPdfOpen() {
-        if (!pdfJustOpened || !pdfOpen || !pdf.isVisible()) return;
+        if (!pdfJustOpened || !pdfOpen || !pdf.isVisible()) {
+            return;
+        }
         pdfJustOpened = false;
         long generation = pdfFitGeneration;
-        if (pdf instanceof PdfWorkspacePort port) SwingUtilities.invokeLater(() -> {
-            if (generation != pdfFitGeneration || !pdfOpen || !pdf.isVisible()) return;
-            if (panelsMoving) { pdfJustOpened = true; return; }
-            port.fitWhenOpened();
-        });
+        if (pdf instanceof PdfWorkspacePort port) {
+            SwingUtilities.invokeLater(() -> {
+                if (generation != pdfFitGeneration || !pdfOpen || !pdf.isVisible()) {
+                    return;
+                }
+                if (panelsMoving) {
+                    pdfJustOpened = true;
+                    return;
+                }
+                port.fitWhenOpened();
+            });
+        }
     }
 
-    @Override public void removeNotify() {
+    @Override
+    public void removeNotify() {
         focusMorph.cancel();
         panelTimer.stop();
         panelClock.reset();
@@ -727,7 +832,8 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
 
     private long pdfFitGeneration;
     private boolean pdfJustOpened;
-    private int panelLayoutWidth = -1, panelLayoutHeight = -1;
+    private int panelLayoutWidth = -1;
+    private int panelLayoutHeight = -1;
 
     // what the top capsules see: panels as flat colour, the canvas content where it is
     private void paintBackdrop(Graphics2D g) {
@@ -737,7 +843,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
             cg.clip(pageBounds());
             cg.clipRect(c.x, c.y, canvas.getWidth(), canvas.getHeight());
             cg.translate(c.x, c.y);
-            if (cg.getClipBounds() == null || !cg.getClipBounds().isEmpty()) canvasBackdrop.paint(cg);
+            if (cg.getClipBounds() == null || !cg.getClipBounds().isEmpty()) {
+                canvasBackdrop.paint(cg);
+            }
             cg.dispose();
         }
         if (history.isVisible()) {
@@ -756,24 +864,36 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         return ((v * 31 + page.getX() * 131L + page.getWidth()) * 31 + history.getX()) * 31 + pdf.getX();
     }
 
-    @Override public void importIntoPdf(HistoryItem item) {
+    @Override
+    public void importIntoPdf(HistoryItem item) {
         if (pdf instanceof PdfWorkspacePort panel) {
             setPdfOpen(true);
             panel.addHistoryItem(item);
         }
     }
-    @Override public void deleteHistory(HistoryItem item) { deleteHistory.apply(item.getId()); }
-    @Override public void editHistoryFormula(HistoryItem item) {
-        if (pdf instanceof PdfWorkspacePort panel) panel.editHistoryFormula(item);
+
+    @Override
+    public void deleteHistory(HistoryItem item) {
+        deleteHistory.apply(item.getId());
     }
 
-    @Override public boolean dropped(HistoryItem item, BufferedImage picture, Point screenTopLeft) {
+    @Override
+    public void editHistoryFormula(HistoryItem item) {
+        if (pdf instanceof PdfWorkspacePort panel) {
+            panel.editHistoryFormula(item);
+        }
+    }
+
+    @Override
+    public boolean dropped(HistoryItem item, BufferedImage picture, Point screenTopLeft) {
         return droppedAt(item, picture, screenTopLeft, screenTopLeft);
     }
 
-    @Override public boolean droppedAt(HistoryItem item, BufferedImage picture,
-                                       Point previewTopLeft, Point cursorScreen) {
-        ghost.clear(); ghost.clearOutline();
+    @Override
+    public boolean droppedAt(HistoryItem item, BufferedImage picture,
+                             Point previewTopLeft, Point cursorScreen) {
+        ghost.clear();
+        ghost.clearOutline();
         // Hit-test against the board's actual PDF bounds, not the nested editor's
         // transient Swing showing state (which can change while dragging).
         Point onBoard = new Point(cursorScreen);
@@ -782,12 +902,18 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
             return panel.dropHistoryItem(item, cursorScreen);
         }
         if ((history.isVisible() && history.getBounds().contains(onBoard))
-                || (pdf.isVisible() && pdf.getBounds().contains(onBoard))) return false;
-        if (!pageBounds().contains(onBoard)) return false;
+                || (pdf.isVisible() && pdf.getBounds().contains(onBoard))) {
+            return false;
+        }
+        if (!pageBounds().contains(onBoard)) {
+            return false;
+        }
         Point onPage = new Point(cursorScreen);
         SwingUtilities.convertPointFromScreen(onPage, page);
         if (!canvas.isShowing() || onPage.x < 0 || onPage.x >= page.getWidth()
-                || onPage.y < 0 || onPage.y >= page.getHeight()) return false;
+                || onPage.y < 0 || onPage.y >= page.getHeight()) {
+            return false;
+        }
         // Preserve the pointer's grab offset inside the placed object when there is room.
         Point position = new Point(previewTopLeft);
         SwingUtilities.convertPointFromScreen(position, canvas);
@@ -796,7 +922,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         position.x = Math.max(0, Math.min(position.x, cursor.x));
         position.y = Math.max(0, Math.min(position.y, cursor.y));
         if (item.entry().graphDefinition() != null) {
-            if (!(page instanceof view.canvas.AnswerCanvasPage livePage)) return false;
+            if (!(page instanceof view.canvas.AnswerCanvasPage livePage)) {
+                return false;
+            }
             try {
                 entity.graph.GraphDefinition definition =
                         interface_adapter.graph.GraphDefinitionCodec.decode(item.entry().graphDefinition());
@@ -808,7 +936,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         // Phase portraits predate native graph definitions in History. Only graph
         // records (not ink or formula records) are eligible for the ODE restore path.
         if (item.isGraph() && page instanceof view.canvas.AnswerCanvasPage livePage
-                && livePage.restoreHistoryPhase(item.getLatex(), position)) return true;
+                && livePage.restoreHistoryPhase(item.getLatex(), position)) {
+            return true;
+        }
         canvas.addHistoryAsset(picture, item.hasImage() ? "" : item.getLatex(),
                 item.hasImage() ? "" : item.getAnswer(), position);
         return true;
@@ -865,12 +995,16 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
     static Rectangle visibleInteractiveGraphPreview(Rectangle pagePlacement,
                                                     Point pointer, Rectangle pdfBounds) {
         Rectangle safe = pdfBounds;
-        if (safe.isEmpty()) return pagePlacement;
+        if (safe.isEmpty()) {
+            return pagePlacement;
+        }
         // When the page's final placement starts at the pointer (within the
         // document), keep the accurate location instead of following an offset.
         if (Math.abs(pagePlacement.x - pointer.x) <= 36
                 && Math.abs(pagePlacement.y - pointer.y) <= 36
-                && safe.intersects(pagePlacement)) return pagePlacement;
+                && safe.intersects(pagePlacement)) {
+            return pagePlacement;
+        }
         int width = Math.max(1, Math.min(pagePlacement.width, safe.width - 8));
         int height = Math.max(1, Math.min(pagePlacement.height, safe.height - 8));
         int x = Math.max(safe.x + 4, Math.min(pointer.x - 14, safe.x + safe.width - width - 4));
@@ -878,11 +1012,15 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         return new Rectangle(x, y, width, height);
     }
 
-    public void cancelInteractiveGraphPreview() { ghost.clearOutline(); }
+    public void cancelInteractiveGraphPreview() {
+        ghost.clearOutline();
+    }
 
     /** A Graph can be placed only when the mouse is released over the visible PDF panel. */
     public boolean acceptsInteractiveGraphDrop(Point cursorOnScreen) {
-        if (!isShowing()) return false;
+        if (!isShowing()) {
+            return false;
+        }
         Point boardPoint = new Point(cursorOnScreen);
         SwingUtilities.convertPointFromScreen(boardPoint, this);
         return isPdfDropTarget(boardPoint) && pdf instanceof PdfWorkspacePort;
@@ -893,7 +1031,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
                                         BufferedImage preview, Point cursorOnScreen) {
         Point boardPoint = new Point(cursorOnScreen);
         SwingUtilities.convertPointFromScreen(boardPoint, this);
-        if (!isPdfDropTarget(boardPoint) || !(pdf instanceof PdfWorkspacePort panel)) return false;
+        if (!isPdfDropTarget(boardPoint) || !(pdf instanceof PdfWorkspacePort panel)) {
+            return false;
+        }
         return panel.dropInteractiveGraph(graph, preview, cursorOnScreen);
     }
 
@@ -902,17 +1042,23 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         return pdfOpen && pdf.isVisible() && pdf.getBounds().contains(boardPoint);
     }
 
-    @Override public void cancelDrag() { ghost.clear(); ghost.clearOutline(); }
+    @Override
+    public void cancelDrag() {
+        ghost.clear();
+        ghost.clearOutline();
+    }
 
     // ---- dragging a history row onto the canvas
 
-    @Override public void draggingAt(HistoryItem item, BufferedImage picture, Point screenTopLeft, Point cursorScreen) {
+    @Override
+    public void draggingAt(HistoryItem item, BufferedImage picture, Point screenTopLeft, Point cursorScreen) {
         Point cursor = new Point(cursorScreen);
         SwingUtilities.convertPointFromScreen(cursor, this);
         if (isPdfDropTarget(cursor) && pdf instanceof PdfWorkspacePort port) {
             Rectangle placement = port.historyPreviewBounds(item, cursorScreen);
             if (placement != null) {
-                Point at = placement.getLocation(); SwingUtilities.convertPointFromScreen(at, this);
+                Point at = placement.getLocation();
+                SwingUtilities.convertPointFromScreen(at, this);
                 placement.setLocation(at);
                 ghost.clear();
                 ghost.showGraphPreview(picture, pdf.getBounds().intersects(placement) ? placement
@@ -936,7 +1082,9 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         ghost.clear();
         Point onBoard = new Point(screenTopLeft);
         SwingUtilities.convertPointFromScreen(onBoard, this);
-        if (!pageBounds().contains(onBoard)) return false;
+        if (!pageBounds().contains(onBoard)) {
+            return false;
+        }
         Point onCanvas = new Point(screenTopLeft);
         SwingUtilities.convertPointFromScreen(onCanvas, canvas);
         Point onPage = new Point(screenTopLeft);
@@ -948,7 +1096,6 @@ public class BoardWindow extends JPanel implements HistoryPanel.DragHost {
         canvas.addPicture(picture, onCanvas);
         return true;
     }
-
 
 
     // for tests

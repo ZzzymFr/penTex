@@ -385,7 +385,11 @@ final class CropScale {
             }
             seen[start] = true;
             queue.add(start);
-            int top = h, left = w, bottom = -1, right = -1, area = 0;
+            int top = h;
+            int left = w;
+            int bottom = -1;
+            int right = -1;
+            int area = 0;
             while (!queue.isEmpty()) {
                 int index = queue.poll();
                 int y = index / w;

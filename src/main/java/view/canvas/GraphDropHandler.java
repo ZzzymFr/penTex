@@ -1,6 +1,7 @@
 package view.canvas;
 
 import entity.graph.GraphDefinition;
+
 import java.awt.Point;
 import java.awt.image.BufferedImage;
 
@@ -10,13 +11,18 @@ public interface GraphDropHandler {
     boolean drop(GraphDefinition graph, BufferedImage preview, Point cursorOnScreen);
 
     /** Hit-test before moving any data. The default is conservative for old handlers. */
-    default boolean accepts(Point cursorOnScreen) { return false; }
+    default boolean accepts(Point cursorOnScreen) {
+        return false;
+    }
 
     /** Release-time compatibility: older lambda handlers decide target validity in drop(). */
-    default boolean shouldAttemptDropOnRelease(Point cursorOnScreen) { return true; }
+    default boolean shouldAttemptDropOnRelease(Point cursorOnScreen) {
+        return true;
+    }
 
     /** Only show a reversible PDF placement outline; never mutate either workspace. */
-    default void preview(Point cursorOnScreen, double graphAspectRatio) { }
+    default void preview(Point cursorOnScreen, double graphAspectRatio) {
+    }
 
     /** An optional current-view thumbnail; old consumers can keep the outline-only callback. */
     default void preview(Point cursorOnScreen, double graphAspectRatio, BufferedImage thumbnail) {
@@ -24,5 +30,6 @@ public interface GraphDropHandler {
     }
 
     /** Remove the transient outline on return to Canvas, cancellation or release. */
-    default void clearPreview() { }
+    default void clearPreview() {
+    }
 }

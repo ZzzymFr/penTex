@@ -11,7 +11,8 @@ public record SavedCanvas(String id, String name, Instant modifiedAt, CanvasStat
         Objects.requireNonNull(modifiedAt);
         Objects.requireNonNull(state);
         if (!id.matches("[0-9a-fA-F-]{36}") || name.isBlank() || name.length() > 100
-                || name.indexOf('\n') >= 0 || name.indexOf('\r') >= 0)
+                || name.indexOf('\n') >= 0 || name.indexOf('\r') >= 0) {
             throw new IllegalArgumentException("Invalid saved canvas identifier or name");
+        }
     }
 }

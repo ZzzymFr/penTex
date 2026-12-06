@@ -57,7 +57,9 @@ final class RibbonStage extends JPanel {
 
     private void step() {
         boolean done = progress.step(1f, Motion.ENTER, clock.tick());
-        if (done) finish();
+        if (done) {
+            finish();
+        }
         repaint();
     }
 
@@ -68,7 +70,8 @@ final class RibbonStage extends JPanel {
         leaving = null;
     }
 
-    @Override public void removeNotify() {
+    @Override
+    public void removeNotify() {
         finish();
         super.removeNotify();
     }
@@ -94,7 +97,8 @@ final class RibbonStage extends JPanel {
     }
 
     // old row: a picture sliding off; new row: real buttons, fading in from a few px over
-    @Override protected void paintChildren(Graphics g) {
+    @Override
+    protected void paintChildren(Graphics g) {
         if (leaving == null) {
             super.paintChildren(g);
             return;
@@ -112,7 +116,9 @@ final class RibbonStage extends JPanel {
         Graphics2D now = (Graphics2D) g.create();
         try {
             now.setComposite(AlphaComposite.SrcOver.derive(p));
-            if (slide) now.translate(Math.round(direction * SLIDE_IN * (1f - p)), 0);
+            if (slide) {
+                now.translate(Math.round(direction * SLIDE_IN * (1f - p)), 0);
+            }
             super.paintChildren(now);
         } finally {
             now.dispose();

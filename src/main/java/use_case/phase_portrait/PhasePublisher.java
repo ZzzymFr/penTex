@@ -8,7 +8,6 @@ import entity.phase.DifferentialEquation;
 import entity.phase.Equilibrium;
 import entity.phase.PhasePlot;
 import entity.phase.PhaseTracePoint;
-
 import use_case.lookup.LookupOutputData;
 
 import java.util.ArrayList;

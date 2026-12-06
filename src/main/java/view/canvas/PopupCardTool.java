@@ -61,7 +61,8 @@ abstract class PopupCardTool<K> {
     private Live latest;              // the one that ran last
     private Layers layers;
     private String[] presetRange;     // typed before the next graph exists (tests, restore)
-    private Runnable onShown = () -> { };
+    private Runnable onShown = () -> {
+    };
 
     PopupCardTool(SharedCanvas canvas, Supplier<K> kits, Notices notices, JComponent area,
                   BiConsumer<FormulaCapture, String> saved, String thread, String failTitle,
@@ -105,13 +106,16 @@ abstract class PopupCardTool<K> {
     // subclasses retain their existing overrides and asynchronous snapshots.
     private GraphDropHandler copyDrop;
     private java.util.function.Function<K, entity.graph.GraphDefinition> copyDefinition;
-    void setCopyHandoff(GraphDropHandler handler, java.util.function.Function<K, entity.graph.GraphDefinition> definition) {
+
+    void setCopyHandoff(GraphDropHandler handler,
+                        java.util.function.Function<K, entity.graph.GraphDefinition> definition) {
         copyDrop = Objects.requireNonNull(handler);
         copyDefinition = Objects.requireNonNull(definition);
     }
 
     // a kit -> its live card, per tool
     abstract Live newLive(K kit);
+
     /** Restore sessions are quiet: opening an archived graph never republishes it to History. */
     void setRestoreKits(Supplier<K> restoreKits) {
         this.restoreKits = Objects.requireNonNull(restoreKits);
@@ -160,13 +164,16 @@ abstract class PopupCardTool<K> {
 
     // someone else's card may need to know when ours shows up
     void setOnShown(Runnable onShown) {
-        this.onShown = onShown == null ? () -> { } : onShown;
+        this.onShown = onShown == null ? () -> {
+        } : onShown;
     }
 
     /** Restore a saved native graph at a precise Canvas location instead of importing its PNG. */
     void restore(List<String> functions, double[] xRange, double[] yRange, double[] zRange,
                  java.awt.Point canvasPosition, entity.graph.GraphDefinition.Camera camera) {
-        if (functions == null || functions.isEmpty()) throw new IllegalArgumentException("No graph functions");
+        if (functions == null || functions.isEmpty()) {
+            throw new IllegalArgumentException("No graph functions");
+        }
         Live live = newLive(restoreKits.get());
         lives.add(live);
         // Use the same complete overlay wiring as newly generated graphs.
@@ -213,7 +220,10 @@ abstract class PopupCardTool<K> {
             for (JComponent component : new JComponent[]{live.card, live.ranges, live.finder,
                     live.ranges.panel(), live.finder.panel()}) {
                 java.awt.Container container = component.getParent();
-                if (container != null) { container.remove(component); container.repaint(); }
+                if (container != null) {
+                    container.remove(component);
+                    container.repaint();
+                }
             }
         }
         lives.clear();
@@ -317,7 +327,8 @@ abstract class PopupCardTool<K> {
         private volatile boolean busy;
         private double[] shownWindow;        // last window shown on the range tag
         private GraphLookup shownLookup;     // last find shown on the find tag
-        private Runnable drawing = () -> { };  // takes the Drawing… card down
+        private Runnable drawing = () -> {
+        };  // takes the Drawing… card down
 
         Live(K kit, PlotCard card) {
             this.kit = kit;
@@ -370,7 +381,8 @@ abstract class PopupCardTool<K> {
         abstract BufferedImage firstPicture();
 
         /** Called exactly once for a successful new graph, never when restoring/reranging. */
-        void publishedNew(BufferedImage image) { }
+        void publishedNew(BufferedImage image) {
+        }
 
         // ---- find a value: the boxes this card has, and its use case
 
@@ -419,9 +431,11 @@ abstract class PopupCardTool<K> {
             startWork(latexes, formulaWorld, again, refitY && followsY() ? null : ranges.range("y"),
                     ranges.range("x"), ranges.range("z"));
         }
+
         private void startWithRanges(List<String> latexes, double[] x, double[] y, double[] z) {
             startWork(latexes, null, false, y, x, z);
         }
+
         private void startWork(List<String> latexes, Rectangle formulaWorld, boolean again,
                                double[] y, double[] x, double[] z) {
             asked = List.copyOf(latexes);
@@ -431,7 +445,8 @@ abstract class PopupCardTool<K> {
             drawing.run();
             // Opening a saved workspace is not a new user action: do not emit a
             // progress toast for each restored 2D/3D graph.
-            drawing = restoring ? () -> { }
+            drawing = restoring ? () -> {
+            }
                     : notices.progress(progressText, latexes.get(latexes.size() - 1));
             executor.execute(() -> {
                 try {
@@ -441,8 +456,11 @@ abstract class PopupCardTool<K> {
                     SwingUtilities.invokeLater(() -> {
                         busy = false;
                         drawing.run();
-                        if (!restoring) notices.error(failTitle, reason);
-                        else System.err.println("Graph restoration failed: " + reason);
+                        if (!restoring) {
+                            notices.error(failTitle, reason);
+                        } else {
+                            System.err.println("Graph restoration failed: " + reason);
+                        }
                     });
                 }
             });
@@ -450,14 +468,20 @@ abstract class PopupCardTool<K> {
 
         // view model said STATE: brand new card or an error
         final void stateChanged() {
-            if (!discarded) SwingUtilities.invokeLater(this::show);
+            if (!discarded) {
+                SwingUtilities.invokeLater(this::show);
+            }
         }
 
         // view model said VIEW: pan / zoom / trace
         final void viewChanged() {
-            if (discarded) return;
+            if (discarded) {
+                return;
+            }
             SwingUtilities.invokeLater(() -> {
-                if (discarded) return;
+                if (discarded) {
+                    return;
+                }
                 syncRangeText(true);
                 syncLookup();
             });
@@ -476,12 +500,17 @@ abstract class PopupCardTool<K> {
         }
 
         private void show() {
-            if (discarded) return;
+            if (discarded) {
+                return;
+            }
             busy = false;
             drawing.run();
             if (error() != null) {
-                if (!restoring) notices.error(failTitle, error());
-                else System.err.println("Graph restoration failed: " + error());
+                if (!restoring) {
+                    notices.error(failTitle, error());
+                } else {
+                    System.err.println("Graph restoration failed: " + error());
+                }
             } else if (hasContent()) {
                 BufferedImage picture = firstPicture();
                 if (rerun && onCanvas()) {
@@ -495,7 +524,9 @@ abstract class PopupCardTool<K> {
                     } else if (pendingCanvasPosition != null) {
                         canvas.getDrawingCanvas().showGraphAt(picture, pendingCanvasPosition, this);
                         pendingCanvasPosition = null;
-                    } else canvas.getDrawingCanvas().showGraph(picture, pending, this);
+                    } else {
+                        canvas.getDrawingCanvas().showGraph(picture, pending, this);
+                    }
                 }
                 rerun = false;
                 functions = asked;
@@ -513,7 +544,9 @@ abstract class PopupCardTool<K> {
                     newGraph = false;
                     publishedNew(picture);
                 }
-                if (!restoring) notices.success(successText, latex());
+                if (!restoring) {
+                    notices.success(successText, latex());
+                }
                 ranges.setShowsZ(zWindow() != null);
                 shownWindow = null;
                 syncRangeText(false);
@@ -547,7 +580,9 @@ abstract class PopupCardTool<K> {
 
         // canvas keeps a picture of the card for saving / pdf, redo it at 2x so it's sharp
         private void refreshSnapshot() {
-            if (discarded) return;
+            if (discarded) {
+                return;
+            }
             Rectangle2D on = canvas.getDrawingCanvas().getGraphCardOnScreen(this);
             if (on == null) {
                 return;
@@ -591,7 +626,9 @@ abstract class PopupCardTool<K> {
             }
         }
 
-        void restoreCamera(entity.graph.GraphDefinition.Camera camera) { }
+        void restoreCamera(entity.graph.GraphDefinition.Camera camera) {
+        }
+
         private java.awt.geom.Rectangle2D graphDragOrigin;
 
         final void captureGraphDragOrigin() {
@@ -610,51 +647,68 @@ abstract class PopupCardTool<K> {
             }
         }
 
-        final void forgetGraphDragOrigin() { graphDragOrigin = null; }
+        final void forgetGraphDragOrigin() {
+            graphDragOrigin = null;
+        }
 
         /** Remove a transferred live card without touching the source graph use case. */
         final void removeTransferredCard() {
             canvas.getDrawingCanvas().removeGraph(this);
             place();
         }
+
         /** Optional copy lifecycle; native graph subclasses retain their own overrides. */
         private BufferedImage handoffThumbnail;
         private boolean handoffActive;
+
         void startedDragging() {
-            if (copyDefinition == null || !hasContent() || error() != null) return;
+            if (copyDefinition == null || !hasContent() || error() != null) {
+                return;
+            }
             captureGraphDragOrigin();
             handoffActive = true;
             handoffThumbnail = card.snapshot(SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT);
         }
+
         void finishedDragging(java.awt.Point cursorOnScreen) {
-            if (!handoffActive) return;
+            if (!handoffActive) {
+                return;
+            }
             handoffActive = false;
             try {
                 copyDrop.clearPreview();
                 if (cursorOnScreen != null && onCanvas() && hasContent() && error() == null
                         && copyDrop.shouldAttemptDropOnRelease(cursorOnScreen)) {
                     var definition = copyDefinition.apply(kit);
-                    if (handoffThumbnail != null && copyDrop.drop(definition, handoffThumbnail, cursorOnScreen))
+                    if (handoffThumbnail != null && copyDrop.drop(definition, handoffThumbnail, cursorOnScreen)) {
                         restoreGraphDragOrigin();
+                    }
                 }
             } finally {
                 forgetGraphDragOrigin();
                 handoffThumbnail = null;
             }
         }
+
         void draggingAt(java.awt.Point cursorOnScreen) {
-            if (!handoffActive) return;
+            if (!handoffActive) {
+                return;
+            }
             if (cursorOnScreen != null && copyDrop.accepts(cursorOnScreen)) {
                 double ratio = handoffThumbnail == null ? (double) SNAPSHOT_WIDTH / SNAPSHOT_HEIGHT
                         : (double) handoffThumbnail.getWidth() / handoffThumbnail.getHeight();
                 copyDrop.preview(cursorOnScreen, ratio, handoffThumbnail);
-            } else copyDrop.clearPreview();
+            } else {
+                copyDrop.clearPreview();
+            }
         }
 
         // what the card asks the canvas to do, for this graph only
         private final class CardHost implements PlotCard.Host {
             @Override
-            public void dragStarted() { startedDragging(); }
+            public void dragStarted() {
+                startedDragging();
+            }
 
             @Override
             public void moveBy(double dx, double dy) {
@@ -680,10 +734,12 @@ abstract class PopupCardTool<K> {
                 canvas.getDrawingCanvas().notifyGraphStateChanged();
                 snapshotLater.restart();
             }
+
             @Override
             public void dragFinished(java.awt.Point cursorOnScreen) {
                 finishedDragging(cursorOnScreen);
             }
+
             @Override
             public void dragMoved(java.awt.Point cursorOnScreen) {
                 draggingAt(cursorOnScreen);

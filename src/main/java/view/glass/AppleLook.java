@@ -249,8 +249,17 @@ public final class AppleLook {
         protected void installListeners() {
             super.installListeners();
             comboBox.addMouseListener(new MouseAdapter() {
-                @Override public void mouseEntered(MouseEvent e) { over = true; comboBox.repaint(); }
-                @Override public void mouseExited(MouseEvent e) { over = false; comboBox.repaint(); }
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    over = true;
+                    comboBox.repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    over = false;
+                    comboBox.repaint();
+                }
             });
         }
 

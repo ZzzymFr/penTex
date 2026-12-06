@@ -63,7 +63,9 @@ public final class CanvasStateMapper {
         for (Formula f : ink.book().all()) {
             List<Integer> members = f.getStrokes().stream().map(index::get)
                     .filter(Objects::nonNull).toList();
-            if (members.isEmpty()) continue;
+            if (members.isEmpty()) {
+                continue;
+            }
             CanvasAnswer a = f.getAnswer();
             formulas.add(new CanvasState.Formula(members, a == null ? "" : a.getText(), a != null && a.isError(),
                     a == null ? 0 : a.getX(), a == null ? 0 : a.getY(),
@@ -101,7 +103,9 @@ public final class CanvasStateMapper {
         Map<Stroke, Float> restoredWidths = new HashMap<>();
         for (CanvasState.Ink sample : state.ink()) {
             Stroke stroke = new Stroke();
-            for (CanvasState.Point p : sample.points()) stroke.addPoint(new InkPoint(p.x(), p.y(), p.timeMillis()));
+            for (CanvasState.Point p : sample.points()) {
+                stroke.addPoint(new InkPoint(p.x(), p.y(), p.timeMillis()));
+            }
             restoredInk.add(stroke);
             restoredColors.put(stroke, new Color(sample.argb(), true));
             restoredWidths.put(stroke, sample.width());
@@ -110,7 +114,9 @@ public final class CanvasStateMapper {
         for (CanvasState.Formula info : state.formulas()) {
             List<Stroke> group = new ArrayList<>();
             for (int n : info.strokes()) {
-                if (n < 0 || n >= restoredInk.size()) throw new IOException("Invalid formula reference");
+                if (n < 0 || n >= restoredInk.size()) {
+                    throw new IOException("Invalid formula reference");
+                }
                 group.add(restoredInk.get(n));
             }
             Formula f = restoredBook.add(group, nextRevision.getAsLong());
@@ -128,7 +134,8 @@ public final class CanvasStateMapper {
                     a = new CanvasAnswer(runs, info.error(), info.x(), info.y(),
                             info.width(), info.height(), info.fontSize());
                 }
-                float pen = InkModel.mostUsedPen(group, restoredWidths);  // box refit, older saves drew every answer at 4
+                float pen = InkModel.mostUsedPen(group, restoredWidths);  // box refit, older saves drew every answer
+                // at 4
                 restoredBook.put(f.withAnswer(AnswerInk.refit(a.withColor(new Color(info.color(), true))
                         .withPenWidth(pen), pen)));
             }
@@ -137,7 +144,9 @@ public final class CanvasStateMapper {
         List<GraphSlot> restoredGraphs = new ArrayList<>();
         for (CanvasState.Asset asset : state.assets()) {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(asset.png()));
-            if (image == null) throw new IOException("Unrecognizable saved image");
+            if (image == null) {
+                throw new IOException("Unrecognizable saved image");
+            }
             Rectangle2D rectangle = new Rectangle2D.Double(asset.x(), asset.y(), asset.width(), asset.height());
             if (asset.graph()) {
                 restoredGraphs.add(new GraphSlot(image, rectangle, 0,
@@ -153,7 +162,9 @@ public final class CanvasStateMapper {
     private static byte[] png(BufferedImage image) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            if (!ImageIO.write(image, "png", out)) throw new IOException("PNG writer missing");
+            if (!ImageIO.write(image, "png", out)) {
+                throw new IOException("PNG writer missing");
+            }
             return out.toByteArray();
         } catch (IOException e) {
             throw new IllegalStateException("Cannot serialize canvas image", e);

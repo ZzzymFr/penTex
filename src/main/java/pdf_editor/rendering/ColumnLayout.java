@@ -22,11 +22,17 @@ public final class ColumnLayout {
     /** Space between columns (LaTeX's \columnsep is 10pt). */
     public static final int GAP = 12;
     /** The paragraph attribute that carries a paragraph's {@link Column} in the editor. */
-    public static final Object KEY = new Object() { @Override public String toString() { return "columnLayout"; } };
+    public static final Object KEY = new Object() {
+        @Override
+        public String toString() {
+            return "columnLayout";
+        }
+    };
     /** In the editor, the attribute value of a paragraph in no column layout. */
     public static final Column FLOW = new Column(-1, 0, 0, "", ParagraphFormats.Align.LEFT);
 
-    private ColumnLayout() { }
+    private ColumnLayout() {
+    }
 
     /**
      * A paragraph's place in a column layout: its {@code group} (paragraphs of one group are laid out
@@ -34,12 +40,18 @@ public final class ColumnLayout {
      * minipage of the group) and {@code width} argument; {@code align}: how a lone minipage is set.
      */
     public record Column(int group, int count, int box, String width, ParagraphFormats.Align align) {
-        public boolean isFlow() { return group < 0; }
-        public boolean isMulticols() { return count > 0; }
+        public boolean isFlow() {
+            return group < 0;
+        }
+
+        public boolean isMulticols() {
+            return count > 0;
+        }
     }
 
     /** Positions of a group's paragraphs relative to its top-left, and its height. */
-    public record Placed(int[] x, int[] y, int height) { }
+    public record Placed(int[] x, int[] y, int height) {
+    }
 
     private static final Pattern RELATIVE = Pattern.compile(
             "([0-9]*\\.?[0-9]+)?\\s*\\\\(textwidth|linewidth|columnwidth|hsize)");
@@ -49,9 +61,11 @@ public final class ColumnLayout {
     public static int boxWidth(String argument, int text) {
         String a = argument == null ? "" : argument.strip().toLowerCase(Locale.ROOT);
         double width = text * 0.48;
-        Matcher relative = RELATIVE.matcher(a), absolute = ABSOLUTE.matcher(a);
-        if (relative.matches()) width = text * (relative.group(1) == null ? 1 : Double.parseDouble(relative.group(1)));
-        else if (absolute.matches()) {
+        Matcher relative = RELATIVE.matcher(a);
+        Matcher absolute = ABSOLUTE.matcher(a);
+        if (relative.matches()) {
+            width = text * (relative.group(1) == null ? 1 : Double.parseDouble(relative.group(1)));
+        } else if (absolute.matches()) {
             double v = Double.parseDouble(absolute.group(1));
             width = switch (absolute.group(2)) {
                 case "cm" -> v * 72 / 2.54;
@@ -66,14 +80,19 @@ public final class ColumnLayout {
 
     /** The number of columns a multicols argument asks for (2 when it can't be read). */
     public static int columns(String argument) {
-        try { return Math.max(1, Math.min(8, Integer.parseInt(argument == null ? "" : argument.strip()))); }
-        catch (NumberFormatException bad) { return 2; }
+        try {
+            return Math.max(1, Math.min(8, Integer.parseInt(argument == null ? "" : argument.strip())));
+        } catch (NumberFormatException bad) {
+            return 2;
+        }
     }
 
     /** The width each paragraph of a group is set in (one entry per paragraph). */
     public static int[] widths(int text, List<Column> group) {
         int[] widths = new int[group.size()];
-        if (group.isEmpty()) return widths;
+        if (group.isEmpty()) {
+            return widths;
+        }
         if (group.get(0).isMulticols()) {
             int n = group.get(0).count();
             java.util.Arrays.fill(widths, Math.max(1, (text - (n - 1) * GAP) / n));
@@ -81,23 +100,32 @@ public final class ColumnLayout {
         }
         int[] boxes = boxWidths(text, group);
         List<Integer> index = boxIndex(group);
-        for (int i = 0; i < widths.length; i++) widths[i] = boxes[index.get(i)];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = boxes[index.get(i)];
+        }
         return widths;
     }
 
     /** Where each paragraph of a group goes, given its height ({@code heights} as Swing measures them). */
     public static Placed place(int text, List<Column> group, int[] heights) {
         int n = group.size();
-        int[] x = new int[n], y = new int[n];
-        if (n == 0) return new Placed(x, y, 0);
+        int[] x = new int[n];
+        int[] y = new int[n];
+        if (n == 0) {
+            return new Placed(x, y, 0);
+        }
         int[] widths = widths(text, group);
         int height = 0;
         if (group.get(0).isMulticols()) {
             int columns = group.get(0).count();
             int limit = balance(heights, columns);
-            int column = 0, used = 0;
+            int column = 0;
+            int used = 0;
             for (int i = 0; i < n; i++) {
-                if (used > 0 && used + heights[i] > limit && column < columns - 1) { column++; used = 0; }
+                if (used > 0 && used + heights[i] > limit && column < columns - 1) {
+                    column++;
+                    used = 0;
+                }
                 x[i] = column * (widths[i] + GAP);
                 y[i] = used;
                 used += heights[i];
@@ -121,19 +149,31 @@ public final class ColumnLayout {
 
     /** The smallest height the columns need when {@code heights}, in order, fill at most {@code columns} of them. */
     static int balance(int[] heights, int columns) {
-        int low = 0, high = 0;
-        for (int h : heights) { low = Math.max(low, h); high += h; }
+        int low = 0;
+        int high = 0;
+        for (int h : heights) {
+            low = Math.max(low, h);
+            high += h;
+        }
         while (low < high) {
             int mid = low + (high - low) / 2;
-            if (fits(heights, columns, mid)) high = mid; else low = mid + 1;
+            if (fits(heights, columns, mid)) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
         }
         return low;
     }
 
     private static boolean fits(int[] heights, int columns, int limit) {
-        int column = 1, used = 0;
+        int column = 1;
+        int used = 0;
         for (int h : heights) {
-            if (used > 0 && used + h > limit) { column++; used = 0; }
+            if (used > 0 && used + h > limit) {
+                column++;
+                used = 0;
+            }
             used += h;
         }
         return column <= columns;
@@ -142,9 +182,13 @@ public final class ColumnLayout {
     // which minipage each paragraph is in: 0, 1, ... in order (a new box when the box number changes)
     private static List<Integer> boxIndex(List<Column> group) {
         List<Integer> index = new ArrayList<>();
-        int box = -1, last = Integer.MIN_VALUE;
+        int box = -1;
+        int last = Integer.MIN_VALUE;
         for (Column c : group) {
-            if (c.box() != last) { box++; last = c.box(); }
+            if (c.box() != last) {
+                box++;
+                last = c.box();
+            }
             index.add(box);
         }
         return index;
@@ -154,29 +198,40 @@ public final class ColumnLayout {
         List<Integer> widths = new ArrayList<>();
         int last = Integer.MIN_VALUE;
         for (Column c : group) {
-            if (c.box() == last) continue;
+            if (c.box() == last) {
+                continue;
+            }
             last = c.box();
             widths.add(boxWidth(c.width(), text));
         }
-        int k = widths.size(), total = 0;
-        for (int w : widths) total += w;
+        int k = widths.size();
+        int total = 0;
+        for (int w : widths) {
+            total += w;
+        }
         int[] out = new int[k];
         int room = text - (k - 1) * GAP;
-        for (int i = 0; i < k; i++)   // too wide together: all shrink alike
+        for (int i = 0; i < k; i++) {   // too wide together: all shrink alike
             out[i] = k > 1 && total > text ? Math.max(1, (int) ((long) widths.get(i) * room / total)) : widths.get(i);
+        }
         return out;
     }
 
     private static int[] boxLefts(int text, int[] widths, ParagraphFormats.Align align) {
-        int k = widths.length, total = 0;
-        for (int w : widths) total += w;
+        int k = widths.length;
+        int total = 0;
+        for (int w : widths) {
+            total += w;
+        }
         int[] left = new int[k];
         if (k == 1) {
             int spare = Math.max(0, text - widths[0]);
-            left[0] = align == ParagraphFormats.Align.CENTER ? spare / 2 : align == ParagraphFormats.Align.RIGHT ? spare : 0;
+            left[0] = align == ParagraphFormats.Align.CENTER ? spare / 2 : align == ParagraphFormats.Align.RIGHT ?
+                    spare : 0;
             return left;
         }
-        int spare = Math.max(0, text - total), at = 0;
+        int spare = Math.max(0, text - total);
+        int at = 0;
         for (int i = 0; i < k; i++) {
             left[i] = at + (int) ((long) spare * i / (k - 1));
             at += widths[i];

@@ -22,11 +22,15 @@ import ai.djl.modality.cv.ImageFactory;
  */
 public final class vital_mini implements AutoCloseable {
     public static final int VOCAB_LENGTH = 234;
-    public static final int PAD_ID = 67, BOS_ID = 68, EOS_ID = 69, MAX_LEN = 300;
+    public static final int PAD_ID = 67;
+    public static final int BOS_ID = 68;
+    public static final int EOS_ID = 69;
+    public static final int MAX_LEN = 300;
     private final Path modelPath;
     private ModelRuntime runtime;
     private vital_pixel cnn;
-    private encoder encoder1, encoder2;
+    private encoder encoder1;
+    private encoder encoder2;
     private float[] embedding;
     private boolean closed;
 
@@ -40,8 +44,12 @@ public final class vital_mini implements AutoCloseable {
     }
 
     public void init() throws IOException, MalformedModelException {
-        if (closed) throw new IllegalStateException("vital_mini 已关闭");
-        if (cnn != null) return;
+        if (closed) {
+            throw new IllegalStateException("vital_mini 已关闭");
+        }
+        if (cnn != null) {
+            return;
+        }
         ModelRuntime loaded = new ModelRuntime(modelPath);
         try (NDManager scope = loaded.manager().newSubManager()) {
             // head.weight 与 token_embedding.weight 绑定，且 head 无 bias。
@@ -74,11 +82,22 @@ public final class vital_mini implements AutoCloseable {
 
     }
 
-    public NDManager manager() { checkReady(); return runtime.manager(); }
-    public Device device() { return manager().getDevice(); }
+    public NDManager manager() {
+        checkReady();
+        return runtime.manager();
+    }
+
+    public Device device() {
+        return manager().getDevice();
+    }
+
     private void checkReady() {
-        if (closed) throw new IllegalStateException("vital_mini 已关闭");
-        if (cnn == null) throw new IllegalStateException("请先调用 init() 加载模型");
+        if (closed) {
+            throw new IllegalStateException("vital_mini 已关闭");
+        }
+        if (cnn == null) {
+            throw new IllegalStateException("请先调用 init() 加载模型");
+        }
     }
 
     private NDArray encodeIn(NDManager scope, NDArray features, NDArray memoryMask) throws TranslateException {
@@ -112,7 +131,9 @@ public final class vital_mini implements AutoCloseable {
     }
 
     private NDArray mask(NDManager scope, NDArray mask, Shape expected, String name) {
-        if (mask == null) return scope.create(new boolean[0]);
+        if (mask == null) {
+            return scope.create(new boolean[0]);
+        }
         if (mask.getDataType() != DataType.BOOLEAN || !mask.getShape().equals(expected)) {
             throw new IllegalArgumentException(name + " 必须为 BOOL " + expected);
         }
@@ -132,7 +153,9 @@ public final class vital_mini implements AutoCloseable {
         long[] ids = tokens.toLongArray();
         float[] values = new float[Math.multiplyExact(ids.length, 256)];
         for (int i = 0; i < ids.length; i++) {
-            if (ids[i] < 0 || ids[i] >= VOCAB_LENGTH) throw new IllegalArgumentException("无效 token: " + ids[i]);
+            if (ids[i] < 0 || ids[i] >= VOCAB_LENGTH) {
+                throw new IllegalArgumentException("无效 token: " + ids[i]);
+            }
             int position = i % (int) s.get(1);
             for (int c = 0; c < 256; c++) {
                 float angle = position * tokenFrequency(c / 2);
@@ -212,7 +235,9 @@ public final class vital_mini implements AutoCloseable {
             if (tokenMask == null) {
                 long[] ids = tokens.toLongArray();
                 boolean[] padded = new boolean[ids.length];
-                for (int i = 0; i < ids.length; i++) padded[i] = ids[i] == PAD_ID;
+                for (int i = 0; i < ids.length; i++) {
+                    padded[i] = ids[i] == PAD_ID;
+                }
                 tm = scope.create(padded).reshape(tokens.getShape());
             } else {
                 tm = mask(scope, tokenMask, tokens.getShape(), "tokenMask");
@@ -235,11 +260,19 @@ public final class vital_mini implements AutoCloseable {
         if (!closed) {
             closed = true;
             try {
-                if (cnn != null) cnn.close();
-                if (encoder1 != null) encoder1.close();
-                if (encoder2 != null) encoder2.close();
+                if (cnn != null) {
+                    cnn.close();
+                }
+                if (encoder1 != null) {
+                    encoder1.close();
+                }
+                if (encoder2 != null) {
+                    encoder2.close();
+                }
             } finally {
-                if (runtime != null) runtime.close();
+                if (runtime != null) {
+                    runtime.close();
+                }
                 embedding = null;
             }
         }
@@ -299,8 +332,12 @@ public final class vital_mini implements AutoCloseable {
             StringBuilder text = new StringBuilder();
             String previous = "";
             for (int id : search.best()) {
-                if (id == EOS_ID) break;
-                if (id == BOS_ID || id == PAD_ID) continue;
+                if (id == EOS_ID) {
+                    break;
+                }
+                if (id == BOS_ID || id == PAD_ID) {
+                    continue;
+                }
                 if (id < 0 || id >= table.length || table[id] == null) {
                     throw new TranslateException("词表中不存在 token ID: " + id);
                 }

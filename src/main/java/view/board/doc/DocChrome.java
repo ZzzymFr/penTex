@@ -5,7 +5,8 @@ package view.board.doc;
  * toolbar. Corner values are arc diameters, as {@link java.awt.geom.RoundRectangle2D} takes them.
  */
 final class DocChrome {
-    private DocChrome() { }
+    private DocChrome() {
+    }
 
     /** Buttons, tab highlights and dropdowns. */
     static final int BUTTON_ARC = 12;

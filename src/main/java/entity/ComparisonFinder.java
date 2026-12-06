@@ -142,7 +142,7 @@ final class ComparisonFinder {
                 kind = OTHER_SHAPE;
             }
         }
-        return new int[] {kind, size};
+        return new int[]{kind, size};
     }
 
     // rels w/ all vars known after solving (R1)

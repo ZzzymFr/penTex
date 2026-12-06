@@ -53,7 +53,9 @@ public class GlassSegmentedControl extends JComponent {
         MouseAdapter mouse = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                if (!isEnabled()) return;
+                if (!isEnabled()) {
+                    return;
+                }
                 int index = segmentAt(e.getX());
                 if (index >= 0 && index != selected) {
                     setSelectedIndex(index);
@@ -113,8 +115,12 @@ public class GlassSegmentedControl extends JComponent {
         repaint();
     }
 
-    @Override public void removeNotify() {
-        animator.stop(); clock.reset(); lens.snap(selected); hoverIndex = -1;
+    @Override
+    public void removeNotify() {
+        animator.stop();
+        clock.reset();
+        lens.snap(selected);
+        hoverIndex = -1;
         super.removeNotify();
     }
 

@@ -23,7 +23,9 @@ public final class PngImages {
         Objects.requireNonNull(image, "image");
         try {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            if (!ImageIO.write(image, "png", buffer)) throw new IOException("PNG encoder unavailable");
+            if (!ImageIO.write(image, "png", buffer)) {
+                throw new IOException("PNG encoder unavailable");
+            }
             return new PngImage(buffer.toByteArray(), image.getWidth(), image.getHeight());
         } catch (IOException error) {
             throw new IllegalStateException("Could not encode image", error);

@@ -24,7 +24,8 @@ final class FormulaIcons {
             return null;
         }
         try {
-            TeXIcon icon = new TeXFormula(EquationDisplay.typeset(latex)).createTeXIcon(TeXConstants.STYLE_DISPLAY, SIZE);  // readable ½
+            TeXIcon icon = new TeXFormula(EquationDisplay.typeset(latex)).createTeXIcon(TeXConstants.STYLE_DISPLAY,
+                    SIZE);  // readable ½
             icon.setForeground(INK);
             lineUp(icon);
             return icon;

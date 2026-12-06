@@ -22,8 +22,12 @@ public final class ContentsBlock implements InlineObject {
     private final int size;
     private final String family;
     private final double zoom;
-    private final Font heading, plain, strong;
-    private final int headingHeight, lineHeight, room;
+    private final Font heading;
+    private final Font plain;
+    private final Font strong;
+    private final int headingHeight;
+    private final int lineHeight;
+    private final int room;
 
     private ContentsBlock(String encoded, int size, String family, double zoom) {
         this.encoded = encoded;
@@ -43,11 +47,24 @@ public final class ContentsBlock implements InlineObject {
         return new ContentsBlock(span.number(), span.size(), span.fontFamily(), 1.0);
     }
 
-    public List<StructureNumbering.Entry> entries() { return entries; }
+    public List<StructureNumbering.Entry> entries() {
+        return entries;
+    }
 
-    @Override public int getIconWidth() { return Math.max(1, (int) (DisplayFormula.COLUMN * zoom)); }
-    @Override public int getIconHeight() { return room + headingHeight + room / 2 + entries.size() * lineHeight + room; }
-    @Override public int ascent() { return room + metrics(heading).getAscent(); }
+    @Override
+    public int getIconWidth() {
+        return Math.max(1, (int) (DisplayFormula.COLUMN * zoom));
+    }
+
+    @Override
+    public int getIconHeight() {
+        return room + headingHeight + room / 2 + entries.size() * lineHeight + room;
+    }
+
+    @Override
+    public int ascent() {
+        return room + metrics(heading).getAscent();
+    }
 
     private static int indent(Structure kind, int size) {
         return switch (kind) {
@@ -57,7 +74,8 @@ public final class ContentsBlock implements InlineObject {
         };
     }
 
-    @Override public void paint(Graphics2D g, float x, float top) {
+    @Override
+    public void paint(Graphics2D g, float x, float top) {
         Graphics2D c = (Graphics2D) g.create();
         try {
             c.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -68,7 +86,8 @@ public final class ContentsBlock implements InlineObject {
             y = top + room + headingHeight + room / 2f;
             float right = x + getIconWidth();
             for (StructureNumbering.Entry e : entries) {
-                boolean bold = e.kind() == Structure.PART || e.kind() == Structure.CHAPTER || e.kind() == Structure.SECTION;
+                boolean bold =
+                        e.kind() == Structure.PART || e.kind() == Structure.CHAPTER || e.kind() == Structure.SECTION;
                 c.setFont(bold ? strong : plain);
                 FontMetrics fm = c.getFontMetrics();
                 float baseline = y + fm.getAscent();
@@ -81,30 +100,44 @@ public final class ContentsBlock implements InlineObject {
                 String page = String.valueOf(e.page());
                 float pageX = right - fm.stringWidth(page);
                 String title = e.title();
-                while (!title.isEmpty() && at + fm.stringWidth(title) > pageX - size) title = title.substring(0, title.length() - 1);
+                while (!title.isEmpty() && at + fm.stringWidth(title) > pageX - size) {
+                    title = title.substring(0, title.length() - 1);
+                }
                 c.drawString(title, at, baseline);
                 c.drawString(page, pageX, baseline);
                 // dotted leaders between title and page
-                float from = at + fm.stringWidth(title) + size * 0.5f, to = pageX - size * 0.5f;
+                float from = at + fm.stringWidth(title) + size * 0.5f;
+                float to = pageX - size * 0.5f;
                 if (to > from) {
-                    c.setStroke(new BasicStroke(Math.max(0.6f, size / 14f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
-                            1f, new float[] {0.01f, size * 0.45f}, 0f));
+                    c.setStroke(new BasicStroke(Math.max(0.6f, size / 14f), BasicStroke.CAP_ROUND,
+                            BasicStroke.JOIN_ROUND,
+                            1f, new float[]{0.01f, size * 0.45f}, 0f));
                     c.draw(new java.awt.geom.Line2D.Float(from, baseline - 1, to, baseline - 1));
                 }
                 y += lineHeight;
             }
-        } finally { c.dispose(); }
+        } finally {
+            c.dispose();
+        }
     }
 
-    @Override public PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
+    @Override
+    public PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
         return PdfDocument.NoteSpan.label(Structure.CONTENTS, false, false, size, fontFamily).withNumber(encoded);
     }
 
-    @Override public InlineObject zoomed(int size, double zoom) { return new ContentsBlock(encoded, size, family, zoom); }
+    @Override
+    public InlineObject zoomed(int size, double zoom) {
+        return new ContentsBlock(encoded, size, family, zoom);
+    }
 
     private static FontMetrics metrics(Font font) {
         BufferedImage scratch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = scratch.createGraphics();
-        try { return g.getFontMetrics(font); } finally { g.dispose(); }
+        try {
+            return g.getFontMetrics(font);
+        } finally {
+            g.dispose();
+        }
     }
 }

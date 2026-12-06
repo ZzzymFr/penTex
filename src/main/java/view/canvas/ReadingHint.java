@@ -90,7 +90,8 @@ final class ReadingHint extends JComponent {
         repaint();
     }
 
-    @Override public void removeNotify() {
+    @Override
+    public void removeNotify() {
         soon.stop();
         frames.stop();
         clock.reset();

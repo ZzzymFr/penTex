@@ -31,7 +31,9 @@ public final class FormulaRevisionCoordinator {
     }
 
     public String recalculate(String latex) {
-        if (latex == null || latex.isBlank()) throw new IllegalArgumentException("Enter a formula first");
+        if (latex == null || latex.isBlank()) {
+            throw new IllegalArgumentException("Enter a formula first");
+        }
         String result = calculator.apply(latex.trim());
         return result == null ? "" : result.trim();
     }
@@ -42,12 +44,16 @@ public final class FormulaRevisionCoordinator {
         Objects.requireNonNull(pdf, "pdf");
         Objects.requireNonNull(previous, "previous");
         validate(formula, result);
-        if (previous.formula().equals(formula) && previous.result().equals(result)) return;
-        if (pdf.selected() == null || !pdf.selected().material().id().equals(previous.id()))
+        if (previous.formula().equals(formula) && previous.result().equals(result)) {
+            return;
+        }
+        if (pdf.selected() == null || !pdf.selected().material().id().equals(previous.id())) {
             throw new IllegalStateException("The PDF selection changed while recalculating");
+        }
         reviseHistory(previous.formula(), previous.result(), formula, result);
-        if (pdf.reviseSelectedFormula(formula, result) == 0)
+        if (pdf.reviseSelectedFormula(formula, result) == 0) {
             throw new IllegalStateException("The selected PDF formula is no longer present");
+        }
         updateLibrary(previous, formula, result);
     }
 
@@ -55,20 +61,32 @@ public final class FormulaRevisionCoordinator {
     public void editHistory(PdfEditorController pdf, HistoryEntry entry, String formula, String result)
             throws IOException {
         validate(formula, result);
-        if (entry.kind() != HistoryEntry.Kind.FORMULA && entry.kind() != HistoryEntry.Kind.CALCULATION)
+        if (entry.kind() != HistoryEntry.Kind.FORMULA && entry.kind() != HistoryEntry.Kind.CALCULATION) {
             throw new IllegalArgumentException("History item is not a formula");
-        if (entry.formula().equals(formula) && entry.result().equals(result)) return;
-        if (history != null && history.find(entry.id()) == null)
+        }
+        if (entry.formula().equals(formula) && entry.result().equals(result)) {
+            return;
+        }
+        if (history != null && history.find(entry.id()) == null) {
             throw new IllegalStateException("History item no longer exists");
+        }
         reviseHistory(entry.formula(), entry.result(), formula, result);
         java.util.Set<String> matching = new java.util.LinkedHashSet<>();
-        for (var page : pdf.documentSnapshot().pages()) for (var placement : page) {
-            if (placement.isNote()) continue;
-            PdfMaterial material = placement.material();
-            if (!material.isGraph() && material.formula().equals(entry.formula()) &&
-                    material.result().equals(entry.result())) matching.add(material.id());
+        for (var page : pdf.documentSnapshot().pages()) {
+            for (var placement : page) {
+                if (placement.isNote()) {
+                    continue;
+                }
+                PdfMaterial material = placement.material();
+                if (!material.isGraph() && material.formula().equals(entry.formula()) &&
+                        material.result().equals(entry.result())) {
+                    matching.add(material.id());
+                }
+            }
         }
-        for (String id : matching) pdf.refreshMaterial(id, formula, result);
+        for (String id : matching) {
+            pdf.refreshMaterial(id, formula, result);
+        }
         library.reviseFormula("", entry.formula(), entry.result(), formula, result);
     }
 
@@ -78,7 +96,9 @@ public final class FormulaRevisionCoordinator {
         Objects.requireNonNull(pdf, "pdf");
         Objects.requireNonNull(previous, "previous");
         validate(formula, result);
-        if (previous.formula().equals(formula) && previous.result().equals(result)) return;
+        if (previous.formula().equals(formula) && previous.result().equals(result)) {
+            return;
+        }
         reviseHistory(previous.formula(), previous.result(), formula, result);
         pdf.refreshMaterial(previous.id(), formula, result);
         updateLibrary(previous, formula, result);
@@ -88,16 +108,22 @@ public final class FormulaRevisionCoordinator {
     public void editCanvasHistory(PdfEditorController pdf, String oldFormula, String oldResult,
                                   String formula, String result) throws IOException {
         validate(formula, result);
-        if (oldFormula.equals(formula) && oldResult.equals(result)) return;
+        if (oldFormula.equals(formula) && oldResult.equals(result)) {
+            return;
+        }
         reviseHistory(oldFormula, oldResult, formula, result);
         // Canvas History assets do not carry Library IDs. Match only exact old content.
         for (MaterialStore.Material item : library.items()) {
-            if (!item.isGraph() && item.formula().equals(oldFormula) && item.result().equals(oldResult))
+            if (!item.isGraph() && item.formula().equals(oldFormula) && item.result().equals(oldResult)) {
                 pdf.refreshMaterial(item.id(), formula, result);
+            }
         }
         if (updateLibrary(null, oldFormula, oldResult, formula, result) == 0) {
-            if (result.isBlank()) library.addFormula(formula);
-            else library.addCalculation(formula, result);
+            if (result.isBlank()) {
+                library.addFormula(formula);
+            } else {
+                library.addCalculation(formula, result);
+            }
         }
     }
 
@@ -107,28 +133,42 @@ public final class FormulaRevisionCoordinator {
         Objects.requireNonNull(before, "before");
         Objects.requireNonNull(after, "after");
         java.util.Map<String, PdfMaterial> now = new java.util.HashMap<>();
-        for (var page : after.pages()) for (var placement : page) {
-            if (!placement.isNote() && !placement.material().isGraph())
-                now.put(placement.id(), placement.material());
+        for (var page : after.pages()) {
+            for (var placement : page) {
+                if (!placement.isNote() && !placement.material().isGraph()) {
+                    now.put(placement.id(), placement.material());
+                }
+            }
         }
         java.util.Set<String> handled = new java.util.HashSet<>();
-        for (var page : before.pages()) for (var placement : page) {
-            if (placement.isNote() || placement.material().isGraph()) continue;
-            PdfMaterial old = placement.material();
-            PdfMaterial current = now.get(placement.id());
-            if (current == null || !current.id().equals(old.id()) ||
-                    !handled.add(old.id())) continue;
-            if (old.formula().equals(current.formula()) && old.result().equals(current.result())) continue;
-            reviseHistory(old.formula(), old.result(), current.formula(), current.result());
-            updateLibrary(old, current.formula(), current.result());
+        for (var page : before.pages()) {
+            for (var placement : page) {
+                if (placement.isNote() || placement.material().isGraph()) {
+                    continue;
+                }
+                PdfMaterial old = placement.material();
+                PdfMaterial current = now.get(placement.id());
+                if (current == null || !current.id().equals(old.id()) ||
+                        !handled.add(old.id())) {
+                    continue;
+                }
+                if (old.formula().equals(current.formula()) && old.result().equals(current.result())) {
+                    continue;
+                }
+                reviseHistory(old.formula(), old.result(), current.formula(), current.result());
+                updateLibrary(old, current.formula(), current.result());
+            }
         }
     }
 
     private void updateLibrary(PdfMaterial previous, String formula, String result) {
         int updated = updateLibrary(previous, previous.formula(), previous.result(), formula, result);
         if (updated == 0) {
-            if (result.isBlank()) library.addFormula(formula);
-            else library.addCalculation(formula, result);
+            if (result.isBlank()) {
+                library.addFormula(formula);
+            } else {
+                library.addCalculation(formula, result);
+            }
         }
     }
 
@@ -145,14 +185,19 @@ public final class FormulaRevisionCoordinator {
      */
     private void reviseHistory(String oldFormula, String oldResult, String formula, String result)
             throws IOException {
-        if (history == null) return;
+        if (history == null) {
+            return;
+        }
         List<HistoryEntry> old = history.list().stream()
                 .filter(e -> e.kind() == HistoryEntry.Kind.FORMULA || e.kind() == HistoryEntry.Kind.CALCULATION)
                 .filter(e -> e.formula().equals(oldFormula.trim())
                         && e.result().equals(oldResult == null ? "" : oldResult.trim()))
                 .toList();
-        if (result.isBlank()) history.recordFormula(formula);
-        else history.recordCalculation(formula, result);
+        if (result.isBlank()) {
+            history.recordFormula(formula);
+        } else {
+            history.recordCalculation(formula, result);
+        }
         // Retire a previous revision only if uniquely identified. Ambiguous records
         // stay as historical items rather than being deleted speculatively.
         if (old.size() == 1 && !(oldFormula.trim().equals(formula.trim())
@@ -164,6 +209,8 @@ public final class FormulaRevisionCoordinator {
     private static void validate(String formula, String result) {
         Objects.requireNonNull(formula, "formula");
         Objects.requireNonNull(result, "result");
-        if (formula.isBlank()) throw new IllegalArgumentException("Formula cannot be empty");
+        if (formula.isBlank()) {
+            throw new IllegalArgumentException("Formula cannot be empty");
+        }
     }
 }

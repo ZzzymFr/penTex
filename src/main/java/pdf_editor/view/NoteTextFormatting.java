@@ -7,7 +7,8 @@ import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
 
 final class NoteTextFormatting {
-    private NoteTextFormatting() { }
+    private NoteTextFormatting() {
+    }
 
     static void toggle(JTextPane pane, Object attribute) {
         if (attribute != StyleConstants.Bold && attribute != StyleConstants.Italic
@@ -34,24 +35,35 @@ final class NoteTextFormatting {
             enabled = hasStyle(pane.getCharacterAttributes(), attribute);
         }
         SimpleAttributeSet attrs = new SimpleAttributeSet();
-        if (attribute == StyleConstants.Bold) StyleConstants.setBold(attrs, !enabled);
-        else if (attribute == StyleConstants.Italic) StyleConstants.setItalic(attrs, !enabled);
-        else StyleConstants.setUnderline(attrs, !enabled);
+        if (attribute == StyleConstants.Bold) {
+            StyleConstants.setBold(attrs, !enabled);
+        } else if (attribute == StyleConstants.Italic) {
+            StyleConstants.setItalic(attrs, !enabled);
+        } else {
+            StyleConstants.setUnderline(attrs, !enabled);
+        }
         apply(pane, attrs);
     }
 
     static void apply(JTextPane pane, AttributeSet attrs) {
         int start = pane.getSelectionStart();
         int end = pane.getSelectionEnd();
-        if (start != end) pane.getStyledDocument().setCharacterAttributes(start, end - start, attrs, false);
-        else pane.setCharacterAttributes(attrs, false);
+        if (start != end) {
+            pane.getStyledDocument().setCharacterAttributes(start, end - start, attrs, false);
+        } else {
+            pane.setCharacterAttributes(attrs, false);
+        }
         pane.requestFocusInWindow();
         pane.select(start, end);
     }
 
     private static boolean hasStyle(AttributeSet attrs, Object attribute) {
-        if (attribute == StyleConstants.Bold) return StyleConstants.isBold(attrs);
-        if (attribute == StyleConstants.Italic) return StyleConstants.isItalic(attrs);
+        if (attribute == StyleConstants.Bold) {
+            return StyleConstants.isBold(attrs);
+        }
+        if (attribute == StyleConstants.Italic) {
+            return StyleConstants.isItalic(attrs);
+        }
         return StyleConstants.isUnderline(attrs);
     }
 }

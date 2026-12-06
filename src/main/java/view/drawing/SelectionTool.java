@@ -18,7 +18,7 @@ import java.util.Objects;
  */
 public final class SelectionTool implements CanvasTool {
     private static final int[] HANDLE_CURSORS = {Cursor.NW_RESIZE_CURSOR, Cursor.NE_RESIZE_CURSOR,
-        Cursor.SE_RESIZE_CURSOR, Cursor.SW_RESIZE_CURSOR};
+            Cursor.SE_RESIZE_CURSOR, Cursor.SW_RESIZE_CURSOR};
 
     /** What the selection tool needs from the canvas. */
     public interface Target {
@@ -91,7 +91,8 @@ public final class SelectionTool implements CanvasTool {
         Point2D p = canvas.toWorld(e.getPoint());
         int handle = canvas.handleAt(e.getPoint());
         if (handle >= 0) {
-            drag.startResize(handle, CanvasPainter.corner(bounds, handle), CanvasPainter.corner(bounds, (handle + 2) % 4));
+            drag.startResize(handle, CanvasPainter.corner(bounds, handle), CanvasPainter.corner(bounds,
+                    (handle + 2) % 4));
             return;
         }
         if (bounds != null && bounds.contains(p)) {

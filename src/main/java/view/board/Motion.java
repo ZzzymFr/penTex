@@ -5,7 +5,8 @@ import java.util.prefs.Preferences;
 /** One place for how things move: Apple damping ratio + response, real-time clock, reduce motion. */
 public final class Motion {
     /** dampingRatio 1 = no overshoot; response in seconds. */
-    public record Feel(float ratio, float response) { }
+    public record Feel(float ratio, float response) {
+    }
 
     /** Pressing down / letting go: instant, no wobble. */
     public static final Feel PRESS = new Feel(1f, 0.15f);

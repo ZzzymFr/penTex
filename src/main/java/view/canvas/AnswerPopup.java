@@ -59,7 +59,8 @@ public class AnswerPopup extends JPanel {
     private boolean pickCalc;
     private boolean pickGraph;
     private boolean pickPhase;
-    private Runnable onRecognize = () -> { };
+    private Runnable onRecognize = () -> {
+    };
     private final GlassBar recognizeBar;  // f(x)=... just gets Recognize
     private final GlassBar.Item recognizeOnly;
     private final GlassBar recognizeGraphBar;  // graphable f(x)=...: Recognize + Graph
@@ -67,9 +68,12 @@ public class AnswerPopup extends JPanel {
     private final GlassBar.Item recognizeGraphItem;
     private GlassBar bar;            // the one on show, null for a problem
     private final Card card = new Card();
-    private Runnable onCalculate = () -> { };
-    private Runnable onGraph = () -> { };
-    private Runnable onPhase = () -> { };
+    private Runnable onCalculate = () -> {
+    };
+    private Runnable onGraph = () -> {
+    };
+    private Runnable onPhase = () -> {
+    };
     private String latex;
     private TeXIcon icon;
     // arrives out of the "=" it sits beside: fades in while sliding right from it
@@ -106,10 +110,12 @@ public class AnswerPopup extends JPanel {
         phaseOnly = phaseBar.action("Phase Portrait", Icons::phase, () -> onPhase.run(), () -> true);
         phaseBar.finish();
         pickBar = newBar(backdrop, version);
-        pickItems.put("Calculate", pickBar.action("Calculate", Icons::equalCircle, () -> onCalculate.run(), () -> pickCalc));
+        pickItems.put("Calculate", pickBar.action("Calculate", Icons::equalCircle, () -> onCalculate.run(),
+                () -> pickCalc));
         pickItems.put("Graph", pickBar.action("Graph", Icons::scribble, () -> onGraph.run(), () -> pickGraph));
         pickItems.put("Recognize", pickBar.action("Recognize", Icons::history, () -> onRecognize.run(), () -> true));
-        pickItems.put("Phase Portrait", pickBar.action("Phase Portrait", Icons::phase, () -> onPhase.run(), () -> pickPhase));
+        pickItems.put("Phase Portrait", pickBar.action("Phase Portrait", Icons::phase, () -> onPhase.run(),
+                () -> pickPhase));
         pickBar.finish();
         add(pickBar);
         pickBar.setVisible(false);
@@ -182,9 +188,12 @@ public class AnswerPopup extends JPanel {
     // an ode gets its own Phase Portrait button, nothing else
     public void showFormula(String latex, Runnable onCalculate, Runnable onGraph, Runnable onPhase) {
         this.latex = latex;
-        this.onCalculate = onCalculate == null ? () -> { } : onCalculate;
-        this.onGraph = onGraph == null ? () -> { } : onGraph;
-        this.onPhase = onPhase == null ? () -> { } : onPhase;
+        this.onCalculate = onCalculate == null ? () -> {
+        } : onCalculate;
+        this.onGraph = onGraph == null ? () -> {
+        } : onGraph;
+        this.onPhase = onPhase == null ? () -> {
+        } : onPhase;
         icon = typeset(latex);
         if (onPhase != null) {
             bar = phaseBar;
@@ -198,10 +207,14 @@ public class AnswerPopup extends JPanel {
     public void showPick(String latex, Runnable onCalculate, Runnable onGraph, Runnable onRecognize,
                          Runnable onPhase) {
         this.latex = latex;
-        this.onCalculate = onCalculate == null ? () -> { } : onCalculate;
-        this.onGraph = onGraph == null ? () -> { } : onGraph;
-        this.onRecognize = onRecognize == null ? () -> { } : onRecognize;
-        this.onPhase = onPhase == null ? () -> { } : onPhase;
+        this.onCalculate = onCalculate == null ? () -> {
+        } : onCalculate;
+        this.onGraph = onGraph == null ? () -> {
+        } : onGraph;
+        this.onRecognize = onRecognize == null ? () -> {
+        } : onRecognize;
+        this.onPhase = onPhase == null ? () -> {
+        } : onPhase;
         pickCalc = onCalculate != null;
         pickGraph = onGraph != null;
         pickPhase = onPhase != null;
@@ -218,8 +231,10 @@ public class AnswerPopup extends JPanel {
     // f(x)=... that can be drawn: Graph sits next to Recognize, null = Recognize only
     public void showRecognize(String latex, Runnable onRecognize, Runnable onGraph) {
         this.latex = latex;
-        this.onRecognize = onRecognize == null ? () -> { } : onRecognize;
-        this.onGraph = onGraph == null ? () -> { } : onGraph;
+        this.onRecognize = onRecognize == null ? () -> {
+        } : onRecognize;
+        this.onGraph = onGraph == null ? () -> {
+        } : onGraph;
         icon = typeset(latex);
         bar = onGraph == null ? recognizeBar : recognizeGraphBar;
         relayout();
@@ -381,11 +396,15 @@ public class AnswerPopup extends JPanel {
     // white rounded card, eats clicks so they never hit the canvas
     private final class Card extends JComponent {
         Card() {
-            addMouseListener(new MouseAdapter() { });
-            addMouseMotionListener(new MouseAdapter() { });
+            addMouseListener(new MouseAdapter() {
+            });
+            addMouseMotionListener(new MouseAdapter() {
+            });
         }
 
-        private Font textFont() { return Fonts.ui(Font.PLAIN, 16f); }
+        private Font textFont() {
+            return Fonts.ui(Font.PLAIN, 16f);
+        }
 
         private String text() {
             return latex == null ? "" : latex;

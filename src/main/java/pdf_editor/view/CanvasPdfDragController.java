@@ -2,6 +2,7 @@ package pdf_editor.view;
 
 import view.DrawingCanvas;
 import interface_adapter.history.CanvasHistorySelection;
+
 import javax.swing.JComponent;
 import javax.swing.TransferHandler;
 import java.awt.Point;
@@ -28,13 +29,16 @@ public final class CanvasPdfDragController {
                 && current.x >= canvasWidth;
     }
 
-    private CanvasPdfDragController() { }
+    private CanvasPdfDragController() {
+    }
 
     public static void install(DrawingCanvas canvas) {
         Objects.requireNonNull(canvas, "canvas");
         final class SelectionTransferHandler extends TransferHandler {
             private boolean history;
-            @Override protected Transferable createTransferable(JComponent source) {
+
+            @Override
+            protected Transferable createTransferable(JComponent source) {
                 try {
                     if (history) {
                         CanvasHistorySelection payload = canvas.selectedHistoryTransfer();
@@ -50,7 +54,11 @@ public final class CanvasPdfDragController {
                     return null;
                 }
             }
-            @Override public int getSourceActions(JComponent source) { return COPY; }
+
+            @Override
+            public int getSourceActions(JComponent source) {
+                return COPY;
+            }
         }
         SelectionTransferHandler handler = new SelectionTransferHandler();
         canvas.setTransferHandler(handler);
@@ -58,22 +66,32 @@ public final class CanvasPdfDragController {
             private Point pressed;
             private boolean started;
 
-            @Override public void mousePressed(MouseEvent event) {
+            @Override
+            public void mousePressed(MouseEvent event) {
                 pressed = null;
                 started = false;
-                if (event.getButton() != MouseEvent.BUTTON1) return;
+                if (event.getButton() != MouseEvent.BUTTON1) {
+                    return;
+                }
                 // DrawingCanvas's existing listener already selected the clicked picture.
                 // A History selection wins only if the pointer is within its selection box.
                 handler.history = canvas.canCopySelectedHistoryAt(event.getPoint());
-                if (handler.history || canvas.canCopySelectedInkAt(event.getPoint()))
+                if (handler.history || canvas.canCopySelectedInkAt(event.getPoint())) {
                     pressed = event.getPoint();
+                }
             }
-            @Override public void mouseReleased(MouseEvent event) {
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
                 pressed = null;
                 started = false;
             }
-            @Override public void mouseDragged(MouseEvent event) {
-                if (started || !shouldTransfer(pressed, event.getPoint(), canvas.getWidth())) return;
+
+            @Override
+            public void mouseDragged(MouseEvent event) {
+                if (started || !shouldTransfer(pressed, event.getPoint(), canvas.getWidth())) {
+                    return;
+                }
                 started = true;
                 canvas.cancelSelectionMoveForCopy();
                 handler.exportAsDrag(canvas, event, TransferHandler.COPY);
@@ -87,17 +105,26 @@ public final class CanvasPdfDragController {
     /** Local History payload; unlike an ink copy it never loses LaTeX/result metadata. */
     static final class HistoryTransferable implements Transferable {
         private final CanvasHistorySelection selection;
+
         HistoryTransferable(CanvasHistorySelection selection) {
             this.selection = Objects.requireNonNull(selection);
         }
-        @Override public DataFlavor[] getTransferDataFlavors() {
-            return new DataFlavor[] { HISTORY_SELECTION_FLAVOR };
+
+        @Override
+        public DataFlavor[] getTransferDataFlavors() {
+            return new DataFlavor[]{HISTORY_SELECTION_FLAVOR};
         }
-        @Override public boolean isDataFlavorSupported(DataFlavor flavor) {
+
+        @Override
+        public boolean isDataFlavorSupported(DataFlavor flavor) {
             return HISTORY_SELECTION_FLAVOR.equals(flavor);
         }
-        @Override public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
-            if (!isDataFlavorSupported(flavor)) throw new UnsupportedFlavorException(flavor);
+
+        @Override
+        public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
+            if (!isDataFlavorSupported(flavor)) {
+                throw new UnsupportedFlavorException(flavor);
+            }
             return selection;
         }
     }
@@ -114,21 +141,34 @@ public final class CanvasPdfDragController {
                     java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
             g.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER, .55f));
             g.drawImage(source, 0, 0, width, height, null);
-        } finally { g.dispose(); }
+        } finally {
+            g.dispose();
+        }
         return ghost;
     }
 
     private static final class InkTransferable implements Transferable {
         private final BufferedImage image;
-        InkTransferable(BufferedImage image) { this.image = image; }
-        @Override public DataFlavor[] getTransferDataFlavors() {
-            return new DataFlavor[] {DataFlavor.imageFlavor};
+
+        InkTransferable(BufferedImage image) {
+            this.image = image;
         }
-        @Override public boolean isDataFlavorSupported(DataFlavor flavor) {
+
+        @Override
+        public DataFlavor[] getTransferDataFlavors() {
+            return new DataFlavor[]{DataFlavor.imageFlavor};
+        }
+
+        @Override
+        public boolean isDataFlavorSupported(DataFlavor flavor) {
             return DataFlavor.imageFlavor.equals(flavor);
         }
-        @Override public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
-            if (!isDataFlavorSupported(flavor)) throw new UnsupportedFlavorException(flavor);
+
+        @Override
+        public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
+            if (!isDataFlavorSupported(flavor)) {
+                throw new UnsupportedFlavorException(flavor);
+            }
             return image;
         }
     }

@@ -22,13 +22,17 @@ final class PdfPageDropHandler extends TransferHandler {
         this.page = Objects.requireNonNull(page);
     }
 
-    @Override public boolean canImport(TransferSupport support) {
+    @Override
+    public boolean canImport(TransferSupport support) {
         return support.isDataFlavorSupported(CanvasPdfDragController.HISTORY_SELECTION_FLAVOR)
                 || support.isDataFlavorSupported(DataFlavor.imageFlavor);
     }
 
-    @Override public boolean importData(TransferSupport support) {
-        if (!canImport(support)) return false;
+    @Override
+    public boolean importData(TransferSupport support) {
+        if (!canImport(support)) {
+            return false;
+        }
         try {
             Point location = support.getDropLocation().getDropPoint();
             // A live inline note editor is a Swing child covering the page.
@@ -46,25 +50,36 @@ final class PdfPageDropHandler extends TransferHandler {
                 java.awt.Image source = (java.awt.Image) support.getTransferable()
                         .getTransferData(DataFlavor.imageFlavor);
                 BufferedImage image = imageAsBuffered(source);
-                MaterialStore.Material region = controller.materials().addInk("Canvas selection", PngImages.encode(image));
+                MaterialStore.Material region = controller.materials().addInk("Canvas selection",
+                        PngImages.encode(image));
                 float width = Math.min(440, Math.max(85, image.getWidth()));
                 float height = width * image.getHeight() / Math.max(1f, image.getWidth());
-                if (height > 575) { width *= 575f / height; height = 575f; }
+                if (height > 575) {
+                    width *= 575f / height;
+                    height = 575f;
+                }
                 controller.place(region, page.pageX(location.x), page.pageY(location.y), width, height);
-                page.repaint(); return true;
+                page.repaint();
+                return true;
             }
             return false;
-        } catch (Exception ignored) { return false; }
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private static BufferedImage imageAsBuffered(java.awt.Image image) {
-        if (image instanceof BufferedImage buffered) return buffered;
-        if (image == null || image.getWidth(null) < 1 || image.getHeight(null) < 1)
+        if (image instanceof BufferedImage buffered) {
+            return buffered;
+        }
+        if (image == null || image.getWidth(null) < 1 || image.getHeight(null) < 1) {
             throw new IllegalArgumentException("Unsupported canvas image");
+        }
         BufferedImage copy = new BufferedImage(image.getWidth(null),
                 image.getHeight(null), BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D graphics = copy.createGraphics();
-        graphics.drawImage(image, 0, 0, null); graphics.dispose();
+        graphics.drawImage(image, 0, 0, null);
+        graphics.dispose();
         return copy;
     }
 }

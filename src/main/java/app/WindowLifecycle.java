@@ -19,8 +19,11 @@ final class WindowLifecycle {
     static void installCloseConfirmation(JFrame frame, BooleanSupplier confirmClose) {
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override public void windowClosing(java.awt.event.WindowEvent e) {
-                if (!confirmClose.getAsBoolean()) return;
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                if (!confirmClose.getAsBoolean()) {
+                    return;
+                }
                 frame.dispose();
                 // Queued after windowClosed, so every close listener runs before the JVM exits.
                 SwingUtilities.invokeLater(() -> System.exit(0));
@@ -40,14 +43,20 @@ final class WindowLifecycle {
     /** Runs once the window is first shown. */
     static void onOpened(JFrame frame, Runnable action) {
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override public void windowOpened(java.awt.event.WindowEvent e) { action.run(); }
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent e) {
+                action.run();
+            }
         });
     }
 
     /** Runs after the window was closed. */
     static void onClosed(JFrame frame, Runnable action) {
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override public void windowClosed(java.awt.event.WindowEvent e) { action.run(); }
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                action.run();
+            }
         });
     }
 }

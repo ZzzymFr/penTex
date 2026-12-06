@@ -2,7 +2,9 @@ package app;
 
 import view.SwingUiThread;
 import pdf_editor.adapter.PngImages;
+
 import java.awt.image.BufferedImage;
+
 import history.data_access.FileHistoryRepository;
 import history.use_case.HistoryInteractor;
 import history.adapter.HistoryBoardPresenter;
@@ -73,14 +75,16 @@ public class StackedAppBuilder {
         java.util.function.Supplier<GraphSession> graphSessions = graphing.graphSessions();
         java.util.function.Supplier<GraphSession> restoredGraphSessions = graphing.restoredGraphSessions();
         pdfStudio.setGraphSessions(restoredGraphSessions);
-        pdfStudio.setPhaseSessions(graphing.phaseSessions(state -> { }), graphing.phaseCheck::isDifferentialEquation);
+        pdfStudio.setPhaseSessions(graphing.phaseSessions(state -> {
+        }), graphing.phaseCheck::isDifferentialEquation);
         // phase portraits of odes: a session per portrait, same popup; also go to PDF Studio
         java.util.function.Supplier<PhaseSession> phaseSessions = graphing.phaseSessions(
                 state -> pdfStudio.addGraph(state.getLatex(), PhaseSnapshot.render(state, 880, 600)));
 
         // history
         HistoryViewModel historyViewModel = new HistoryViewModel();
-        HistoryBoardPresenter historyPresenter = new HistoryBoardPresenter(history, historyViewModel, SwingUiThread.INSTANCE);
+        HistoryBoardPresenter historyPresenter = new HistoryBoardPresenter(history, historyViewModel,
+                SwingUiThread.INSTANCE);
         historyPresenter.refresh();
 
         AnswerCanvasPage.FormulaResultSink results = (id, latex, result) -> {
@@ -91,20 +95,27 @@ public class StackedAppBuilder {
         drawing.setGridVisible(false);
         drawing.setMathAssetRenderer((latex, result, width, height) ->
                 pdf_editor.rendering.MaterialRenderer.render(
-                        new pdf_editor.domain.PdfMaterial("Canvas History", latex, result, null, 0, 0) { },
+                        new pdf_editor.domain.PdfMaterial("Canvas History", latex, result, null, 0, 0) {
+                        },
                         width, height));
         CanvasPdfDragController.install(drawing);
         pdf_editor.adapter.HistoryFormulaCalculator historyEditCalculator = calculation.historyCalculator();
         pdfStudio.setFormulaRecalculator(historyEditCalculator::calculate);
         CanvasHistoryEditMenu.install(drawing, (latex, result) ->
-                pdf_editor.rendering.MaterialRenderer.render(
-                        new pdf_editor.domain.PdfMaterial("Edited Math", latex, result, null, 0, 0) { },
-                        800, 190), historyEditCalculator::calculate,
+                        pdf_editor.rendering.MaterialRenderer.render(
+                                new pdf_editor.domain.PdfMaterial("Edited Math", latex, result, null, 0, 0) {
+                                },
+                                800, 190), historyEditCalculator::calculate,
                 (latex, result) -> {
-                    if (latex.isBlank()) return;
+                    if (latex.isBlank()) {
+                        return;
+                    }
                     pdfStudio.getCollector().recordSelectedFormula(latex, result);
-                    if (result.isBlank()) pdfStudio.getMaterialStore().addFormula(latex);
-                    else pdfStudio.getMaterialStore().addCalculation(latex, result);
+                    if (result.isBlank()) {
+                        pdfStudio.getMaterialStore().addFormula(latex);
+                    } else {
+                        pdfStudio.getMaterialStore().addCalculation(latex, result);
+                    }
                 }, change -> {
                     try {
                         pdfStudio.reviseCanvasHistory(change.oldFormula(), change.oldResult(),
@@ -132,12 +143,17 @@ public class StackedAppBuilder {
                 new pdf_editor.data_access.PdfBoxOutputAdapter());
         // Use the live selection (lasso or whole ink), not an outdated startup screenshot.
         pdfPanel.setCanvasCapture(() -> {
-            try { return drawing.toFormulaImage(); }
-            catch (RuntimeException empty) { return null; }
+            try {
+                return drawing.toFormulaImage();
+            } catch (RuntimeException empty) {
+                return null;
+            }
         });
-        java.util.concurrent.atomic.AtomicReference<Runnable> cancelCapture = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicReference<Runnable> cancelCapture =
+                new java.util.concurrent.atomic.AtomicReference<>();
         // Open the existing History panel after a successful explicit screenshot capture.
-        Runnable[] historyReveal = { () -> { } };
+        Runnable[] historyReveal = {() -> {
+        }};
         Runnable revealHistory = () -> historyReveal[0].run();
         pdfPanel.setRegionCapture(() -> {
             if (cancelCapture.get() != null) {
@@ -156,9 +172,11 @@ public class StackedAppBuilder {
             cancelCapture.set(close);
         });
         // Save/Open are separate use-case commands; the board knows only the callbacks.
-        java.util.concurrent.atomic.AtomicReference<CanvasWorkspaceDialogs> dialogs = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicReference<CanvasWorkspaceDialogs> dialogs =
+                new java.util.concurrent.atomic.AtomicReference<>();
         BoardWindow board = new BoardWindow(page, drawing,
-                host -> new HistoryPanel(historyViewModel, host, (java.util.function.BooleanSupplier) historyPresenter::clearAll),
+                host -> new HistoryPanel(historyViewModel, host,
+                        (java.util.function.BooleanSupplier) historyPresenter::clearAll),
                 pdfPanel, historyPresenter::delete,
                 () -> dialogs.get().save(), () -> dialogs.get().saveAs(),
                 () -> dialogs.get().open());
@@ -167,26 +185,38 @@ public class StackedAppBuilder {
         // VIEW changes and opening saved canvases must not republish duplicate materials.
         page.setGraphCreatedListener(pdfStudio::addInteractiveGraph);
         page.setGraphRestoreSessions(restoredGraphSessions);
-        page.setPhaseRestoreSessions(graphing.phaseSessions(state -> { }));
+        page.setPhaseRestoreSessions(graphing.phaseSessions(state -> {
+        }));
         page.setGraphDropHandler(new GraphDropHandler() {
-            @Override public boolean accepts(java.awt.Point screen) {
+            @Override
+            public boolean accepts(java.awt.Point screen) {
                 return board.acceptsInteractiveGraphDrop(screen);
             }
-            @Override public boolean shouldAttemptDropOnRelease(java.awt.Point screen) {
+
+            @Override
+            public boolean shouldAttemptDropOnRelease(java.awt.Point screen) {
                 return board.acceptsInteractiveGraphDrop(screen);
             }
-            @Override public boolean drop(entity.graph.GraphDefinition definition,
-                    java.awt.image.BufferedImage preview, java.awt.Point screen) {
+
+            @Override
+            public boolean drop(entity.graph.GraphDefinition definition,
+                                java.awt.image.BufferedImage preview, java.awt.Point screen) {
                 return board.dropInteractiveGraph(definition, preview, screen);
             }
-            @Override public void preview(java.awt.Point screen, double aspectRatio) {
+
+            @Override
+            public void preview(java.awt.Point screen, double aspectRatio) {
                 board.previewInteractiveGraphDrop(screen, aspectRatio);
             }
-            @Override public void preview(java.awt.Point screen, double aspectRatio,
-                                          java.awt.image.BufferedImage thumbnail) {
+
+            @Override
+            public void preview(java.awt.Point screen, double aspectRatio,
+                                java.awt.image.BufferedImage thumbnail) {
                 board.previewInteractiveGraphDrop(screen, aspectRatio, thumbnail);
             }
-            @Override public void clearPreview() {
+
+            @Override
+            public void clearPreview() {
                 board.cancelInteractiveGraphPreview();
             }
         });

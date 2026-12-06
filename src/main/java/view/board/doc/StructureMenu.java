@@ -30,11 +30,14 @@ final class StructureMenu {
     void show(Component owner, int x, int y, Structure open) {
         GlassContextMenu menu = new GlassContextMenu();
         if (open != null) {
-            menu.addAction("End " + name(open) + "   \\end{" + open.texName() + "}", () -> insert.accept(Structure.END));
+            menu.addAction("End " + name(open) + "   \\end{" + open.texName() + "}",
+                    () -> insert.accept(Structure.END));
             menu.addSeparator();
         }
         for (Structure.Category category : Structure.Category.values()) {
-            if (Structure.of(category).stream().allMatch(Structure::isEnd)) continue;
+            if (Structure.of(category).stream().allMatch(Structure::isEnd)) {
+                continue;
+            }
             menu.addAction(category.title() + "   ›", () -> showCategory(owner, x, y, category));
         }
         menu.show(owner, x, y);
@@ -43,8 +46,11 @@ final class StructureMenu {
     private void showCategory(Component owner, int x, int y, Structure.Category category) {
         GlassContextMenu menu = new GlassContextMenu();
         for (Structure kind : Structure.of(category)) {
-            if (kind.isMath()) menu.addAction(name(kind) + "   " + latex(kind), () -> insertMath.accept(kind));
-            else menu.addAction(name(kind) + "   " + latex(kind), () -> insert.accept(kind));
+            if (kind.isMath()) {
+                menu.addAction(name(kind) + "   " + latex(kind), () -> insertMath.accept(kind));
+            } else {
+                menu.addAction(name(kind) + "   " + latex(kind), () -> insert.accept(kind));
+            }
         }
         menu.show(owner, x, y);
     }
@@ -75,10 +81,18 @@ final class StructureMenu {
 
     /** The LaTeX that inserts it (also what can be typed at a paragraph's start). */
     static String latex(Structure kind) {
-        if (kind == Structure.DISPLAY) return "$$ … $$";
-        if (kind.isTable()) return "\\begin{" + kind.texName() + "}{…}";
-        if (kind.takesArgument()) return "\\begin{" + kind.texName() + "}{" + kind.defaultArgument() + "}";
-        if (kind.isMath() || kind.isEnvironment()) return "\\begin{" + kind.texName() + "}";
+        if (kind == Structure.DISPLAY) {
+            return "$$ … $$";
+        }
+        if (kind.isTable()) {
+            return "\\begin{" + kind.texName() + "}{…}";
+        }
+        if (kind.takesArgument()) {
+            return "\\begin{" + kind.texName() + "}{" + kind.defaultArgument() + "}";
+        }
+        if (kind.isMath() || kind.isEnvironment()) {
+            return "\\begin{" + kind.texName() + "}";
+        }
         return "\\" + kind.texName();
     }
 }

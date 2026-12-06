@@ -42,7 +42,7 @@ public final class DerivativeCalculator {
             throw new UncalculableException(UncalculableReason.MAX_DERIVATIVE);
         }
         if (Double.isNaN(x) || Double.isInfinite(x)) {
-            return new double[] {Double.NaN, 0};
+            return new double[]{Double.NaN, 0};
         }
         double step = Math.max(0.1, Math.abs(x) * 1e-3);
         double[] best = extrapolate(f, x, order, step);
@@ -63,7 +63,7 @@ public final class DerivativeCalculator {
         }
         double result = best[0];
         if (Double.isNaN(result) || Double.isInfinite(result)) {
-            return new double[] {Double.NaN, 0};
+            return new double[]{Double.NaN, 0};
         }
         double error = best[1] / Math.max(1, Math.abs(result));
         // too far out, x rounding eats the digits
@@ -71,9 +71,9 @@ public final class DerivativeCalculator {
             throw new UncalculableException(UncalculableReason.DERIVATIVE);
         }
         if (Math.abs(result) <= NOISE_FACTOR * best[1]) {
-            return new double[] {0, error};
+            return new double[]{0, error};
         }
-        return new double[] {result, error};
+        return new double[]{result, error};
     }
 
     // pick first step size based on f + x
@@ -115,7 +115,7 @@ public final class DerivativeCalculator {
             best = extrapolate(f, x, 1, start);
         }
         if (isCorner(f, x)) {
-            return new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NaN, Double.NaN};
+            return new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NaN, Double.NaN};
         }
         throw new UncalculableException(UncalculableReason.DERIVATIVE);
     }
@@ -169,7 +169,7 @@ public final class DerivativeCalculator {
         // roundoff in f and x blown up by 1/h
         double slope = Math.max(Math.abs(right), Math.abs(left));
         double noise = (ROUND_OFF * size + ROUND_OFF * Math.abs(x) * slope) / h;
-        return new double[] {right, left, noise};
+        return new double[]{right, left, noise};
     }
 
     private static boolean isConverged(double[] estimate) {
@@ -191,7 +191,7 @@ public final class DerivativeCalculator {
             tries++;
         }
         if (!Double.isFinite(first)) {
-            return new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NaN, firstStep};
+            return new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NaN, firstStep};
         }
         double value = Math.abs(f.applyAsDouble(x));
         double size = Double.isFinite(value) ? value : 0;
@@ -229,7 +229,7 @@ public final class DerivativeCalculator {
                 break;
             }
         }
-        return new double[] {answer, error, answerStep, firstStep};
+        return new double[]{answer, error, answerStep, firstStep};
     }
 
     private static double centralDifference(DoubleUnaryOperator f, double x, double h, int order) {

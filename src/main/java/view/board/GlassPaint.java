@@ -31,7 +31,7 @@ final class GlassPaint {
         return new LinearGradientPaint(r.x, r.y, r.x + r.width * 0.35f, r.y + r.height * 2.2f,
                 new float[]{0f, 0.35f, 0.7f, 1f},
                 new Color[]{new Color(255, 255, 255, top), new Color(255, 255, 255, 0),
-                    new Color(255, 255, 255, 0), new Color(255, 255, 255, bottom)});
+                        new Color(255, 255, 255, 0), new Color(255, 255, 255, bottom)});
     }
 
     static RoundRectangle2D.Float inset(RoundRectangle2D.Float r, float d) {

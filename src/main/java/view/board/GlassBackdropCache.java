@@ -20,9 +20,12 @@ final class GlassBackdropCache {
     private static final int REFRESH_MS = 100;
     private static final ConvolveOp SOFTEN = new ConvolveOp(new Kernel(3, 3,
             // Almost clear glass: retain 98% of each source pixel.
-            new float[]{0f,.005f,0f,.005f,.98f,.005f,0f,.005f,0f}),
+            new float[]{0f, .005f, 0f, .005f, .98f, .005f, 0f, .005f, 0f}),
             ConvolveOp.EDGE_NO_OP, null);
-    private record Key(int width, int height, boolean vertical, int x, int y, long version, double scale) { }
+
+    private record Key(int width, int height, boolean vertical, int x, int y, long version, double scale) {
+    }
+
     private Key key;
     private BufferedImage texture;
     private long sampled;
@@ -44,12 +47,16 @@ final class GlassBackdropCache {
     private BufferedImage image(int width, int height, boolean vertical, Point origin, long version,
                                 boolean animating, double scale, Supplier<BufferedImage> capture) {
         Key wanted = new Key(width, height, vertical, origin.x, origin.y, version, scale);
-        if (wanted.equals(key)) return texture;
+        if (wanted.equals(key)) {
+            return texture;
+        }
         long elapsed = System.nanoTime() - sampled;
         if (texture != null && key.vertical == vertical && key.scale == scale && (animating || elapsed < REFRESH_MS * 1_000_000L)) {
             // The final frame or a single deferred repaint picks up the latest background.
             // Do not continuously restart the timer while the pointer moves.
-            if (!deferred.isRunning()) deferred.start();
+            if (!deferred.isRunning()) {
+                deferred.start();
+            }
             return texture;
         }
         BufferedImage raw = capture.get();
@@ -65,6 +72,7 @@ final class GlassBackdropCache {
         Sample(BufferedImage image, int offsetX, int offsetY) {
             this(image, offsetX, offsetY, SCALE);
         }
+
         void paint(Graphics2D g) {
             g.drawImage(image, new AffineTransform(1 / scale, 0, 0, 1 / scale,
                     offsetX, offsetY), null);
@@ -102,7 +110,8 @@ final class GlassBackdropCache {
         if (!covers) {
             clear();
             // Capture extra space on both edges; most hover-label growth is to the right.
-            int pad = 48, extra = 160;
+            int pad = 48;
+            int extra = 160;
             Rectangle bounds = new Rectangle(visible.x - pad, visible.y - pad,
                     visible.width + 2 * pad + (vertical ? 0 : extra),
                     visible.height + 2 * pad + (vertical ? extra : 0));
@@ -125,7 +134,8 @@ final class GlassBackdropCache {
             image(key.width, key.height, vertical, bounds.getLocation(), version, hold, scale,
                     () -> capture.apply(bounds, scale));
         }
-        int dx = key.x - origin.x, dy = key.y - origin.y;
+        int dx = key.x - origin.x;
+        int dy = key.y - origin.y;
         return new Sample(texture, vertical ? dy : dx, vertical ? dx : dy, key.scale);
     }
 

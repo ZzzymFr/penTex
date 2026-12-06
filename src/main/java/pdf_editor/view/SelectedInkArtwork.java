@@ -33,32 +33,40 @@ public final class SelectedInkArtwork {
     private static final int MARGIN = 18;
     private static final int RESOLUTION = 3;
 
-    private SelectedInkArtwork() { }
+    private SelectedInkArtwork() {
+    }
 
     /** Export a transparent PNG-ready raster; include the visible answer for Library copies only. */
     public static BufferedImage render(DrawingCanvas canvas, boolean includeAnswer) {
         Objects.requireNonNull(canvas, "canvas");
         List<Stroke> selected = canvas.selectedInkSnapshot();
-        if (selected.isEmpty()) throw new IllegalStateException("Select ink with Box or Lasso first.");
+        if (selected.isEmpty()) {
+            throw new IllegalStateException("Select ink with Box or Lasso first.");
+        }
 
         CanvasState snapshot = canvas.exportCanvasState();
         List<Stroke> source = canvas.getStrokes();
-        if (snapshot.ink().size() != source.size())
+        if (snapshot.ink().size() != source.size()) {
             throw new IllegalStateException("Canvas ink changed during export");
+        }
 
         // Identity matters: multiple strokes can have identical point coordinates.
         Set<Stroke> chosen = Collections.newSetFromMap(new IdentityHashMap<>());
         chosen.addAll(selected);
         List<CanvasState.Ink> ink = new ArrayList<>();
         for (int i = 0; i < source.size(); i++) {
-            if (chosen.contains(source.get(i))) ink.add(snapshot.ink().get(i));
+            if (chosen.contains(source.get(i))) {
+                ink.add(snapshot.ink().get(i));
+            }
         }
 
         List<CanvasAnswer> answers = new ArrayList<>();
         if (includeAnswer) {
             for (Formula formula : canvas.getFormulas()) {
                 CanvasAnswer answer = formula.getAnswer();
-                if (answer != null && chosen.containsAll(formula.getStrokes())) answers.add(answer);
+                if (answer != null && chosen.containsAll(formula.getStrokes())) {
+                    answers.add(answer);
+                }
             }
         }
         return rasterize(ink, answers);
@@ -68,10 +76,14 @@ public final class SelectedInkArtwork {
     static BufferedImage rasterize(List<CanvasState.Ink> strokes, List<CanvasAnswer> answers) {
         Objects.requireNonNull(strokes, "strokes");
         Objects.requireNonNull(answers, "answers");
-        if (strokes.isEmpty()) throw new IllegalArgumentException("No ink to export");
+        if (strokes.isEmpty()) {
+            throw new IllegalArgumentException("No ink to export");
+        }
 
-        double left = Double.POSITIVE_INFINITY, top = Double.POSITIVE_INFINITY;
-        double right = Double.NEGATIVE_INFINITY, bottom = Double.NEGATIVE_INFINITY;
+        double left = Double.POSITIVE_INFINITY;
+        double top = Double.POSITIVE_INFINITY;
+        double right = Double.NEGATIVE_INFINITY;
+        double bottom = Double.NEGATIVE_INFINITY;
         for (CanvasState.Ink stroke : strokes) {
             for (CanvasState.Point point : stroke.points()) {
                 left = Math.min(left, point.x());
@@ -82,8 +94,10 @@ public final class SelectedInkArtwork {
         }
         for (CanvasAnswer answer : answers) {
             Rectangle2D box = answer.getBox();
-            left = Math.min(left, box.getMinX()); top = Math.min(top, box.getMinY());
-            right = Math.max(right, box.getMaxX()); bottom = Math.max(bottom, box.getMaxY());
+            left = Math.min(left, box.getMinX());
+            top = Math.min(top, box.getMinY());
+            right = Math.max(right, box.getMaxX());
+            bottom = Math.max(bottom, box.getMaxY());
         }
         int width = Math.max(1, (int) Math.ceil(right - left + 2 * MARGIN) * RESOLUTION);
         int height = Math.max(1, (int) Math.ceil(bottom - top + 2 * MARGIN) * RESOLUTION);
@@ -101,8 +115,12 @@ public final class SelectedInkArtwork {
                 Path2D path = new Path2D.Double();
                 boolean first = true;
                 for (CanvasState.Point point : stroke.points()) {
-                    if (first) { path.moveTo(point.x(), point.y()); first = false; }
-                    else path.lineTo(point.x(), point.y());
+                    if (first) {
+                        path.moveTo(point.x(), point.y());
+                        first = false;
+                    } else {
+                        path.lineTo(point.x(), point.y());
+                    }
                 }
                 if (stroke.points().size() == 1) {
                     // A one-point stroke must remain visible as a round pen dot.
@@ -112,9 +130,12 @@ public final class SelectedInkArtwork {
                     graphics.draw(path);
                 }
             }
-            for (CanvasAnswer answer : answers)
+            for (CanvasAnswer answer : answers) {
                 AnswerInk.paint(graphics, answer, answer.getColor(), answer.getPenWidth());
-        } finally { graphics.dispose(); }
+            }
+        } finally {
+            graphics.dispose();
+        }
         return result;
     }
 }

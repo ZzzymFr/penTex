@@ -83,10 +83,10 @@ public final class EquilibriumFinder {
         double eh = 1e-6 * Math.max(sx, Math.abs(h));
         double ev = 1e-6 * Math.max(sy, Math.abs(v));
         return new double[]{
-            (eq.dh(h + eh, v) - eq.dh(h - eh, v)) / (2 * eh),
-            (eq.dh(h, v + ev) - eq.dh(h, v - ev)) / (2 * ev),
-            (eq.dv(h + eh, v) - eq.dv(h - eh, v)) / (2 * eh),
-            (eq.dv(h, v + ev) - eq.dv(h, v - ev)) / (2 * ev)};
+                (eq.dh(h + eh, v) - eq.dh(h - eh, v)) / (2 * eh),
+                (eq.dh(h, v + ev) - eq.dh(h, v - ev)) / (2 * ev),
+                (eq.dv(h + eh, v) - eq.dv(h - eh, v)) / (2 * eh),
+                (eq.dv(h, v + ev) - eq.dv(h, v - ev)) / (2 * ev)};
     }
 
     // trace / det of the linearisation

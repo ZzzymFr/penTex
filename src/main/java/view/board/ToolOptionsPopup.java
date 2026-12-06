@@ -58,7 +58,8 @@ final class ToolOptionsPopup extends JPopupMenu {
         private final javax.swing.Timer timer = new FrameTimer(e -> step());
         private float target;
         private Point origin = new Point();   // the tool, in this panel's coords
-        private Runnable gone = () -> { };
+        private Runnable gone = () -> {
+        };
         boolean closing;
 
         Overlay() {
@@ -71,7 +72,9 @@ final class ToolOptionsPopup extends JPopupMenu {
             origin = from;
             closing = false;
             target = 1f;
-            if (!timer.isRunning() && appear.x >= 1f) appear.snap(0f);  // fresh open, not a re-grab
+            if (!timer.isRunning() && appear.x >= 1f) {
+                appear.snap(0f);  // fresh open, not a re-grab
+            }
             timer.start();
         }
 
@@ -98,11 +101,13 @@ final class ToolOptionsPopup extends JPopupMenu {
         }
 
         // on its way out it's just a picture, clicks go to what's under it
-        @Override public boolean contains(int x, int y) {
+        @Override
+        public boolean contains(int x, int y) {
             return !closing && super.contains(x, y);
         }
 
-        @Override public void paint(Graphics g) {
+        @Override
+        public void paint(Graphics g) {
             float a = Math.max(0f, Math.min(1f, appear.x));
             if (a >= 0.999f) {
                 super.paint(g);
@@ -149,11 +154,15 @@ final class ToolOptionsPopup extends JPopupMenu {
                 macOverlay.removeAll();
                 macOverlay.add(content, java.awt.BorderLayout.CENTER);
             }
-            if (macLayer != null && macLayer != layer) macLayer.remove(macOverlay);
+            if (macLayer != null && macLayer != layer) {
+                macLayer.remove(macOverlay);
+            }
             macLayer = layer;
             RoundedSurface card = macOverlay.getComponentCount() > 0
                     && macOverlay.getComponent(0) instanceof RoundedSurface r ? r : null;
-            if (card != null) card.pointTo(spot);
+            if (card != null) {
+                card.pointTo(spot);
+            }
             Dimension size = macOverlay.getPreferredSize();
             java.awt.Rectangle cap = SwingUtilities.convertRectangle(bar, capsule, layer);
             Point at = SwingUtilities.convertPoint(bar, toolAt, layer);
@@ -183,7 +192,9 @@ final class ToolOptionsPopup extends JPopupMenu {
             if (card != null) {
                 card.tipAt(spot.isVertical() ? at.y - top : at.x - left);
             }
-            if (macOverlay.getParent() != layer) layer.add(macOverlay, JLayeredPane.POPUP_LAYER);
+            if (macOverlay.getParent() != layer) {
+                layer.add(macOverlay, JLayeredPane.POPUP_LAYER);
+            }
             macOverlay.setVisible(true);
             // the edge point nearest the tool: where it grows out of
             Point origin = new Point(Math.max(0, Math.min(at.x - left, size.width)),
@@ -198,7 +209,9 @@ final class ToolOptionsPopup extends JPopupMenu {
     }
 
     private void listenForOutsidePress() {
-        if (outsidePress != null) return;
+        if (outsidePress != null) {
+            return;
+        }
         outsidePress = event -> {
             if (event instanceof MouseEvent mouse && mouse.getID() == MouseEvent.MOUSE_PRESSED
                     && mouse.getSource() instanceof Component source
@@ -209,12 +222,14 @@ final class ToolOptionsPopup extends JPopupMenu {
         Toolkit.getDefaultToolkit().addAWTEventListener(outsidePress, AWTEvent.MOUSE_EVENT_MASK);
     }
 
-    @Override public boolean isVisible() {
+    @Override
+    public boolean isVisible() {
         return super.isVisible() || (macOverlay != null && macOverlay.isVisible()
                 && macOverlay.getParent() != null && !macOverlay.closing);
     }
 
-    @Override public void setVisible(boolean visible) {
+    @Override
+    public void setVisible(boolean visible) {
         if (!visible) {
             if (outsidePress != null) {
                 Toolkit.getDefaultToolkit().removeAWTEventListener(outsidePress);
@@ -230,7 +245,9 @@ final class ToolOptionsPopup extends JPopupMenu {
                         leaving.setVisible(false);
                         layer.remove(leaving);
                         layer.repaint();
-                        if (macLayer == layer && !isVisible()) macLayer = null;
+                        if (macLayer == layer && !isVisible()) {
+                            macLayer = null;
+                        }
                     }
                 });
             }
@@ -272,7 +289,10 @@ final class ToolOptionsPopup extends JPopupMenu {
         for (int width : new int[]{1, 2, 4, 7, 10}) {
             JButton b = dotSize(width, Math.round(canvas.getPenWidth()) == width, false);
             b.setToolTipText(width + " pt");
-            b.addActionListener(e -> { canvas.setPenWidth(width); refresh(DrawingCanvas.Tool.PEN); });
+            b.addActionListener(e -> {
+                canvas.setPenWidth(width);
+                refresh(DrawingCanvas.Tool.PEN);
+            });
             sizes.add(b);
         }
         body.add(sizes);
@@ -287,14 +307,20 @@ final class ToolOptionsPopup extends JPopupMenu {
         for (Color c : new Color[]{new Color(0x1C1C1E), new Color(0xFF3B30), BLUE,
                 new Color(0x34C759), new Color(0xFF9500), new Color(0xAF52DE)}) {
             JButton b = colorDot(c, sameSwatch(c, canvas.getInkColor()), false);
-            b.addActionListener(e -> { colorChanged.accept(c); setVisible(false); });
+            b.addActionListener(e -> {
+                colorChanged.accept(c);
+                setVisible(false);
+            });
             colors.add(b);
         }
         JButton wheel = colorDot(null, false, true);
         wheel.addActionListener(e -> {
             setVisible(false);  // the sheet replaces the popover
             Color selected = view.glass.GlassColorPicker.pick(canvas, "Pen Color", canvas.getInkColor());
-            if (selected != null) { colorChanged.accept(selected); setVisible(false); }
+            if (selected != null) {
+                colorChanged.accept(selected);
+                setVisible(false);
+            }
         });
         colors.add(wheel);
         body.add(colors);
@@ -306,10 +332,16 @@ final class ToolOptionsPopup extends JPopupMenu {
         JPanel modes = twoCards();
         modes.add(modeCard("Stroke", "Removes a whole", "line in one touch",
                 canvas.getEraserMode() == DrawingCanvas.EraserMode.STROKE, false,
-                () -> { canvas.setEraserMode(DrawingCanvas.EraserMode.STROKE); refresh(DrawingCanvas.Tool.ERASER); }));
+                () -> {
+                    canvas.setEraserMode(DrawingCanvas.EraserMode.STROKE);
+                    refresh(DrawingCanvas.Tool.ERASER);
+                }));
         modes.add(modeCard("Precise", "Erases only what", "it passes over",
                 canvas.getEraserMode() == DrawingCanvas.EraserMode.PRECISE, false,
-                () -> { canvas.setEraserMode(DrawingCanvas.EraserMode.PRECISE); refresh(DrawingCanvas.Tool.ERASER); }));
+                () -> {
+                    canvas.setEraserMode(DrawingCanvas.EraserMode.PRECISE);
+                    refresh(DrawingCanvas.Tool.ERASER);
+                }));
         body.add(modes);
         body.add(space(18));
         body.add(heading("Size", canvas.getEraserSize() + " pt"));
@@ -318,7 +350,10 @@ final class ToolOptionsPopup extends JPopupMenu {
         for (int value : new int[]{4, 8, 16, 24, 32}) {
             JButton b = dotSize(value, canvas.getEraserSize() == value, true);
             b.setToolTipText(value + " pt");
-            b.addActionListener(e -> { canvas.setEraserSize(value); refresh(DrawingCanvas.Tool.ERASER); });
+            b.addActionListener(e -> {
+                canvas.setEraserSize(value);
+                refresh(DrawingCanvas.Tool.ERASER);
+            });
             sizes.add(b);
         }
         body.add(sizes);
@@ -330,10 +365,16 @@ final class ToolOptionsPopup extends JPopupMenu {
         JPanel choices = twoCards();
         choices.add(modeCard("Freeform", "Draw around what", "you want",
                 tool == DrawingCanvas.Tool.LASSO, true,
-                () -> { canvas.setTool(DrawingCanvas.Tool.LASSO); refresh(DrawingCanvas.Tool.LASSO); }));
+                () -> {
+                    canvas.setTool(DrawingCanvas.Tool.LASSO);
+                    refresh(DrawingCanvas.Tool.LASSO);
+                }));
         choices.add(modeCard("Box", "Drag a rectangle", "to select",
                 tool == DrawingCanvas.Tool.RECTANGLE, true,
-                () -> { canvas.setTool(DrawingCanvas.Tool.RECTANGLE); refresh(DrawingCanvas.Tool.RECTANGLE); }));
+                () -> {
+                    canvas.setTool(DrawingCanvas.Tool.RECTANGLE);
+                    refresh(DrawingCanvas.Tool.RECTANGLE);
+                }));
         body.add(choices);
     }
 
@@ -354,7 +395,8 @@ final class ToolOptionsPopup extends JPopupMenu {
     private static JButton modeCard(String title, String description1, String description2,
                                     boolean chosen, boolean selection, Runnable action) {
         JButton button = new JButton() {
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = graphics2(graphics);
                 g.setColor(chosen ? SELECTED : TRACK);
                 g.fillRoundRect(1, 1, getWidth() - 2, getHeight() - 2, 17, 17);
@@ -376,7 +418,8 @@ final class ToolOptionsPopup extends JPopupMenu {
                     }
                 } else {
                     Path2D p = new Path2D.Double();
-                    p.moveTo(19, 31); p.curveTo(29, 17, 37, 42, 52, 29);
+                    p.moveTo(19, 31);
+                    p.curveTo(29, 17, 37, 42, 52, 29);
                     if ("Precise".equals(title)) {
                         g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
                                 1f, new float[]{5, 5}, 0));
@@ -398,7 +441,8 @@ final class ToolOptionsPopup extends JPopupMenu {
 
     private static JPanel controlTrack() {
         JPanel row = new JPanel(new GridLayout(1, 5, 3, 0)) {
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = graphics2(graphics);
                 g.setColor(TRACK);
                 g.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
@@ -416,21 +460,25 @@ final class ToolOptionsPopup extends JPopupMenu {
 
     private static JButton dotSize(int size, boolean selected, boolean outline) {
         JButton button = new JButton() {
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = graphics2(graphics);
                 if (selected) {
                     g.setColor(Color.WHITE);
-                    g.fillRoundRect(1, 1, getWidth()-2, getHeight()-2, 13, 13);
-                    g.setColor(new Color(0,0,0,15));
-                    g.drawRoundRect(1, 1, getWidth()-2, getHeight()-2, 13, 13);
+                    g.fillRoundRect(1, 1, getWidth() - 2, getHeight() - 2, 13, 13);
+                    g.setColor(new Color(0, 0, 0, 15));
+                    g.drawRoundRect(1, 1, getWidth() - 2, getHeight() - 2, 13, 13);
                 }
                 int diameter = outline ? Math.min(30, 5 + size * 2 / 3) : Math.min(25, 3 + size * 2);
-                int cx = getWidth()/2, cy = getHeight()/2;
+                int cx = getWidth() / 2;
+                int cy = getHeight() / 2;
                 g.setColor(outline && selected ? BLUE : INK);
                 if (outline) {
                     g.setStroke(new BasicStroke(1.7f));
-                    g.drawOval(cx-diameter/2,cy-diameter/2,diameter,diameter);
-                } else g.fillOval(cx-diameter/2,cy-diameter/2,diameter,diameter);
+                    g.drawOval(cx - diameter / 2, cy - diameter / 2, diameter, diameter);
+                } else {
+                    g.fillOval(cx - diameter / 2, cy - diameter / 2, diameter, diameter);
+                }
                 g.dispose();
             }
         };
@@ -446,22 +494,27 @@ final class ToolOptionsPopup extends JPopupMenu {
 
     private static JButton colorDot(Color color, boolean selected, boolean wheel) {
         JButton button = new JButton() {
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = graphics2(graphics);
-                int d = Math.min(31, Math.min(getWidth()-8, getHeight()-8));
-                int x=(getWidth()-d)/2,y=(getHeight()-d)/2;
+                int d = Math.min(31, Math.min(getWidth() - 8, getHeight() - 8));
+                int x = (getWidth() - d) / 2;
+                int y = (getHeight() - d) / 2;
                 if (wheel) {
-                    for (int h=0;h<360;h+=3) {
-                        g.setColor(Color.getHSBColor(h/360f,1,1));
-                        g.fillArc(x,y,d,d,h,4);
+                    for (int h = 0; h < 360; h += 3) {
+                        g.setColor(Color.getHSBColor(h / 360f, 1, 1));
+                        g.fillArc(x, y, d, d, h, 4);
                     }
-                    g.setColor(new Color(255,255,255,70));g.fillOval(x+d/4,y+d/4,d/2,d/2);
+                    g.setColor(new Color(255, 255, 255, 70));
+                    g.fillOval(x + d / 4, y + d / 4, d / 2, d / 2);
                 } else {
-                    g.setColor(color);g.fillOval(x,y,d,d);
+                    g.setColor(color);
+                    g.fillOval(x, y, d, d);
                 }
                 if (selected) {
-                    g.setStroke(new BasicStroke(2.3f));g.setColor(BLUE);
-                    g.drawOval(x-3,y-3,d+6,d+6);
+                    g.setStroke(new BasicStroke(2.3f));
+                    g.setColor(BLUE);
+                    g.drawOval(x - 3, y - 3, d + 6, d + 6);
                 }
                 g.dispose();
             }
@@ -476,27 +529,42 @@ final class ToolOptionsPopup extends JPopupMenu {
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
         row.setMaximumSize(new Dimension(WIDTH, 24));
         JLabel label = new JLabel(left);
-        label.setForeground(MUTED);label.setFont(BoardTheme.font(12f).deriveFont(Font.BOLD));
+        label.setForeground(MUTED);
+        label.setFont(BoardTheme.font(12f).deriveFont(Font.BOLD));
         JLabel count = new JLabel(right, SwingConstants.RIGHT);
-        count.setForeground(MUTED);count.setFont(BoardTheme.font(12f));
+        count.setForeground(MUTED);
+        count.setFont(BoardTheme.font(12f));
         row.add(label, java.awt.BorderLayout.WEST);
         row.add(count, java.awt.BorderLayout.EAST);
         return row;
     }
 
-    private static Component space(int n) { return Box.createRigidArea(new Dimension(0,n)); }
-    private static String formatPt(float pt) { return (int)pt == pt ? (int)pt + " pt" : pt + " pt"; }
+    private static Component space(int n) {
+        return Box.createRigidArea(new Dimension(0, n));
+    }
+
+    private static String formatPt(float pt) {
+        return (int) pt == pt ? (int) pt + " pt" : pt + " pt";
+    }
+
     private static void bare(JButton b) {
-        b.setContentAreaFilled(false);b.setBorderPainted(false);b.setFocusPainted(false);b.setOpaque(false);
+        b.setContentAreaFilled(false);
+        b.setBorderPainted(false);
+        b.setFocusPainted(false);
+        b.setOpaque(false);
         b.setBorder(BorderFactory.createEmptyBorder());
     }
+
     private static Graphics2D graphics2(Graphics graphics) {
-        Graphics2D g=(Graphics2D)graphics.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         return g;
     }
-    private static void drawText(Graphics2D g,String text,int x,int y,float size,int style,Color color) {
-        g.setFont(BoardTheme.font(size).deriveFont(style));g.setColor(color);g.drawString(text,x,y);
+
+    private static void drawText(Graphics2D g, String text, int x, int y, float size, int style, Color color) {
+        g.setFont(BoardTheme.font(size).deriveFont(style));
+        g.setColor(color);
+        g.drawString(text, x, y);
     }
 
     /** One self-painted rounded card, avoiding the native white menu-item surface. */
@@ -520,7 +588,10 @@ final class ToolOptionsPopup extends JPopupMenu {
                 case RIGHT -> ToolbarSpot.RIGHT;
                 default -> ToolbarSpot.BOTTOM;
             };
-            int t = 10, l = 10, b = 10, r = 10;
+            int t = 10;
+            int l = 10;
+            int b = 10;
+            int r = 10;
             switch (facing) {
                 case TOP -> t += TIP - 3;
                 case LEFT -> l += TIP - 3;
@@ -535,12 +606,22 @@ final class ToolOptionsPopup extends JPopupMenu {
             repaint();
         }
 
-        @Override protected void paintComponent(Graphics graphics) {
-            Graphics2D g=graphics2(graphics);
-            int x = 1, y = 1, w = getWidth() - 2, h = getHeight() - 2;
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = graphics2(graphics);
+            int x = 1;
+            int y = 1;
+            int w = getWidth() - 2;
+            int h = getHeight() - 2;
             switch (facing) {
-                case TOP -> { y += TIP; h -= TIP; }
-                case LEFT -> { x += TIP; w -= TIP; }
+                case TOP -> {
+                    y += TIP;
+                    h -= TIP;
+                }
+                case LEFT -> {
+                    x += TIP;
+                    w -= TIP;
+                }
                 case RIGHT -> w -= TIP;
                 default -> h -= TIP;
             }
@@ -549,10 +630,26 @@ final class ToolOptionsPopup extends JPopupMenu {
             int at = tipAlong < 0 ? length / 2 : Math.max(26, Math.min(tipAlong, length - 26));
             Path2D tip = new Path2D.Double();
             switch (facing) {
-                case TOP -> { tip.moveTo(at - 12, y + 1); tip.lineTo(at, y - 12); tip.lineTo(at + 12, y + 1); }
-                case LEFT -> { tip.moveTo(x + 1, at - 12); tip.lineTo(x - 12, at); tip.lineTo(x + 1, at + 12); }
-                case RIGHT -> { tip.moveTo(x + w - 1, at - 12); tip.lineTo(x + w + 12, at); tip.lineTo(x + w - 1, at + 12); }
-                default -> { tip.moveTo(at - 12, y + h - 1); tip.lineTo(at, y + h + 12); tip.lineTo(at + 12, y + h - 1); }
+                case TOP -> {
+                    tip.moveTo(at - 12, y + 1);
+                    tip.lineTo(at, y - 12);
+                    tip.lineTo(at + 12, y + 1);
+                }
+                case LEFT -> {
+                    tip.moveTo(x + 1, at - 12);
+                    tip.lineTo(x - 12, at);
+                    tip.lineTo(x + 1, at + 12);
+                }
+                case RIGHT -> {
+                    tip.moveTo(x + w - 1, at - 12);
+                    tip.lineTo(x + w + 12, at);
+                    tip.lineTo(x + w - 1, at + 12);
+                }
+                default -> {
+                    tip.moveTo(at - 12, y + h - 1);
+                    tip.lineTo(at, y + h + 12);
+                    tip.lineTo(at + 12, y + h - 1);
+                }
             }
             tip.closePath();
             // No artificial drop shadow or dark backing rectangle. Retain the
@@ -570,25 +667,30 @@ final class ToolOptionsPopup extends JPopupMenu {
     private final class StrokePreview extends JComponent {
         private final float width;
         private final Color ink;
-        StrokePreview(float width,Color ink) {
-            this.width=width;this.ink=ink;
-            setPreferredSize(new Dimension(ToolOptionsPopup.WIDTH-38,63));
-            setMaximumSize(new Dimension(ToolOptionsPopup.WIDTH,63));
+
+        StrokePreview(float width, Color ink) {
+            this.width = width;
+            this.ink = ink;
+            setPreferredSize(new Dimension(ToolOptionsPopup.WIDTH - 38, 63));
+            setMaximumSize(new Dimension(ToolOptionsPopup.WIDTH, 63));
             setAlignmentX(Component.LEFT_ALIGNMENT);
         }
-        @Override protected void paintComponent(Graphics graphics) {
-            Graphics2D g=graphics2(graphics);
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = graphics2(graphics);
             g.setColor(TRACK);
-            g.fillRoundRect(0,0,getWidth(),getHeight(),15,15);
+            g.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
             g.setColor(ink);
-            g.setStroke(new BasicStroke(width,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
-            Path2D curve=new Path2D.Double();
-            double w=getWidth();
-            curve.moveTo(w*.08,37);
-            curve.curveTo(w*.23,5,w*.30,55,w*.46,30);
-            curve.curveTo(w*.63,-1,w*.72,55,w*.86,30);
-            curve.curveTo(w*.91,24,w*.94,18,w*.95,14);
-            g.draw(curve);g.dispose();
+            g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            Path2D curve = new Path2D.Double();
+            double w = getWidth();
+            curve.moveTo(w * .08, 37);
+            curve.curveTo(w * .23, 5, w * .30, 55, w * .46, 30);
+            curve.curveTo(w * .63, -1, w * .72, 55, w * .86, 30);
+            curve.curveTo(w * .91, 24, w * .94, 18, w * .95, 14);
+            g.draw(curve);
+            g.dispose();
         }
     }
 }
