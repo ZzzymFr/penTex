@@ -35,7 +35,8 @@ import java.awt.event.MouseEvent;
  * Returns the edited table, or null when cancelled.
  */
 final class TableEditorDialog {
-    private TableEditorDialog() { }
+    private TableEditorDialog() {
+    }
 
     static Tabular show(Component parent, Structure kind, Tabular initial) {
         Editor editor = new Editor(kind, initial);
@@ -50,7 +51,7 @@ final class TableEditorDialog {
         final Structure kind;
         final JPanel content = new JPanel(new BorderLayout(0, 8));
         final JTable grid;
-        final JComboBox<String> lines = new JComboBox<>(new String[] {"No rules", "Header rules", "Grid", "Custom"});
+        final JComboBox<String> lines = new JComboBox<>(new String[]{"No rules", "Header rules", "Grid", "Custom"});
         private final JLabel preview = new JLabel(" ", SwingConstants.CENTER);
         private final Model model = new Model();
         private Tabular table;
@@ -68,9 +69,12 @@ final class TableEditorDialog {
             grid.getTableHeader().setReorderingAllowed(false);
             grid.getTableHeader().setToolTipText("Click a heading to align its column left, centred or right");
             grid.getTableHeader().addMouseListener(new MouseAdapter() {
-                @Override public void mouseClicked(MouseEvent e) {
+                @Override
+                public void mouseClicked(MouseEvent e) {
                     int column = grid.columnAtPoint(e.getPoint());
-                    if (column >= 0) cycleAlign(column);
+                    if (column >= 0) {
+                        cycleAlign(column);
+                    }
                 }
             });
             JScrollPane scroll = new JScrollPane(grid);
@@ -86,8 +90,9 @@ final class TableEditorDialog {
             tools.add(lines);
             lines.addActionListener(e -> {
                 int i = lines.getSelectedIndex();
-                if (i >= 0 && i < Tabular.Lines.values().length && table.lines() != Tabular.Lines.values()[i])
+                if (i >= 0 && i < Tabular.Lines.values().length && table.lines() != Tabular.Lines.values()[i]) {
                     change(table.withLines(Tabular.Lines.values()[i]));
+                }
             });
 
             preview.setOpaque(true);
@@ -123,29 +128,49 @@ final class TableEditorDialog {
 
         /** The table as edited so far (a cell being typed in counts). */
         Tabular result() {
-            if (grid.isEditing() && grid.getCellEditor() != null) grid.getCellEditor().stopCellEditing();
+            if (grid.isEditing() && grid.getCellEditor() != null) {
+                grid.getCellEditor().stopCellEditing();
+            }
             return table;
         }
 
-        void setCell(int row, int column, String text) { change(table.withCell(row, column, cell(text))); }
+        void setCell(int row, int column, String text) {
+            change(table.withCell(row, column, cell(text)));
+        }
 
         void cycleAlign(int column) {
             Tabular.Align[] all = Tabular.Align.values();
             change(table.withAlign(column, all[(table.columns().get(column).ordinal() + 1) % all.length]));
         }
 
-        void addRow() { change(table.withRowAt(selectedRow() + 1)); }
-        void removeRow() { change(table.withoutRow(Math.max(0, selectedRow()))); }
-        void addColumn() { change(table.withColumnAt(selectedColumn() + 1)); }
-        void removeColumn() { change(table.withoutColumn(Math.max(0, selectedColumn()))); }
+        void addRow() {
+            change(table.withRowAt(selectedRow() + 1));
+        }
 
-        private int selectedRow() { return grid.getSelectedRow() >= 0 ? grid.getSelectedRow() : table.rows().size() - 1; }
+        void removeRow() {
+            change(table.withoutRow(Math.max(0, selectedRow())));
+        }
+
+        void addColumn() {
+            change(table.withColumnAt(selectedColumn() + 1));
+        }
+
+        void removeColumn() {
+            change(table.withoutColumn(Math.max(0, selectedColumn())));
+        }
+
+        private int selectedRow() {
+            return grid.getSelectedRow() >= 0 ? grid.getSelectedRow() : table.rows().size() - 1;
+        }
+
         private int selectedColumn() {
             return grid.getSelectedColumn() >= 0 ? grid.getSelectedColumn() : table.columns().size() - 1;
         }
 
         private void change(Tabular next) {
-            if (grid.isEditing() && grid.getCellEditor() != null) grid.getCellEditor().cancelCellEditing();
+            if (grid.isEditing() && grid.getCellEditor() != null) {
+                grid.getCellEditor().cancelCellEditing();
+            }
             boolean shape = next.rows().size() != table.rows().size() || next.columns().size() != table.columns().size()
                     || !next.columns().equals(table.columns());
             table = next;
@@ -165,7 +190,9 @@ final class TableEditorDialog {
                     });
                     column.setCellRenderer(renderer);
                 }
-            } else model.fireTableDataChanged();
+            } else {
+                model.fireTableDataChanged();
+            }
             Tabular.Lines preset = table.lines();
             lines.setSelectedIndex(preset == null ? 3 : preset.ordinal());
             showPreview();
@@ -181,17 +208,31 @@ final class TableEditorDialog {
             StringBuilder out = new StringBuilder();
             for (int i = 0; i < s.length(); i++) {
                 char c = s.charAt(i);
-                if (c == '\\' && i + 1 < s.length()) { out.append(c).append(s.charAt(++i)); continue; }
-                if (c == '&') out.append('\\');
+                if (c == '\\' && i + 1 < s.length()) {
+                    out.append(c).append(s.charAt(++i));
+                    continue;
+                }
+                if (c == '&') {
+                    out.append('\\');
+                }
                 out.append(c);
             }
             return out.toString();
         }
 
         private final class Model extends AbstractTableModel {
-            @Override public int getRowCount() { return table.rows().size(); }
-            @Override public int getColumnCount() { return table.columns().size(); }
-            @Override public String getColumnName(int column) {
+            @Override
+            public int getRowCount() {
+                return table.rows().size();
+            }
+
+            @Override
+            public int getColumnCount() {
+                return table.columns().size();
+            }
+
+            @Override
+            public String getColumnName(int column) {
                 String align = switch (table.columns().get(column)) {
                     case CENTER -> "centre";
                     case RIGHT -> "right";
@@ -199,11 +240,23 @@ final class TableEditorDialog {
                 };
                 return (column + 1) + " · " + align;
             }
-            @Override public Object getValueAt(int row, int column) { return table.cell(row, column); }
-            @Override public boolean isCellEditable(int row, int column) { return true; }
-            @Override public void setValueAt(Object value, int row, int column) {
+
+            @Override
+            public Object getValueAt(int row, int column) {
+                return table.cell(row, column);
+            }
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return true;
+            }
+
+            @Override
+            public void setValueAt(Object value, int row, int column) {
                 String text = value == null ? "" : value.toString();
-                if (cell(text).equals(table.cell(row, column))) return;
+                if (cell(text).equals(table.cell(row, column))) {
+                    return;
+                }
                 table = table.withCell(row, column, cell(text));   // the grid is mid-edit: only the preview changes
                 showPreview();
             }

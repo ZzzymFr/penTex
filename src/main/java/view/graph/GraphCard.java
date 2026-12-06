@@ -56,8 +56,11 @@ public final class GraphCard extends PlotCard {
     public entity.graph.GraphDefinition.Camera cameraState() {
         return new entity.graph.GraphDefinition.Camera(camera.yaw(), camera.pitch());
     }
+
     public void restoreCamera(entity.graph.GraphDefinition.Camera view) {
-        if (view == null) return;
+        if (view == null) {
+            return;
+        }
         camera.restore(view.yaw(), view.pitch());
         repaint();
     }

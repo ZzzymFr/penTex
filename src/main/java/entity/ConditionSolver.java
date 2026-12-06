@@ -313,20 +313,20 @@ public class ConditionSolver {
         }
         if (!Double.isNaN(snapped)) {
             snapped = exactRoot(snapped, falsePoint, truePoint);
-            return new double[] {snapped, sampleTruth.isTrueAt(snapped) ? INCLUDED : 0};
+            return new double[]{snapped, sampleTruth.isTrueAt(snapped) ? INCLUDED : 0};
         }
         if (domainEdge && sampleTruth.isTrueAt(truePoint)) {
             // pole next door isnt an included end (1/(x+2) at -2)
             double tidyEdge = Rounding.toSignificant(truePoint, EDGE_DIGITS);
             if (tidyEdge != truePoint && isUndefinedAt(tidyEdge)) {
-                return new double[] {tidyEdge, 0};
+                return new double[]{tidyEdge, 0};
             }
             if (tidyEdge != truePoint && sampleTruth.isTrueAt(tidyEdge)) {
-                return new double[] {tidyEdge, INCLUDED};
+                return new double[]{tidyEdge, INCLUDED};
             }
-            return new double[] {truePoint, INCLUDED};
+            return new double[]{truePoint, INCLUDED};
         }
-        return new double[] {limit, 0};
+        return new double[]{limit, 0};
     }
 
     // tiny roots come off the solver loose (x>10^{-13} looked included), pinned one decides

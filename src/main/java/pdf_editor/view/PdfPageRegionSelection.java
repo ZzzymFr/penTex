@@ -20,7 +20,9 @@ final class PdfPageRegionSelection {
         if (lasso && path.size() >= 3) {
             Path2D.Float outline = new Path2D.Float();
             outline.moveTo(path.get(0).x, path.get(0).y);
-            for (int i = 1; i < path.size(); i++) outline.lineTo(path.get(i).x, path.get(i).y);
+            for (int i = 1; i < path.size(); i++) {
+                outline.lineTo(path.get(i).x, path.get(i).y);
+            }
             outline.closePath();
             return outline;
         }
@@ -38,7 +40,9 @@ final class PdfPageRegionSelection {
             int top = Math.round(item.y() * (float) zoom) + margin;
             int width = Math.max(1, Math.round(item.width() * (float) zoom));
             int height = Math.max(1, Math.round(item.height() * (float) zoom));
-            if (region.contains(cx, cy) || region.intersects(left, top, width, height)) chosen.add(item.id());
+            if (region.contains(cx, cy) || region.intersects(left, top, width, height)) {
+                chosen.add(item.id());
+            }
         }
         return chosen;
     }

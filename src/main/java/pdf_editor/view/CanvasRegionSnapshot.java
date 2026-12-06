@@ -6,7 +6,9 @@ import java.util.Objects;
 
 /** Pure cropping and validation: no Swing state or document mutation. */
 public final class CanvasRegionSnapshot {
-    private CanvasRegionSnapshot() { }
+    private CanvasRegionSnapshot() {
+    }
+
     /** Copy the selected screen region without resampling its original stroke colours. */
     public static BufferedImage crop(BufferedImage source, Rectangle selection) {
         Objects.requireNonNull(source, "source");
@@ -21,9 +23,12 @@ public final class CanvasRegionSnapshot {
         try {
             g.drawImage(source, 0, 0, clipped.width, clipped.height,
                     clipped.x, clipped.y, clipped.x + clipped.width, clipped.y + clipped.height, null);
-        } finally { g.dispose(); }
+        } finally {
+            g.dispose();
+        }
         return copy;
     }
+
     /** Blank crops would produce misleading Library cards. */
     public static boolean hasVisibleInk(BufferedImage image) {
         Objects.requireNonNull(image, "image");
@@ -31,8 +36,12 @@ public final class CanvasRegionSnapshot {
             for (int x = 0; x < image.getWidth(); x++) {
                 int argb = image.getRGB(x, y);
                 int alpha = (argb >>> 24) & 255;
-                int r = (argb >>> 16) & 255, g = (argb >>> 8) & 255, b = argb & 255;
-                if (alpha > 0 && Math.min(r, Math.min(g, b)) < 225) return true;
+                int r = (argb >>> 16) & 255;
+                int g = (argb >>> 8) & 255;
+                int b = argb & 255;
+                if (alpha > 0 && Math.min(r, Math.min(g, b)) < 225) {
+                    return true;
+                }
             }
         }
         return false;

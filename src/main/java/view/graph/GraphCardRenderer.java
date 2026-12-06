@@ -250,7 +250,8 @@ final class GraphCardRenderer {
         g.setColor(GraphTheme.BADGE);
         g.fill(new RoundRectangle2D.Double(bx, hh / 2 - bh / 2, bw, bh, bh, bh));
         g.setColor(GraphTheme.LABEL);
-        g.drawString(badge, (float) (bx + 5 * ui), (float) (hh / 2 - bh / 2 + (bh - m.getHeight()) / 2 + m.getAscent()));
+        g.drawString(badge, (float) (bx + 5 * ui),
+                (float) (hh / 2 - bh / 2 + (bh - m.getHeight()) / 2 + m.getAscent()));
 
         GraphTitle.paint(g, latex, layout.titleX(), hh / 2, layout.titleWidth(), 14 * ui);
 

@@ -28,14 +28,16 @@ import java.util.List;
  * it into the text; the original stays where it is.
  */
 final class DocumentPictures {
-    private DocumentPictures() { }
+    private DocumentPictures() {
+    }
 
     /** One picture of the document, where it is, and how it is listed. */
     record Choice(String label, PdfMaterial material, float width, float height) {
         /** The picture as the text keeps it: graph PNGs as they are, anything else drawn at twice its size. */
         Picture picture() {
             byte[] png = material.isGraph() && material.imagePng() != null ? material.imagePng()
-                    : PngImages.encode(MaterialRenderer.render(material, Math.round(width * 2), Math.round(height * 2))).png();
+                    : PngImages.encode(MaterialRenderer.render(material, Math.round(width * 2),
+                    Math.round(height * 2))).png();
             return new Picture(png, width, height);
         }
     }
@@ -45,7 +47,9 @@ final class DocumentPictures {
         List<Choice> choices = new ArrayList<>();
         for (int page = 0; page < document.pageCount(); page++) {
             for (PdfDocument.Placement p : document.placements(page)) {
-                if (p.isNote()) continue;
+                if (p.isNote()) {
+                    continue;
+                }
                 String title = p.material().title().isBlank() ? (p.material().isGraph() ? "Picture" : "Formula")
                         : p.material().title();
                 choices.add(new Choice(title + "  (page " + (page + 1) + ")", p.material(), p.width(), p.height()));
@@ -66,8 +70,9 @@ final class DocumentPictures {
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setSelectedIndex(0);
         list.setCellRenderer(new DefaultListCellRenderer() {
-            @Override public Component getListCellRendererComponent(JList<?> l, Object value, int index, boolean selected,
-                                                                    boolean focus) {
+            @Override
+            public Component getListCellRendererComponent(JList<?> l, Object value, int index, boolean selected,
+                                                          boolean focus) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(l, value, index, selected, focus);
                 Choice c = (Choice) value;
                 label.setText(c.label());
@@ -89,7 +94,8 @@ final class DocumentPictures {
 
     private static Image thumbnail(Choice c) {
         float scale = Math.min(64 / Math.max(1f, c.width()), 48 / Math.max(1f, c.height()));
-        int w = Math.max(8, Math.round(c.width() * scale)), h = Math.max(8, Math.round(c.height() * scale));
+        int w = Math.max(8, Math.round(c.width() * scale));
+        int h = Math.max(8, Math.round(c.height() * scale));
         BufferedImage image = MaterialRenderer.render(c.material(), w * 2, h * 2);
         return image.getScaledInstance(w, h, Image.SCALE_SMOOTH);
     }

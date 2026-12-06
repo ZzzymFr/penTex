@@ -76,7 +76,9 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
         this.work = work;
         this.cache = work.resolve("cache");
         this.publish = publish;
-        if (!Files.isDirectory(texmf)) throw new IOException("No texmf tree in " + engineRoot);
+        if (!Files.isDirectory(texmf)) {
+            throw new IOException("No texmf tree in " + engineRoot);
+        }
         Files.createDirectories(cache);
         this.processes = new PdfTexProcesses(executable, texmf, work);
     }
@@ -88,15 +90,23 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
      */
     public static Optional<PdfTexTypesetter> locate() {
         List<Path> candidates = new ArrayList<>();
-        String property = System.getProperty("mathlab.texEngine"), env = System.getenv("MATHLAB_TEX_ENGINE");
-        if (property != null && !property.isBlank()) candidates.add(Path.of(property));
-        if (env != null && !env.isBlank()) candidates.add(Path.of(env));
+        String property = System.getProperty("mathlab.texEngine");
+        String env = System.getenv("MATHLAB_TEX_ENGINE");
+        if (property != null && !property.isBlank()) {
+            candidates.add(Path.of(property));
+        }
+        if (env != null && !env.isBlank()) {
+            candidates.add(Path.of(env));
+        }
         for (Path dir = Path.of(System.getProperty("user.dir")).toAbsolutePath(); dir != null && candidates.size() < 8;
-             dir = dir.getParent())
+             dir = dir.getParent()) {
             candidates.add(dir.resolve("tex-engine"));
+        }
         Path work = workFolder();
         for (Path root : candidates) {
-            if (!Files.isDirectory(root)) continue;
+            if (!Files.isDirectory(root)) {
+                continue;
+            }
             try {
                 return Optional.of(new PdfTexTypesetter(root, work, SwingUtilities::invokeLater));
             } catch (IOException | RuntimeException unusable) {
@@ -112,47 +122,73 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
      */
     static Path workFolder() {
         String override = System.getProperty("mathlab.texWork");
-        if (override != null && !override.isBlank()) return Path.of(override);
+        if (override != null && !override.isBlank()) {
+            return Path.of(override);
+        }
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         String home = System.getProperty("user.home");
         Path folder;
-        if (os.contains("win") && System.getenv("LOCALAPPDATA") != null) folder = Path.of(System.getenv("LOCALAPPDATA"), "MathLab", "tex");
-        else if (os.contains("mac")) folder = Path.of(home, "Library", "Caches", "MathLab", "tex");
-        else folder = Path.of(System.getProperty("java.io.tmpdir"), "mathlab-tex");
-        for (Path part : folder.toAbsolutePath()) if (part.toString().startsWith("."))
-            return Path.of(System.getProperty("java.io.tmpdir"), "mathlab-tex");
+        if (os.contains("win") && System.getenv("LOCALAPPDATA") != null) {
+            folder = Path.of(System.getenv("LOCALAPPDATA"), "MathLab", "tex");
+        } else if (os.contains("mac")) {
+            folder = Path.of(home, "Library", "Caches", "MathLab", "tex");
+        } else {
+            folder = Path.of(System.getProperty("java.io.tmpdir"), "mathlab-tex");
+        }
+        for (Path part : folder.toAbsolutePath()) {
+            if (part.toString().startsWith(".")) {
+                return Path.of(System.getProperty("java.io.tmpdir"), "mathlab-tex");
+            }
+        }
         return folder;
     }
 
     private static Path executable(Path root) throws IOException {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         Path exe;
-        if (os.contains("win")) exe = root.resolve("windows").resolve("pdftex.exe");
-        else if (os.contains("mac")) exe = root.resolve("macos").resolve("pdftex");
-        else throw new IOException("No bundled pdfTeX for " + os);
-        if (!Files.isRegularFile(exe)) throw new IOException("Missing " + exe);
+        if (os.contains("win")) {
+            exe = root.resolve("windows").resolve("pdftex.exe");
+        } else if (os.contains("mac")) {
+            exe = root.resolve("macos").resolve("pdftex");
+        } else {
+            throw new IOException("No bundled pdfTeX for " + os);
+        }
+        if (!Files.isRegularFile(exe)) {
+            throw new IOException("Missing " + exe);
+        }
         File file = exe.toFile();
-        if (!file.canExecute() && !file.setExecutable(true)) throw new IOException(exe + " isn't executable");
+        if (!file.canExecute() && !file.setExecutable(true)) {
+            throw new IOException(exe + " isn't executable");
+        }
         return exe;
     }
 
     // ---- TexTypesetter ---------------------------------------------------------------------
 
-    @Override public TexArtwork artwork(String latex) {
+    @Override
+    public TexArtwork artwork(String latex) {
         Artwork known = ready.get(latex);
-        if (known != null || broken || failed.contains(latex)) return known;
+        if (known != null || broken || failed.contains(latex)) {
+            return known;
+        }
         if (!acceptable(latex)) {
             failed.add(latex);
             return null;
         }
-        if (queued.add(latex) && drainScheduled.compareAndSet(false, true)) worker.execute(this::drain);
+        if (queued.add(latex) && drainScheduled.compareAndSet(false, true)) {
+            worker.execute(this::drain);
+        }
         return null;
     }
 
-    @Override public void addListener(Runnable listener) { listeners.add(listener); }
+    @Override
+    public void addListener(Runnable listener) {
+        listeners.add(listener);
+    }
 
     /** Stops the background thread and the waiting pdfTeX. */
-    @Override public void close() {
+    @Override
+    public void close() {
         worker.shutdownNow();
         processes.close();
     }
@@ -160,8 +196,13 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
     /** Build the formats in the background now (first start only), so the first formula doesn't wait for it. */
     public void warmUp() {
         worker.execute(() -> {
-            try { if (!ensureFormat()) broken = true; }
-            catch (IOException | RuntimeException problem) { System.err.println("TeX warm-up failed: " + problem.getMessage()); }
+            try {
+                if (!ensureFormat()) {
+                    broken = true;
+                }
+            } catch (IOException | RuntimeException problem) {
+                System.err.println("TeX warm-up failed: " + problem.getMessage());
+            }
         });
     }
 
@@ -181,18 +222,35 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
 
     /** Formulas TeX is given at all: balanced braces, no comments, no file or I/O commands. */
     static boolean acceptable(String latex) {
-        if (latex == null || latex.isBlank() || latex.length() > 4000) return false;
-        if (latex.contains("\\begin{document}") || latex.contains("\\end{document}")) return false;
-        if (latex.contains("^^") || FORBIDDEN.matcher(latex).find()) return false;
-        for (int i = 0; i < latex.length(); i++)
-            if (latex.charAt(i) < 32 && latex.charAt(i) != '\n' && latex.charAt(i) != '\t') return false;
+        if (latex == null || latex.isBlank() || latex.length() > 4000) {
+            return false;
+        }
+        if (latex.contains("\\begin{document}") || latex.contains("\\end{document}")) {
+            return false;
+        }
+        if (latex.contains("^^") || FORBIDDEN.matcher(latex).find()) {
+            return false;
+        }
+        for (int i = 0; i < latex.length(); i++) {
+            if (latex.charAt(i) < 32 && latex.charAt(i) != '\n' && latex.charAt(i) != '\t') {
+                return false;
+            }
+        }
         int depth = 0;
         for (int i = 0; i < latex.length(); i++) {
             char c = latex.charAt(i);
-            if (c == '\\') { i++; continue; }
-            if (c == '%') return false;
-            if (c == '{') depth++;
-            else if (c == '}' && --depth < 0) return false;
+            if (c == '\\') {
+                i++;
+                continue;
+            }
+            if (c == '%') {
+                return false;
+            }
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth < 0) {
+                return false;
+            }
         }
         return depth == 0;
     }
@@ -200,7 +258,12 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
     // ---- worker ---------------------------------------------------------------------------
 
     private void drain() {
-        try { Thread.sleep(GATHER_MS); } catch (InterruptedException stop) { Thread.currentThread().interrupt(); return; }
+        try {
+            Thread.sleep(GATHER_MS);
+        } catch (InterruptedException stop) {
+            Thread.currentThread().interrupt();
+            return;
+        }
         drainScheduled.set(false);
         List<String> batch = new ArrayList<>(queued);
         Map<String, Artwork> done = new LinkedHashMap<>();
@@ -208,12 +271,18 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
             List<String> missing = new ArrayList<>();
             for (String latex : batch) {
                 Artwork cached = fromCache(latex);
-                if (cached != null) done.put(latex, cached);
-                else missing.add(latex);
+                if (cached != null) {
+                    done.put(latex, cached);
+                } else {
+                    missing.add(latex);
+                }
             }
             if (!missing.isEmpty()) {
-                if (ensureFormat()) compileAll(missing, done);
-                else broken = true;
+                if (ensureFormat()) {
+                    compileAll(missing, done);
+                } else {
+                    broken = true;
+                }
             }
         } catch (IOException | RuntimeException problem) {
             System.err.println("TeX formulas failed: " + problem.getMessage());
@@ -221,7 +290,9 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
         publish.accept(() -> {
             ready.putAll(done);
             batch.forEach(queued::remove);
-            if (!done.isEmpty()) listeners.forEach(Runnable::run);
+            if (!done.isEmpty()) {
+                listeners.forEach(Runnable::run);
+            }
         });
     }
 
@@ -230,14 +301,19 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
             List<String> chunk = formulas.subList(from, Math.min(formulas.size(), from + BATCH));
             List<Artwork> compiled = compile(chunk);
             if (compiled != null) {
-                for (int i = 0; i < chunk.size(); i++) done.put(chunk.get(i), compiled.get(i));
+                for (int i = 0; i < chunk.size(); i++) {
+                    done.put(chunk.get(i), compiled.get(i));
+                }
                 continue;
             }
             // one bad formula fails the whole run: find it by compiling the rest one by one
             for (String latex : chunk) {
                 List<Artwork> single = chunk.size() > 1 ? compile(List.of(latex)) : null;
-                if (single != null) done.put(latex, single.get(0));
-                else failed.add(latex);
+                if (single != null) {
+                    done.put(latex, single.get(0));
+                } else {
+                    failed.add(latex);
+                }
             }
         }
     }
@@ -245,10 +321,14 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
     /** One pdfTeX run; null if TeX reported an error. */
     private List<Artwork> compile(List<String> formulas) throws IOException {
         StringBuilder tex = new StringBuilder("\\begin{document}\\mlsandbox\n");
-        for (String latex : formulas) tex.append("\\mlformula{").append(latex).append("}\n");
+        for (String latex : formulas) {
+            tex.append("\\mlformula{").append(latex).append("}\n");
+        }
         tex.append("\\end{document}\n");
         String job = processes.typeset("mlformula", tex);
-        if (job == null) return null;
+        if (job == null) {
+            return null;
+        }
         try {
             return pages(formulas, work.resolve(job + ".pdf"), work.resolve(job + ".log"));
         } finally {
@@ -259,10 +339,14 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
     // one artwork per formula: its page of the run's PDF and the box TeX logged for it
     private List<Artwork> pages(List<String> formulas, Path pdf, Path log) throws IOException {
         List<double[]> boxes = boxes(Files.readAllLines(log, StandardCharsets.ISO_8859_1));
-        if (boxes.size() != formulas.size()) return null;
+        if (boxes.size() != formulas.size()) {
+            return null;
+        }
         List<Artwork> result = new ArrayList<>();
         try (PDDocument all = PDDocument.load(pdf.toFile())) {
-            if (all.getNumberOfPages() != formulas.size()) return null;
+            if (all.getNumberOfPages() != formulas.size()) {
+                return null;
+            }
             for (int i = 0; i < formulas.size(); i++) {
                 byte[] page;
                 try (PDDocument one = new PDDocument()) {
@@ -282,16 +366,20 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
     private static List<double[]> boxes(List<String> log) {
         List<double[]> boxes = new ArrayList<>();
         for (String line : log) {
-            if (!line.startsWith("MLFORMULA ")) continue;
+            if (!line.startsWith("MLFORMULA ")) {
+                continue;
+            }
             String[] p = line.substring(10).replace("pt", "").trim().split("\\s+");
-            boxes.add(new double[] {Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2])});
+            boxes.add(new double[]{Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2])});
         }
         return boxes;
     }
 
     // First use only: the LaTeX format, then one with amsmath/amssymb/preview and the measuring macro.
     private synchronized boolean ensureFormat() throws IOException {
-        if (formatReady) return true;
+        if (formatReady) {
+            return true;
+        }
         Path stamp = work.resolve("format.version");
         String expected = VERSION + "|" + executable + "|" + texmf;
         if (Files.exists(work.resolve("mlformula.fmt")) && Files.exists(stamp)
@@ -301,7 +389,9 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
         StringBuilder map = new StringBuilder();
         for (String part : List.of("cm", "cmextra", "symbols", "latxfont", "euler")) {
             Path file = texmf.resolve("fonts/map/dvips/amsfonts/" + part + ".map");
-            if (Files.exists(file)) map.append(Files.readString(file, StandardCharsets.ISO_8859_1)).append('\n');
+            if (Files.exists(file)) {
+                map.append(Files.readString(file, StandardCharsets.ISO_8859_1)).append('\n');
+            }
         }
         Files.writeString(work.resolve("pdftex.map"), map, StandardCharsets.ISO_8859_1);
         Files.writeString(work.resolve("mlformula.tex"), """
@@ -355,8 +445,11 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
 
     private Artwork fromCache(String latex) throws IOException {
         String key = key(latex);
-        Path pdf = cache.resolve(key + ".pdf"), box = cache.resolve(key + ".box");
-        if (!Files.exists(pdf) || !Files.exists(box)) return null;
+        Path pdf = cache.resolve(key + ".pdf");
+        Path box = cache.resolve(key + ".box");
+        if (!Files.exists(pdf) || !Files.exists(box)) {
+            return null;
+        }
         String[] p = Files.readString(box, StandardCharsets.UTF_8).trim().split(" ");
         return new Artwork(Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2]),
                 Files.readAllBytes(pdf));
@@ -372,7 +465,9 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
         try {
             MessageDigest sha = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(sha.digest((VERSION + "\n" + latex).getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     // ---- artwork ---------------------------------------------------------------------------
@@ -380,12 +475,17 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
     /** One compiled formula: its TeX box and a one-page PDF drawn as vectors (export) or a cached raster (screen). */
     static final class Artwork implements TexArtwork {
         private static final int RASTERS = 6;
-        private final double width, height, depth;
+        private final double width;
+        private final double height;
+        private final double depth;
         private final byte[] pdf;
         private PDDocument document;
         private PDFRenderer renderer;
         private final Map<Integer, BufferedImage> rasters = new LinkedHashMap<>(8, 0.75f, true) {
-            @Override protected boolean removeEldestEntry(Map.Entry<Integer, BufferedImage> eldest) { return size() > RASTERS; }
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<Integer, BufferedImage> eldest) {
+                return size() > RASTERS;
+            }
         };
 
         Artwork(double width, double height, double depth, byte[] pdf) {
@@ -395,11 +495,23 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
             this.pdf = pdf;
         }
 
-        @Override public double width() { return width; }
-        @Override public double height() { return height; }
-        @Override public double depth() { return depth; }
+        @Override
+        public double width() {
+            return width;
+        }
 
-        @Override public synchronized void paint(Graphics2D g, float x, float top, float scale) {
+        @Override
+        public double height() {
+            return height;
+        }
+
+        @Override
+        public double depth() {
+            return depth;
+        }
+
+        @Override
+        public synchronized void paint(Graphics2D g, float x, float top, float scale) {
             Graphics2D c = (Graphics2D) g.create();
             try {
                 open();
@@ -422,7 +534,9 @@ public final class PdfTexTypesetter implements TexTypesetter, AutoCloseable {
                 c.drawImage(image, 0, 0, null);
             } catch (IOException damaged) {
                 // a damaged cache entry draws nothing rather than breaking the page
-            } finally { c.dispose(); }
+            } finally {
+                c.dispose();
+            }
         }
 
         private void open() throws IOException {

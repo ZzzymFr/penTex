@@ -2,7 +2,6 @@ package view.glass;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
@@ -17,7 +16,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.geom.Ellipse2D;
@@ -39,9 +37,13 @@ public final class GlassNotices {
     public static final int SUCCESS_DURATION_MS = 2_000;
     private static final String KEY = "mathlab.activeNotices";
 
-    private GlassNotices() { }
+    private GlassNotices() {
+    }
 
-    public interface NoticeHandle { void dismiss(); }
+    public interface NoticeHandle {
+        void dismiss();
+    }
+
     public enum Kind { SUCCESS, ERROR, PROGRESS }
 
     public static NoticeHandle showSuccess(Component parent, String message) {
@@ -77,21 +79,29 @@ public final class GlassNotices {
         Objects.requireNonNull(kind);
         Objects.requireNonNull(message);
         if (!SwingUtilities.isEventDispatchThread()) {
-            java.util.concurrent.atomic.AtomicReference<NoticeHandle> reference = new java.util.concurrent.atomic.AtomicReference<>();
+            java.util.concurrent.atomic.AtomicReference<NoticeHandle> reference =
+                    new java.util.concurrent.atomic.AtomicReference<>();
             java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean();
             SwingUtilities.invokeLater(() -> {
                 NoticeHandle actual = show(parent, kind, title, message, formula);
                 reference.set(actual);
-                if (closed.get()) actual.dismiss();
+                if (closed.get()) {
+                    actual.dismiss();
+                }
             });
             return () -> {
                 closed.set(true);
                 NoticeHandle actual = reference.get();
-                if (actual != null) actual.dismiss();
+                if (actual != null) {
+                    actual.dismiss();
+                }
             };
         }
         JRootPane root = parent == null ? null : SwingUtilities.getRootPane(parent);
-        if (root == null) return () -> { };
+        if (root == null) {
+            return () -> {
+            };
+        }
         NoticeStack stack = (NoticeStack) root.getClientProperty(KEY);
         if (stack == null) {
             stack = new NoticeStack(root);
@@ -113,7 +123,10 @@ public final class GlassNotices {
             this.root = root;
             animator = new Timer(view.board.Motion.FRAME_MS, event -> tick());
             resizeListener = new ComponentAdapter() {
-                @Override public void componentResized(ComponentEvent event) { arrange(); }
+                @Override
+                public void componentResized(ComponentEvent event) {
+                    arrange();
+                }
             };
             root.getLayeredPane().addComponentListener(resizeListener);
         }
@@ -135,8 +148,11 @@ public final class GlassNotices {
             }
             animator.start();
             return () -> {
-                if (SwingUtilities.isEventDispatchThread()) dismiss(entry);
-                else SwingUtilities.invokeLater(() -> dismiss(entry));
+                if (SwingUtilities.isEventDispatchThread()) {
+                    dismiss(entry);
+                } else {
+                    SwingUtilities.invokeLater(() -> dismiss(entry));
+                }
             };
         }
 
@@ -157,8 +173,12 @@ public final class GlassNotices {
         }
 
         void dismiss(Displayed entry) {
-            if (!active.remove(entry)) return;
-            if (entry.expiry != null) entry.expiry.stop();
+            if (!active.remove(entry)) {
+                return;
+            }
+            if (entry.expiry != null) {
+                entry.expiry.stop();
+            }
             entry.leaving = true;
             entry.destination = (int) entry.y.x - TRAVEL;
             exiting.add(entry);
@@ -194,12 +214,17 @@ public final class GlassNotices {
             if (active.isEmpty() && exiting.isEmpty()) {
                 animator.stop();
                 root.getLayeredPane().removeComponentListener(resizeListener);
-                if (root.getClientProperty(KEY) == this) root.putClientProperty(KEY, null);
+                if (root.getClientProperty(KEY) == this) {
+                    root.putClientProperty(KEY, null);
+                }
             }
             root.getLayeredPane().repaint();
         }
 
-        int activeCount() { return active.size(); }
+        int activeCount() {
+            return active.size();
+        }
+
         List<Integer> targetPositions() {
             return active.stream().map(entry -> entry.destination).toList();
         }
@@ -210,9 +235,15 @@ public final class GlassNotices {
         Timer expiry;
         final view.board.Spring y = new view.board.Spring(0.3f);
         final view.board.Spring fade = new view.board.Spring(0.004f, true);
-        int x, width, destination;
+        int x;
+        int width;
+        int destination;
         boolean leaving;
-        Displayed(NoticeView view) { this.view = view; }
+
+        Displayed(NoticeView view) {
+            this.view = view;
+        }
+
         void render() {
             view.setOpacity(fade.x);
             view.setBounds(x, Math.round(y.x), width, view.getPreferredSize().height);
@@ -230,14 +261,17 @@ public final class GlassNotices {
         private final String message;
         private final Icon formula;  // null = words only
         private final JButton closeButton;
-        private Runnable close = () -> { };
+        private Runnable close = () -> {
+        };
         private float opacity = 1f;
+
         void setOpacity(float alpha) {
             opacity = Math.max(0f, Math.min(1f, alpha));
             repaint();
         }
 
-        @Override public void paint(Graphics graphics) {
+        @Override
+        public void paint(Graphics graphics) {
             Graphics2D g2 = (Graphics2D) graphics.create();
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity));
             super.paint(g2);
@@ -273,14 +307,21 @@ public final class GlassNotices {
             }
         }
 
-        void onClose(Runnable callback) { close = callback; }
-        void layoutAll() { doLayout(); }
+        void onClose(Runnable callback) {
+            close = callback;
+        }
 
-        @Override public Dimension getPreferredSize() {
+        void layoutAll() {
+            doLayout();
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
             if (kind != Kind.ERROR) {  // success + progress share the small pill
                 FontMetrics metrics = getFontMetrics(SUCCESS_TEXT);
                 if (formula != null) {
-                    int wide = metrics.stringWidth(message) + FORMULA_GAP + (int) Math.ceil(formula.getIconWidth() * formulaScale())
+                    int wide =
+                            metrics.stringWidth(message) + FORMULA_GAP + (int) Math.ceil(formula.getIconWidth() * formulaScale())
                             + metrics.stringWidth(suffix()) + 98;
                     return new Dimension(Math.max(205, Math.min(MAX_PILL, wide)), 64);
                 }
@@ -293,18 +334,29 @@ public final class GlassNotices {
             return new Dimension(width, 80 + Math.max(0, count - 1) * 19 + 12);
         }
 
-        @Override public void doLayout() {
-            if (closeButton != null) closeButton.setBounds(getWidth() - 53, (getHeight() - 47) / 2, 38, 38);
+        @Override
+        public void doLayout() {
+            if (closeButton != null) {
+                closeButton.setBounds(getWidth() - 53, (getHeight() - 47) / 2, 38, 38);
+            }
         }
 
-        @Override protected void paintComponent(Graphics graphics) {
+        @Override
+        protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             Glass.setUp(g);
-            int w = getWidth(), h = getHeight();
-            if (w < 28 || h < 28) { g.dispose(); return; }
+            int w = getWidth();
+            int h = getHeight();
+            if (w < 28 || h < 28) {
+                g.dispose();
+                return;
+            }
 
             // Opaque floating white glass: Canvas strokes must not shine through notification text.
-            double x = 5, y = 3, sw = w - 10, sh = h - 11;
+            double x = 5;
+            double y = 3;
+            double sw = w - 10;
+            double sh = h - 11;
             boolean pill = kind != Kind.ERROR;
             double rounding = pill ? sh : 32;
             RoundRectangle2D shadow = new RoundRectangle2D.Double(x + 1, y + 5, sw, sh, rounding, rounding);
@@ -318,15 +370,18 @@ public final class GlassNotices {
             g.draw(shell);
 
             int markerX = 37;
-            int markerY = (int)(y + sh / 2);
+            int markerY = (int) (y + sh / 2);
             boolean success = kind == Kind.SUCCESS;
             boolean progress = kind == Kind.PROGRESS;
-            g.setColor(progress ? new Color(236, 237, 241) : success ? new Color(226, 242, 231) : new Color(255, 231, 230));
+            g.setColor(progress ? new Color(236, 237, 241) : success ? new Color(226, 242, 231) : new Color(255, 231,
+                    230));
             g.fill(new Ellipse2D.Double(markerX - 18, markerY - 18, 36, 36));
             g.setStroke(new BasicStroke(2.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.setColor(progress ? new Color(120, 120, 128) : success ? new Color(25, 139, 64) : new Color(215, 30, 38));
             if (progress) {
-                for (int dot = -1; dot <= 1; dot++) g.fillOval(markerX + dot * 8 - 2, markerY - 2, 5, 5);  // …
+                for (int dot = -1; dot <= 1; dot++) {
+                    g.fillOval(markerX + dot * 8 - 2, markerY - 2, 5, 5);  // …
+                }
             } else if (success) {
                 g.drawLine(markerX - 9, markerY, markerX - 2, markerY + 7);
                 g.drawLine(markerX - 2, markerY + 7, markerX + 10, markerY - 8);
@@ -354,7 +409,9 @@ public final class GlassNotices {
                 g.setColor(new Color(103, 103, 109));
                 int baseline = markerY + 18;
                 for (String line : wrap(message, bodyFm, Math.max(30, w - textX - 58))) {
-                    if (baseline > h - 13) break;
+                    if (baseline > h - 13) {
+                        break;
+                    }
                     g.drawString(line, textX, baseline);
                     baseline += 19;
                 }
@@ -398,15 +455,21 @@ public final class GlassNotices {
         }
 
         private static String ellipsize(String message, FontMetrics fm, int width) {
-            if (fm.stringWidth(message) <= width) return message;
+            if (fm.stringWidth(message) <= width) {
+                return message;
+            }
             String suffix = "…";
             int end = message.length();
-            while (end > 0 && fm.stringWidth(message.substring(0, end) + suffix) > width) end--;
+            while (end > 0 && fm.stringWidth(message.substring(0, end) + suffix) > width) {
+                end--;
+            }
             return message.substring(0, end).stripTrailing() + suffix;
         }
 
         private static List<String> wrap(String message, FontMetrics fm, int width) {
-            if (message.isBlank()) return List.of("");
+            if (message.isBlank()) {
+                return List.of("");
+            }
             ArrayList<String> lines = new ArrayList<>();
             StringBuilder current = new StringBuilder();
             for (String word : message.split("\\s+")) {
@@ -414,9 +477,13 @@ public final class GlassNotices {
                 if (!current.isEmpty() && fm.stringWidth(candidate) > width) {
                     lines.add(current.toString());
                     current = new StringBuilder(word);
-                } else current = new StringBuilder(candidate);
+                } else {
+                    current = new StringBuilder(candidate);
+                }
             }
-            if (!current.isEmpty()) lines.add(current.toString());
+            if (!current.isEmpty()) {
+                lines.add(current.toString());
+            }
             return lines;
         }
     }

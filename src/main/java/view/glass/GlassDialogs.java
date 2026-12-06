@@ -29,11 +29,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
-import java.awt.GridLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.Window;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -60,16 +57,22 @@ import java.util.concurrent.FutureTask;
  * The native JFileChooser remains separate so file selection works on Windows and macOS.
  */
 public final class GlassDialogs {
-    private GlassDialogs() { }
+    private GlassDialogs() {
+    }
 
     public enum Tone { INFO, WARNING, ERROR, QUESTION }
 
     /** View-only hint: defer optional work while a visible modal card is fading. */
     public static boolean isAnimating(Component parent) {
         JRootPane root = parent == null ? null : SwingUtilities.getRootPane(parent);
-        if (root == null) return false;
-        for (Component child : root.getLayeredPane().getComponentsInLayer(JLayeredPane.MODAL_LAYER))
-            if (child instanceof ModalOverlay overlay && overlay.appearTimer.isRunning()) return true;
+        if (root == null) {
+            return false;
+        }
+        for (Component child : root.getLayeredPane().getComponentsInLayer(JLayeredPane.MODAL_LAYER)) {
+            if (child instanceof ModalOverlay overlay && overlay.appearTimer.isRunning()) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -93,7 +96,9 @@ public final class GlassDialogs {
 
     /** Returns the clicked option index, or -1 for Esc / dismissed. */
     public static int options(Component parent, String title, String message, String... options) {
-        if (options == null || options.length == 0) throw new IllegalArgumentException("Options required");
+        if (options == null || options.length == 0) {
+            throw new IllegalArgumentException("Options required");
+        }
         return present(parent, title, message, Tone.QUESTION, null, options);
     }
 
@@ -170,13 +175,19 @@ public final class GlassDialogs {
                         interrupted = true;
                     } catch (ExecutionException failed) {
                         Throwable cause = failed.getCause();
-                        if (cause instanceof RuntimeException runtime) throw runtime;
-                        if (cause instanceof Error error) throw error;
+                        if (cause instanceof RuntimeException runtime) {
+                            throw runtime;
+                        }
+                        if (cause instanceof Error error) {
+                            throw error;
+                        }
                         throw new IllegalStateException("Unable to display glass dialog", cause);
                     }
                 }
             } finally {
-                if (interrupted) Thread.currentThread().interrupt();
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
 
@@ -204,22 +215,31 @@ public final class GlassDialogs {
             dialog.dispose();
         });
         dialog.setContentPane(pane);
-        if (registerAccept != null) registerAccept.accept(() -> {
-            selected.set(0);
-            dialog.dispose();
-        });
+        if (registerAccept != null) {
+            registerAccept.accept(() -> {
+                selected.set(0);
+                dialog.dispose();
+            });
+        }
         dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
                 .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "close-glass");
         dialog.getRootPane().getActionMap().put("close-glass", new AbstractAction() {
-            @Override public void actionPerformed(java.awt.event.ActionEvent e) { dialog.dispose(); }
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                dialog.dispose();
+            }
         });
         setDefaultOption(dialog.getRootPane(), pane, labels);
-        if (content != null && content.getClientProperty("glass.defaultAction") instanceof javax.swing.JButton button)
+        if (content != null && content.getClientProperty("glass.defaultAction") instanceof javax.swing.JButton button) {
             dialog.getRootPane().setDefaultButton(button);
+        }
         dialog.pack();
         dialog.setLocationRelativeTo(parent);
         if (content instanceof JTextField field) {
-            SwingUtilities.invokeLater(() -> { field.requestFocusInWindow(); field.selectAll(); });
+            SwingUtilities.invokeLater(() -> {
+                field.requestFocusInWindow();
+                field.selectAll();
+            });
         }
         dialog.setVisible(true);
         return selected.get();
@@ -259,11 +279,21 @@ public final class GlassDialogs {
         private final Component previousFocus;
         private final javax.swing.JButton previousDefault;
         private final ComponentAdapter resizeListener = new ComponentAdapter() {
-            @Override public void componentResized(ComponentEvent event) { updateBounds(); }
+            @Override
+            public void componentResized(ComponentEvent event) {
+                updateBounds();
+            }
         };
         private final WindowAdapter closeListener = new WindowAdapter() {
-            @Override public void windowClosing(WindowEvent event) { finish(-1); }
-            @Override public void windowClosed(WindowEvent event) { finish(-1); }
+            @Override
+            public void windowClosing(WindowEvent event) {
+                finish(-1);
+            }
+
+            @Override
+            public void windowClosed(WindowEvent event) {
+                finish(-1);
+            }
         };
         private final KeyEventDispatcher keys;
         private final PropertyChangeListener focusListener;
@@ -298,7 +328,9 @@ public final class GlassDialogs {
         private BufferedImage captureUnder() {
             int w = layers.getWidth();
             int h = layers.getHeight();
-            if (w <= 0 || h <= 0 || !layers.isShowing()) return null;
+            if (w <= 0 || h <= 0 || !layers.isShowing()) {
+                return null;
+            }
             java.awt.GraphicsConfiguration gc = layers.getGraphicsConfiguration();
             double scale = gc == null ? 1 : Math.max(1, gc.getDefaultTransform().getScaleX());
             int iw = (int) Math.ceil(w * scale);
@@ -320,16 +352,21 @@ public final class GlassDialogs {
         }
 
         // opaque only while it paints the frozen window itself
-        @Override public boolean isOpaque() {
+        @Override
+        public boolean isOpaque() {
             return under != null && !capturing;
         }
 
-        @Override public void paint(Graphics graphics) {
-            if (!capturing) super.paint(graphics);
+        @Override
+        public void paint(Graphics graphics) {
+            if (!capturing) {
+                super.paint(graphics);
+            }
         }
 
         // on its way out clicks go to whatever is under it
-        @Override public boolean contains(int x, int y) {
+        @Override
+        public boolean contains(int x, int y) {
             return !leaving && super.contains(x, y);
         }
 
@@ -340,7 +377,9 @@ public final class GlassDialogs {
             this.owner = owner;
 
             this.keys = event -> {
-                if (!onTop() || !(event.getSource() instanceof Component target)) return false;
+                if (!onTop() || !(event.getSource() instanceof Component target)) {
+                    return false;
+                }
                 // The normal focus traversal stays inside this dialog. Guard against existing
                 // root-pane accelerators and focus unexpectedly shifting to the covered view.
                 if (SwingUtilities.getWindowAncestor(target) == owner
@@ -351,7 +390,9 @@ public final class GlassDialogs {
                 return false;
             };
             this.focusListener = event -> {
-                if (!onTop() || !(event.getNewValue() instanceof Component target)) return;
+                if (!onTop() || !(event.getNewValue() instanceof Component target)) {
+                    return;
+                }
                 if (SwingUtilities.getWindowAncestor(target) == owner
                         && !SwingUtilities.isDescendingFrom(target, this)) {
                     SwingUtilities.invokeLater(this::focusDialog);
@@ -384,20 +425,27 @@ public final class GlassDialogs {
             card.getViewport().setOpaque(false);
             add(card);
             // The overlay itself intercepts all outside clicks and wheel events.
-            addMouseListener(new MouseAdapter() { });
+            addMouseListener(new MouseAdapter() {
+            });
             addMouseWheelListener(event -> event.consume());
             getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
                     .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "close-glass-overlay");
             getActionMap().put("close-glass-overlay", new AbstractAction() {
-                @Override public void actionPerformed(java.awt.event.ActionEvent event) { finish(-1); }
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent event) {
+                    finish(-1);
+                }
             });
             getInputMap(JComponent.WHEN_FOCUSED)
                     .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "close-glass-overlay");
             shieldOwnerShortcuts();
-            if (registerAccept != null) registerAccept.accept(() -> finish(0));
+            if (registerAccept != null) {
+                registerAccept.accept(() -> finish(0));
+            }
             setDefaultOption(root, pane, labels);
-            if (extra != null && extra.getClientProperty("glass.defaultAction") instanceof javax.swing.JButton button)
+            if (extra != null && extra.getClientProperty("glass.defaultAction") instanceof javax.swing.JButton button) {
                 root.setDefaultButton(button);
+            }
         }
 
         /**
@@ -409,22 +457,31 @@ public final class GlassDialogs {
         private void shieldOwnerShortcuts() {
             InputMap ownerKeys = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
             KeyStroke[] shortcuts = ownerKeys == null ? null : ownerKeys.allKeys();
-            if (shortcuts == null) return;
+            if (shortcuts == null) {
+                return;
+            }
             final String suppress = "glass-modal-suppress-owner-shortcut";
             getActionMap().put(suppress, new AbstractAction() {
-                @Override public void actionPerformed(java.awt.event.ActionEvent event) { /* modal: ignore */ }
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent event) { /* modal: ignore */ }
             });
             for (KeyStroke shortcut : shortcuts) {
                 // Enter invokes the current dialog's default button; Esc is handled locally.
-                if (shortcut.getKeyCode() == KeyEvent.VK_ENTER && shortcut.getModifiers() == 0) continue;
-                if (shortcut.getKeyCode() == KeyEvent.VK_ESCAPE && shortcut.getModifiers() == 0) continue;
+                if (shortcut.getKeyCode() == KeyEvent.VK_ENTER && shortcut.getModifiers() == 0) {
+                    continue;
+                }
+                if (shortcut.getKeyCode() == KeyEvent.VK_ESCAPE && shortcut.getModifiers() == 0) {
+                    continue;
+                }
                 getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(shortcut, suppress);
                 getInputMap(JComponent.WHEN_FOCUSED).put(shortcut, suppress);
             }
         }
 
         private int showAndWait() {
-            if (finished.get()) return selected.get();
+            if (finished.get()) {
+                return selected.get();
+            }
             try {
                 BufferedImage frozen = view.board.Motion.reduced() ? null : captureUnder();
                 layers.add(this, JLayeredPane.MODAL_LAYER, 0);
@@ -434,7 +491,9 @@ public final class GlassDialogs {
                 updateBounds();
                 doLayout();
                 under = frozen;
-                if (appear < 1f) appearTimer.start();
+                if (appear < 1f) {
+                    appearTimer.start();
+                }
                 layers.addComponentListener(resizeListener);
                 owner.addWindowListener(closeListener);
                 focusManager.addKeyEventDispatcher(keys);
@@ -461,7 +520,8 @@ public final class GlassDialogs {
             repaint();
         }
 
-        @Override public void doLayout() {
+        @Override
+        public void doLayout() {
             Dimension preferred = cardSize;
             int availableW = Math.max(0, getWidth() - MARGIN * 2);
             int availableH = Math.max(0, getHeight() - MARGIN * 2);
@@ -471,9 +531,12 @@ public final class GlassDialogs {
             card.revalidate();
         }
 
-        @Override protected void paintComponent(Graphics graphics) {
+        @Override
+        protected void paintComponent(Graphics graphics) {
             Graphics2D g2 = (Graphics2D) graphics.create();
-            if (under != null) g2.drawImage(under, 0, 0, getWidth(), getHeight(), null);
+            if (under != null) {
+                g2.drawImage(under, 0, 0, getWidth(), getHeight(), null);
+            }
             g2.setColor(Glass.withAlpha(SCRIM, Math.round(SCRIM.getAlpha() * Math.max(0f, Math.min(1f, appear)))));
             g2.fillRect(0, 0, getWidth(), getHeight());
             g2.dispose();
@@ -482,7 +545,9 @@ public final class GlassDialogs {
         private void removeNow() {
             appearTimer.stop();
             under = null;
-            if (getParent() != layers) return;
+            if (getParent() != layers) {
+                return;
+            }
             layers.remove(this);
             layers.revalidate();
             layers.repaint();
@@ -492,7 +557,8 @@ public final class GlassDialogs {
             return appear;
         }
 
-        @Override protected void paintChildren(Graphics graphics) {
+        @Override
+        protected void paintChildren(Graphics graphics) {
             float a = level();
             if (a >= 0.999f) {
                 super.paintChildren(graphics);
@@ -507,21 +573,33 @@ public final class GlassDialogs {
 
         // a card still fading out above doesn't count
         private boolean onTop() {
-            if (getParent() != layers || layers.getLayer(this) != JLayeredPane.MODAL_LAYER.intValue()) return false;
+            if (getParent() != layers || layers.getLayer(this) != JLayeredPane.MODAL_LAYER.intValue()) {
+                return false;
+            }
             for (Component c : layers.getComponentsInLayer(JLayeredPane.MODAL_LAYER)) {
-                if (c == this) return true;
-                if (!(c instanceof ModalOverlay other && other.leaving)) return false;
+                if (c == this) {
+                    return true;
+                }
+                if (!(c instanceof ModalOverlay other && other.leaving)) {
+                    return false;
+                }
             }
             return false;
         }
 
         private void focusDialog() {
-            if (!onTop()) return;
+            if (!onTop()) {
+                return;
+            }
             if (extra instanceof JTextField field) {
-                if (field.requestFocusInWindow()) field.selectAll();
+                if (field.requestFocusInWindow()) {
+                    field.selectAll();
+                }
             } else if (extra != null) {
                 Component text = findTextField(extra);
-                if (text != null && text.requestFocusInWindow()) return;
+                if (text != null && text.requestFocusInWindow()) {
+                    return;
+                }
                 requestFocusInWindow();
             } else {
                 requestFocusInWindow();
@@ -529,12 +607,18 @@ public final class GlassDialogs {
         }
 
         private static Component findTextField(java.awt.Container parent) {
-            if (parent instanceof javax.swing.text.JTextComponent field && field.isEditable() && field.isEnabled() && field.isShowing()) return field;
+            if (parent instanceof javax.swing.text.JTextComponent field && field.isEditable() && field.isEnabled() && field.isShowing()) {
+                return field;
+            }
             for (Component child : parent.getComponents()) {
-                if (child instanceof javax.swing.text.JTextComponent field && field.isEditable() && field.isEnabled() && field.isShowing()) return field;
+                if (child instanceof javax.swing.text.JTextComponent field && field.isEditable() && field.isEnabled() && field.isShowing()) {
+                    return field;
+                }
                 if (child instanceof java.awt.Container container) {
                     Component found = findTextField(container);
-                    if (found != null) return found;
+                    if (found != null) {
+                        return found;
+                    }
                 }
             }
             return null;
@@ -545,7 +629,9 @@ public final class GlassDialogs {
                 SwingUtilities.invokeLater(() -> finish(answer));
                 return;
             }
-            if (!finished.compareAndSet(false, true)) return;
+            if (!finished.compareAndSet(false, true)) {
+                return;
+            }
             appearTimer.stop();
             selected.set(answer);
             focusManager.removePropertyChangeListener("focusOwner", focusListener);
@@ -643,31 +729,47 @@ public final class GlassDialogs {
                 button.setName("glass-option-" + i);
                 button.addActionListener(e -> select.accept(index));
                 buttons.add(button);
-                if (unsaved && i == 0) actions.add(button, BorderLayout.WEST);
-                else trailingButtons.add(button);
+                if (unsaved && i == 0) {
+                    actions.add(button, BorderLayout.WEST);
+                } else {
+                    trailingButtons.add(button);
+                }
             }
-            if (unsaved) trailingButtons.forEach(trailing::add);
-            else for (int i = trailingButtons.size()-1; i >= 0; i--) trailing.add(trailingButtons.get(i));
+            if (unsaved) {
+                trailingButtons.forEach(trailing::add);
+            } else {
+                for (int i = trailingButtons.size() - 1; i >= 0; i--) {
+                    trailing.add(trailingButtons.get(i));
+                }
+            }
             if (extra != null && extra.getClientProperty("glass.leadingActions") instanceof List<?> leading) {
                 JPanel leadingRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
                 leadingRow.setOpaque(false);
                 for (Object item : leading) {
-                    if (item instanceof GlassButton button) leadingRow.add(button);
+                    if (item instanceof GlassButton button) {
+                        leadingRow.add(button);
+                    }
                 }
                 actions.add(leadingRow, BorderLayout.WEST);
             }
             actions.add(trailing, BorderLayout.EAST);
-            if (labels.length > 0 || actions.getComponentCount() > 1) add(actions, BorderLayout.SOUTH);
+            if (labels.length > 0 || actions.getComponentCount() > 1) {
+                add(actions, BorderLayout.SOUTH);
+            }
         }
 
-        @Override public Dimension getPreferredSize() {
+        @Override
+        public Dimension getPreferredSize() {
             Dimension natural = super.getPreferredSize();
             return new Dimension(Math.max(400, natural.width + 16), natural.height + 17);
         }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
-            if (backdrop != null) g2.drawImage(backdrop, 0, 0, getWidth(), getHeight(), null);
+            if (backdrop != null) {
+                g2.drawImage(backdrop, 0, 0, getWidth(), getHeight(), null);
+            }
             Glass.setUp(g2);
             RoundRectangle2D shell = new RoundRectangle2D.Double(SHADOW, SHADOW / 2.0,
                     getWidth() - SHADOW * 2.0, getHeight() - SHADOW * 1.5, 27, 27);
@@ -696,20 +798,26 @@ public final class GlassDialogs {
     /** Buttons remain GlassButton-compatible for existing callers and tests. */
     private static final class ActionButton extends GlassButton {
         private final Style style;
+
         ActionButton(String label, Style style) {
             super(label, 35);
             this.style = style;
             setFont(BoardTheme.font(13.5f));
         }
-        @Override public Dimension getPreferredSize() {
+
+        @Override
+        public Dimension getPreferredSize() {
             Dimension d = super.getPreferredSize();
             return new Dimension(Math.max(89, d.width), d.height);
         }
-        @Override protected void paintComponent(Graphics g) {
+
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             Glass.setUp(g2);
             int inset = 3;
-            int w = getWidth() - 2 * inset, h = getHeight() - 2 * inset;
+            int w = getWidth() - 2 * inset;
+            int h = getHeight() - 2 * inset;
             double press = pressAmount();
             double hover = hoverAmount();
             // shrinks a touch under the finger, darkens while held

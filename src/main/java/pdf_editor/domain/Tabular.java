@@ -18,8 +18,14 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
     public enum Align {
         LEFT('l'), CENTER('c'), RIGHT('r');
         private final char letter;
-        Align(char letter) { this.letter = letter; }
-        public char letter() { return letter; }
+
+        Align(char letter) {
+            this.letter = letter;
+        }
+
+        public char letter() {
+            return letter;
+        }
     }
 
     /** Rules ({@code |} and {@code \hline}) as the table editor offers them. */
@@ -30,14 +36,23 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
         verticalRules = List.copyOf(verticalRules);
         horizontalRules = List.copyOf(horizontalRules);
         List<List<String>> copy = new ArrayList<>();
-        for (List<String> row : rows) copy.add(List.copyOf(row));
-        rows = List.copyOf(copy);
-        if (columns.isEmpty() || rows.isEmpty()) throw new IllegalArgumentException("A table has a row and a column");
-        if (verticalRules.size() != columns.size() + 1 || horizontalRules.size() != rows.size() + 1)
-            throw new IllegalArgumentException("A rule list has one place more than its columns or rows");
         for (List<String> row : rows) {
-            if (row.size() != columns.size()) throw new IllegalArgumentException("Every row has a cell per column");
-            for (String cell : row) Objects.requireNonNull(cell, "cell");
+            copy.add(List.copyOf(row));
+        }
+        rows = List.copyOf(copy);
+        if (columns.isEmpty() || rows.isEmpty()) {
+            throw new IllegalArgumentException("A table has a row and a column");
+        }
+        if (verticalRules.size() != columns.size() + 1 || horizontalRules.size() != rows.size() + 1) {
+            throw new IllegalArgumentException("A rule list has one place more than its columns or rows");
+        }
+        for (List<String> row : rows) {
+            if (row.size() != columns.size()) {
+                throw new IllegalArgumentException("Every row has a cell per column");
+            }
+            for (String cell : row) {
+                Objects.requireNonNull(cell, "cell");
+            }
         }
     }
 
@@ -45,14 +60,18 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
     public static Tabular empty(int rows, int columns) {
         List<Align> align = Collections.nCopies(Math.max(1, columns), Align.LEFT);
         List<List<String>> cells = new ArrayList<>();
-        for (int r = 0; r < Math.max(1, rows); r++) cells.add(Collections.nCopies(align.size(), ""));
+        for (int r = 0; r < Math.max(1, rows); r++) {
+            cells.add(Collections.nCopies(align.size(), ""));
+        }
         return new Tabular(align, Collections.nCopies(align.size() + 1, false), cells,
                 Collections.nCopies(cells.size() + 1, false)).withLines(Lines.HEADER);
     }
 
     // ---- editing (immutable) ----
 
-    public String cell(int row, int column) { return rows.get(row).get(column); }
+    public String cell(int row, int column) {
+        return rows.get(row).get(column);
+    }
 
     public Tabular withCell(int row, int column, String text) {
         List<List<String>> cells = mutableRows();
@@ -76,7 +95,9 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
     }
 
     public Tabular withoutRow(int at) {
-        if (rows.size() == 1) return this;
+        if (rows.size() == 1) {
+            return this;
+        }
         List<List<String>> cells = mutableRows();
         cells.remove(at);
         List<Boolean> h = new ArrayList<>(horizontalRules);
@@ -91,43 +112,58 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
         List<Boolean> v = new ArrayList<>(verticalRules);   // v.get(k): the rule left of column k
         v.add(at < columns.size() ? at + 1 : at, lines() == Lines.GRID);
         List<List<String>> cells = mutableRows();
-        for (List<String> row : cells) row.add(at, "");
+        for (List<String> row : cells) {
+            row.add(at, "");
+        }
         return new Tabular(a, v, cells, horizontalRules);
     }
 
     public Tabular withoutColumn(int at) {
-        if (columns.size() == 1) return this;
+        if (columns.size() == 1) {
+            return this;
+        }
         List<Align> a = new ArrayList<>(columns);
         a.remove(at);
         List<Boolean> v = new ArrayList<>(verticalRules);
         v.remove(at < columns.size() - 1 ? at + 1 : at);
         List<List<String>> cells = mutableRows();
-        for (List<String> row : cells) row.remove(at);
+        for (List<String> row : cells) {
+            row.remove(at);
+        }
         return new Tabular(a, v, cells, horizontalRules);
     }
 
     /** The rules a preset gives: none; booktabs-like lines above, under the first row and below; or a full grid. */
     public Tabular withLines(Lines lines) {
-        int c = columns.size(), r = rows.size();
+        int c = columns.size();
+        int r = rows.size();
         List<Boolean> v = new ArrayList<>(Collections.nCopies(c + 1, lines == Lines.GRID));
         List<Boolean> h = new ArrayList<>(Collections.nCopies(r + 1, lines == Lines.GRID));
         if (lines == Lines.HEADER) {
             h.set(0, true);
             h.set(r, true);
-            if (r > 1) h.set(1, true);
+            if (r > 1) {
+                h.set(1, true);
+            }
         }
         return new Tabular(columns, v, rows, h);
     }
 
     /** Which preset the rules are, or null when they are some other mix. */
     public Lines lines() {
-        for (Lines l : Lines.values()) if (withLines(l).equals(this)) return l;
+        for (Lines l : Lines.values()) {
+            if (withLines(l).equals(this)) {
+                return l;
+            }
+        }
         return null;
     }
 
     private List<List<String>> mutableRows() {
         List<List<String>> cells = new ArrayList<>();
-        for (List<String> row : rows) cells.add(new ArrayList<>(row));
+        for (List<String> row : rows) {
+            cells.add(new ArrayList<>(row));
+        }
         return cells;
     }
 
@@ -137,8 +173,12 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
     public String spec() {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i <= columns.size(); i++) {
-            if (verticalRules.get(i)) out.append('|');
-            if (i < columns.size()) out.append(columns.get(i).letter());
+            if (verticalRules.get(i)) {
+                out.append('|');
+            }
+            if (i < columns.size()) {
+                out.append(columns.get(i).letter());
+            }
         }
         return out.toString();
     }
@@ -148,11 +188,17 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
         StringBuilder out = new StringBuilder("{").append(spec()).append('}');
         int n = rows.size();
         for (int r = 0; r < n; r++) {
-            if (horizontalRules.get(r)) out.append("\\hline ");
+            if (horizontalRules.get(r)) {
+                out.append("\\hline ");
+            }
             out.append(String.join(" & ", rows.get(r).stream().map(String::strip).toList()));
-            if (r < n - 1 || horizontalRules.get(n)) out.append(" \\\\ ");
+            if (r < n - 1 || horizontalRules.get(n)) {
+                out.append(" \\\\ ");
+            }
         }
-        if (horizontalRules.get(n)) out.append("\\hline");
+        if (horizontalRules.get(n)) {
+            out.append("\\hline");
+        }
         return out.toString().strip();
     }
 
@@ -163,12 +209,16 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
      */
     public static Tabular parse(String latex) {
         String s = Objects.requireNonNull(latex).strip();
-        if (!s.startsWith("{")) throw new IllegalArgumentException("A table starts with its column spec in braces");
+        if (!s.startsWith("{")) {
+            throw new IllegalArgumentException("A table starts with its column spec in braces");
+        }
         int close = matching(s, 0);
         List<Align> align = new ArrayList<>();
         List<Boolean> vertical = new ArrayList<>(List.of(false));
         readSpec(s.substring(1, close), align, vertical);
-        if (align.isEmpty()) throw new IllegalArgumentException("A table has at least one column");
+        if (align.isEmpty()) {
+            throw new IllegalArgumentException("A table has at least one column");
+        }
         List<List<String>> cells = new ArrayList<>();
         List<Boolean> horizontal = new ArrayList<>(List.of(false));
         for (String row : split(s.substring(close + 1), "\\\\")) {
@@ -176,15 +226,25 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
             boolean rule = false;
             while (true) {
                 String command = leadingRule(rest);
-                if (command == null) break;
+                if (command == null) {
+                    break;
+                }
                 rule = true;
                 rest = rest.substring(command.length()).strip();
             }
-            if (rule) horizontal.set(horizontal.size() - 1, true);
-            if (rest.isEmpty()) continue;   // a rule alone after the last \\, or a blank line
+            if (rule) {
+                horizontal.set(horizontal.size() - 1, true);
+            }
+            if (rest.isEmpty()) {
+                continue;   // a rule alone after the last \\, or a blank line
+            }
             List<String> row1 = new ArrayList<>();
-            for (String cell : split(rest, "&")) row1.add(cell.strip());
-            while (row1.size() < align.size()) row1.add("");
+            for (String cell : split(rest, "&")) {
+                row1.add(cell.strip());
+            }
+            while (row1.size() < align.size()) {
+                row1.add("");
+            }
             while (row1.size() > align.size()) {   // extra cells join the last one
                 String last = row1.remove(row1.size() - 1);
                 row1.set(row1.size() - 1, row1.get(row1.size() - 1) + " & " + last);
@@ -204,22 +264,44 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
         for (int i = 0; i < spec.length(); i++) {
             char c = spec.charAt(i);
             switch (c) {
-                case 'l' -> { align.add(Align.LEFT); vertical.add(false); }
-                case 'c' -> { align.add(Align.CENTER); vertical.add(false); }
-                case 'r' -> { align.add(Align.RIGHT); vertical.add(false); }
+                case 'l' -> {
+                    align.add(Align.LEFT);
+                    vertical.add(false);
+                }
+                case 'c' -> {
+                    align.add(Align.CENTER);
+                    vertical.add(false);
+                }
+                case 'r' -> {
+                    align.add(Align.RIGHT);
+                    vertical.add(false);
+                }
                 case 'p', 'm', 'b', 'X' -> {
-                    align.add(Align.LEFT); vertical.add(false);
-                    if (i + 1 < spec.length() && spec.charAt(i + 1) == '{') i = matching(spec, i + 1);
+                    align.add(Align.LEFT);
+                    vertical.add(false);
+                    if (i + 1 < spec.length() && spec.charAt(i + 1) == '{') {
+                        i = matching(spec, i + 1);
+                    }
                 }
                 case '|' -> vertical.set(vertical.size() - 1, true);
-                case '@', '!', '>', '<' -> { if (i + 1 < spec.length() && spec.charAt(i + 1) == '{') i = matching(spec, i + 1); }
+                case '@', '!', '>', '<' -> {
+                    if (i + 1 < spec.length() && spec.charAt(i + 1) == '{') {
+                        i = matching(spec, i + 1);
+                    }
+                }
                 case '*' -> {
-                    int a = matching(spec, i + 1), b = matching(spec, a + 1);
+                    int a = matching(spec, i + 1);
+                    int b = matching(spec, a + 1);
                     int times;
-                    try { times = Math.max(0, Math.min(64, Integer.parseInt(spec.substring(i + 2, a).strip()))); }
-                    catch (NumberFormatException bad) { times = 1; }
+                    try {
+                        times = Math.max(0, Math.min(64, Integer.parseInt(spec.substring(i + 2, a).strip())));
+                    } catch (NumberFormatException bad) {
+                        times = 1;
+                    }
                     String part = spec.substring(a + 2, b);
-                    for (int k = 0; k < times; k++) readSpec(part, align, vertical);
+                    for (int k = 0; k < times; k++) {
+                        readSpec(part, align, vertical);
+                    }
                     i = b;
                 }
                 default -> { /* spaces and anything unknown */ }
@@ -228,21 +310,31 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
     }
 
     private static String leadingRule(String text) {
-        for (String rule : List.of("\\hline", "\\toprule", "\\midrule", "\\bottomrule"))
-            if (text.startsWith(rule) && (text.length() == rule.length() || !Character.isLetter(text.charAt(rule.length()))))
+        for (String rule : List.of("\\hline", "\\toprule", "\\midrule", "\\bottomrule")) {
+            if (text.startsWith(rule) && (text.length() == rule.length() || !Character.isLetter(text.charAt(rule.length())))) {
                 return rule;
+            }
+        }
         return null;
     }
 
     // the index of the brace closing the one at open
     private static int matching(String s, int open) {
-        if (open >= s.length() || s.charAt(open) != '{') throw new IllegalArgumentException("Expected { in table spec");
+        if (open >= s.length() || s.charAt(open) != '{') {
+            throw new IllegalArgumentException("Expected { in table spec");
+        }
         int depth = 0;
         for (int i = open; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == '\\') { i++; continue; }
-            if (c == '{') depth++;
-            else if (c == '}' && --depth == 0) return i;
+            if (c == '\\') {
+                i++;
+                continue;
+            }
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth == 0) {
+                return i;
+            }
         }
         throw new IllegalArgumentException("Unbalanced braces in table");
     }
@@ -250,7 +342,8 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
     // splits at separators outside braces and math, never at an escaped \& (or the \\ inside \\\\)
     private static List<String> split(String text, String separator) {
         List<String> parts = new ArrayList<>();
-        int depth = 0, from = 0;
+        int depth = 0;
+        int from = 0;
         boolean math = false;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -260,10 +353,17 @@ public record Tabular(List<Align> columns, List<Boolean> verticalRules, List<Lis
                 from = i + 1;
                 continue;
             }
-            if (c == '\\') { i++; continue; }
-            if (c == '{') depth++;
-            else if (c == '}') depth = Math.max(0, depth - 1);
-            else if (c == '$') math = !math;
+            if (c == '\\') {
+                i++;
+                continue;
+            }
+            if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth = Math.max(0, depth - 1);
+            } else if (c == '$') {
+                math = !math;
+            }
         }
         parts.add(text.substring(from));
         return parts;

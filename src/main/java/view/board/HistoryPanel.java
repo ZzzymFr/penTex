@@ -10,8 +10,10 @@ import view.answer.AnswerFont;
 import rendering.TransparentArtwork;
 
 import javax.swing.BorderFactory;
+
 import view.glass.GlassButton;
 import view.glass.GlassDialogs;
+
 import java.util.function.BooleanSupplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -48,25 +50,36 @@ public class HistoryPanel extends JPanel {
     /** The board shows a ghost under the mouse and takes the drop. */
     public interface DragHost {
         void dragging(BufferedImage picture, Point screenTopLeft);
+
         default void draggingAt(HistoryItem item, BufferedImage picture, Point screenTopLeft, Point cursorScreen) {
             dragging(picture, screenTopLeft);
         }
 
         // true if it landed on the canvas
         boolean dropped(BufferedImage picture, Point screenTopLeft);
+
         default boolean dropped(HistoryItem item, BufferedImage picture, Point screenTopLeft) {
             return dropped(picture, screenTopLeft);
         }
-        default void importIntoPdf(HistoryItem item) { }
-        default void editHistoryFormula(HistoryItem item) { }
+
+        default void importIntoPdf(HistoryItem item) {
+        }
+
+        default void editHistoryFormula(HistoryItem item) {
+        }
+
         /** Drop target is determined by cursor, not by the artwork's offset top-left. */
         default boolean droppedAt(HistoryItem item, BufferedImage picture,
                                   Point previewTopLeft, Point cursorScreen) {
             return dropped(item, picture, previewTopLeft);
         }
-        default void deleteHistory(HistoryItem item) { }
+
+        default void deleteHistory(HistoryItem item) {
+        }
+
         /** Cancel a lost mouse-release gesture without creating a dropped item. */
-        default void cancelDrag() { }
+        default void cancelDrag() {
+        }
     }
 
     private final JPanel list = new JPanel();
@@ -77,6 +90,7 @@ public class HistoryPanel extends JPanel {
     public HistoryPanel(HistoryViewModel viewModel, DragHost host) {
         this(viewModel, host, (BooleanSupplier) () -> false);
     }
+
     /** The persistent clear command is injected by the composition root. */
     public HistoryPanel(HistoryViewModel viewModel, DragHost host, BooleanSupplier clearAll) {
         super(new BorderLayout());
@@ -118,7 +132,9 @@ public class HistoryPanel extends JPanel {
 
     private void clearHistory() {
         if (!GlassDialogs.confirm(this, "Clear History",
-                "Delete all saved materials? This cannot be undone.", "Clear All")) return;
+                "Delete all saved materials? This cannot be undone.", "Clear All")) {
+            return;
+        }
         if (!clearAll.getAsBoolean()) {
             GlassDialogs.error(this, "History could not be cleared. Please check storage permissions.");
         }
@@ -159,7 +175,9 @@ public class HistoryPanel extends JPanel {
                 // tiny thumbnail and later enlarge that thumbnail into pixels.
                 BufferedImage original = javax.imageio.ImageIO.read(
                         new java.io.ByteArrayInputStream(item.imagePng()));
-                if (original != null) return TransparentArtwork.removeWhiteMatte(original);
+                if (original != null) {
+                    return TransparentArtwork.removeWhiteMatte(original);
+                }
             } catch (java.io.IOException badImage) { /* fall through to formula */ }
         }
         TeXIcon icon = typeset(HistoryAnswerArtwork.formulaLatex(item));
@@ -200,7 +218,8 @@ public class HistoryPanel extends JPanel {
         if (icon != null) {
             return new Rectangle2D.Double(0, 0, icon.getIconWidth(), icon.getIconHeight());
         }
-        return AnswerFont.visualBounds(HistoryAnswerArtwork.formulaLatex(item).replace("\\Rightarrow", " =>"), answerSize());
+        return AnswerFont.visualBounds(HistoryAnswerArtwork.formulaLatex(item).replace("\\Rightarrow", " =>"),
+                answerSize());
     }
 
     // formula then answer, vertically centred in height h
@@ -211,7 +230,8 @@ public class HistoryPanel extends JPanel {
             icon.setForeground(Color.BLACK);
             icon.paintIcon(null, g, x, (int) Math.round((h - formula.getHeight()) / 2));
         } else {
-            AnswerFont.draw(g, HistoryAnswerArtwork.formulaLatex(item).replace("\\Rightarrow", " =>"), answerSize(), x, (h - formula.getHeight()) / 2);
+            AnswerFont.draw(g, HistoryAnswerArtwork.formulaLatex(item).replace("\\Rightarrow", " =>"), answerSize(),
+                    x, (h - formula.getHeight()) / 2);
         }
         if (HistoryAnswerArtwork.width(item, answerSize()) > 0) {
             HistoryAnswerArtwork.paint(g, item, answerSize(), x + formula.getWidth() + GAP, h / 2.0);
@@ -229,7 +249,9 @@ public class HistoryPanel extends JPanel {
     /** The same translucent context surface used by PDF materials on all platforms. */
     GlassContextMenu contextMenu(HistoryItem item) {
         GlassContextMenu menu = new GlassContextMenu();
-        if (!item.hasImage()) menu.addAction("Edit formula (calculate or manual)", () -> host.editHistoryFormula(item));
+        if (!item.hasImage()) {
+            menu.addAction("Edit formula (calculate or manual)", () -> host.editHistoryFormula(item));
+        }
         menu.addAction("Add to PDF", () -> host.importIntoPdf(item));
         menu.addAction("Delete from History", () -> host.deleteHistory(item));
         return menu;
@@ -248,7 +270,9 @@ public class HistoryPanel extends JPanel {
         private java.awt.event.AWTEventListener releaseWatcher;
 
         private void watchExternalRelease() {
-            if (releaseWatcher != null) return;
+            if (releaseWatcher != null) {
+                return;
+            }
             releaseWatcher = event -> {
                 if (event instanceof MouseEvent mouse && mouse.getID() == MouseEvent.MOUSE_DRAGGED
                         && mouse.getSource() != Row.this && dragged != null && dragPreview != null) {
@@ -264,7 +288,9 @@ public class HistoryPanel extends JPanel {
                     // listener. Only external releases need deferred routing.
                     java.awt.event.AWTEventListener gesture = releaseWatcher;
                     SwingUtilities.invokeLater(() -> {
-                        if (releaseWatcher == gesture && gesture != null) finishDrag(screen);
+                        if (releaseWatcher == gesture && gesture != null) {
+                            finishDrag(screen);
+                        }
                     });
                 } else if (event instanceof java.awt.event.KeyEvent key
                         && key.getID() == java.awt.event.KeyEvent.KEY_PRESSED
@@ -272,13 +298,15 @@ public class HistoryPanel extends JPanel {
                     cancelDrag();
                 } else if (event instanceof java.awt.event.WindowEvent window
                         && (window.getID() == java.awt.event.WindowEvent.WINDOW_DEACTIVATED
-                            || window.getID() == java.awt.event.WindowEvent.WINDOW_LOST_FOCUS)) {
+                        || window.getID() == java.awt.event.WindowEvent.WINDOW_LOST_FOCUS)) {
                     // Other windows (including dialogs) must not cancel this row
                     // just because they lost focus. Ignore queued events from old gestures.
                     if (window.getWindow() == SwingUtilities.getWindowAncestor(Row.this)) {
                         java.awt.event.AWTEventListener gesture = releaseWatcher;
                         SwingUtilities.invokeLater(() -> {
-                            if (releaseWatcher == gesture && gesture != null) cancelDrag();
+                            if (releaseWatcher == gesture && gesture != null) {
+                                cancelDrag();
+                            }
                         });
                     }
                 }
@@ -334,13 +362,27 @@ public class HistoryPanel extends JPanel {
         Row(HistoryItem item) {
             this.item = item;
             addMouseListener(new MouseAdapter() {
-                @Override public void mouseEntered(MouseEvent e) { hovered = true; repaint(); }
-                @Override public void mouseExited(MouseEvent e) { hovered = false; overDelete = false; repaint(); }
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    overDelete = false;
+                    repaint();
+                }
             });
             addMouseMotionListener(new MouseAdapter() {
-                @Override public void mouseMoved(MouseEvent e) {
+                @Override
+                public void mouseMoved(MouseEvent e) {
                     boolean d = e.getX() > getWidth() - 30;
-                    if (d != overDelete) { overDelete = d; repaint(); }
+                    if (d != overDelete) {
+                        overDelete = d;
+                        repaint();
+                    }
                 }
             });
             this.icon = item.hasImage() ? null : typeset(HistoryAnswerArtwork.formulaLatex(item));
@@ -367,7 +409,9 @@ public class HistoryPanel extends JPanel {
                     }
                     if (dragged == null) {
                         // Suppress accidental drags on tiny trackpad movements.
-                        if (pressScreen != null && pressScreen.distance(e.getLocationOnScreen()) < 4) return;
+                        if (pressScreen != null && pressScreen.distance(e.getLocationOnScreen()) < 4) {
+                            return;
+                        }
                         dragged = picture;
                         watchExternalRelease();
                         repaint();
@@ -377,29 +421,47 @@ public class HistoryPanel extends JPanel {
 
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (grab == null) return;
+                    if (grab == null) {
+                        return;
+                    }
                     finishDrag(e.getLocationOnScreen());
                 }
             };
             addMouseListener(new MouseAdapter() {
-                @Override public void mouseClicked(MouseEvent e) {
+                @Override
+                public void mouseClicked(MouseEvent e) {
                     if (SwingUtilities.isLeftMouseButton(e) && e.getX() > getWidth() - 30) {
                         host.deleteHistory(item);
                         return;
                     }
-                    if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) host.importIntoPdf(item);
+                    if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                        host.importIntoPdf(item);
+                    }
                 }
-                @Override public void mousePressed(MouseEvent e) { popup(e); }
-                @Override public void mouseReleased(MouseEvent e) { popup(e); }
+
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    popup(e);
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent e) {
+                    popup(e);
+                }
+
                 private void popup(MouseEvent e) {
-                    if (!e.isPopupTrigger()) return;
+                    if (!e.isPopupTrigger()) {
+                        return;
+                    }
                     contextMenu(item).show(e.getComponent(), e.getX(), e.getY());
                 }
             });
             addMouseListener(m);
             addMouseMotionListener(m);
             addHierarchyListener(event -> {
-                if (!isShowing() && releaseWatcher != null) cancelDrag();
+                if (!isShowing() && releaseWatcher != null) {
+                    cancelDrag();
+                }
             });
         }
 

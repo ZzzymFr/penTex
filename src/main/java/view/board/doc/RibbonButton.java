@@ -22,7 +22,9 @@ import java.awt.geom.RoundRectangle2D;
 class RibbonButton extends JComponent {
     static final int H = DocChrome.TOOL_HEIGHT;
     private static final double ICON_SCALE = 1.05;   // icons are drawn for a 20px box
-    private static final int ICON_BOX = 24, GAP = 7, PAD = 10;
+    private static final int ICON_BOX = 24;
+    private static final int GAP = 7;
+    private static final int PAD = 10;
     private static final Color HOVER = new Color(0, 0, 0, 14);
     private static final Color PRESS = new Color(0, 0, 0, 28);
     private static final Color BOX = new Color(0, 0, 0, 30);
@@ -69,13 +71,18 @@ class RibbonButton extends JComponent {
             public void mouseReleased(MouseEvent e) {
                 pressed = false;
                 repaint();
-                if (action != null && contains(e.getPoint())) action.run();
+                if (action != null && contains(e.getPoint())) {
+                    action.run();
+                }
             }
         };
         addMouseListener(m);
     }
 
-    void setActive(boolean active) { this.active = active; repaint(); }
+    void setActive(boolean active) {
+        this.active = active;
+        repaint();
+    }
 
     RibbonButton onClick(Runnable callback) {
         action = java.util.Objects.requireNonNull(callback);
@@ -152,7 +159,8 @@ class RibbonButton extends JComponent {
         g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         int w = getWidth();
         int h = getHeight();
-        RoundRectangle2D shape = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, DocChrome.BUTTON_ARC, DocChrome.BUTTON_ARC);
+        RoundRectangle2D shape = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, DocChrome.BUTTON_ARC,
+                DocChrome.BUTTON_ARC);
         if (dropdown) {
             g2.setColor(Color.WHITE);
             g2.fill(shape);

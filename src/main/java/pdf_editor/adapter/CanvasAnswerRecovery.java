@@ -1,6 +1,7 @@
 package pdf_editor.adapter;
 
 import interface_adapter.UiThread;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +21,14 @@ import java.util.function.Supplier;
  * pending and stops when the associated answer appears or the source is removed.
  */
 public final class CanvasAnswerRecovery {
-    @FunctionalInterface public interface ResultSink {
+    @FunctionalInterface
+    public interface ResultSink {
         void accept(long sourceId, String latex, String result);
     }
-    private record Pending(String latex, long revision) { }
+
+    private record Pending(String latex, long revision) {
+    }
+
     private final Supplier<List<CanvasFormulaAnswer>> formulaSource;
     private final ResultSink resultSink;
     private final Map<Long, Pending> pending = new HashMap<>();
@@ -42,9 +47,13 @@ public final class CanvasAnswerRecovery {
      * answer LaTeX. Reuse that public representation for PDF and History when it exists.
      */
     public String displayResult(long sourceId, String rawResult) {
-        if (rawResult == null || rawResult.isBlank()) return rawResult;
+        if (rawResult == null || rawResult.isBlank()) {
+            return rawResult;
+        }
         for (CanvasFormulaAnswer formula : formulaSource.get()) {
-            if (formula.id() != sourceId) continue;
+            if (formula.id() != sourceId) {
+                continue;
+            }
             if (formula.answered() && !formula.error() && !formula.latex().isBlank()) {
                 return formula.latex();
             }
@@ -54,7 +63,9 @@ public final class CanvasAnswerRecovery {
     }
 
     public void published(long id, String latex, String result) {
-        if (latex == null || latex.isBlank()) return;
+        if (latex == null || latex.isBlank()) {
+            return;
+        }
         if (result != null && !result.isBlank()) {
             pending.remove(id);
         } else {
@@ -77,17 +88,25 @@ public final class CanvasAnswerRecovery {
     }
 
     private void recover() {
-        if (pending.isEmpty()) return;
+        if (pending.isEmpty()) {
+            return;
+        }
         for (CanvasFormulaAnswer formula : formulaSource.get()) {
             Pending record = pending.get(formula.id());
-            if (record == null) continue;
+            if (record == null) {
+                continue;
+            }
             if (record.revision() != formula.revision()) {
                 pending.remove(formula.id());
                 continue;
             }
-            if (!formula.answered() || formula.error()) continue;
+            if (!formula.answered() || formula.error()) {
+                continue;
+            }
             String result = formula.latex().isBlank() ? formula.text() : formula.latex();
-            if (result.isBlank()) continue;
+            if (result.isBlank()) {
+                continue;
+            }
             pending.remove(formula.id());
             resultSink.accept(formula.id(), record.latex(), result);
         }
@@ -95,7 +114,9 @@ public final class CanvasAnswerRecovery {
 
     private void updateTimer() {
         if (pending.isEmpty()) {
-            if (timer != null) timer.stop();
+            if (timer != null) {
+                timer.stop();
+            }
             return;
         }
         if (timer == null) {
@@ -104,12 +125,16 @@ public final class CanvasAnswerRecovery {
                 updateTimer();
             });
         }
-        if (!timer.isRunning()) timer.start();
+        if (!timer.isRunning()) {
+            timer.start();
+        }
     }
 
     /** Release the UI timer if the Canvas attachment is replaced. */
     public void dispose() {
         pending.clear();
-        if (timer != null) timer.stop();
+        if (timer != null) {
+            timer.stop();
+        }
     }
 }

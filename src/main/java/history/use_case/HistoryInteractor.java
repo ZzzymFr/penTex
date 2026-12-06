@@ -1,6 +1,7 @@
 package history.use_case;
 
 import history.domain.HistoryEntry;
+
 import java.io.IOException;
 import java.time.Clock;
 import java.util.Comparator;
@@ -21,15 +22,26 @@ public final class HistoryInteractor {
         listeners.add(Objects.requireNonNull(listener));
         return () -> listeners.remove(listener);
     }
-    private void changed() { for (Runnable listener : listeners) listener.run(); }
-    public HistoryInteractor(HistoryRepository repository) { this(repository, Clock.systemUTC()); }
+
+    private void changed() {
+        for (Runnable listener : listeners) {
+            listener.run();
+        }
+    }
+
+    public HistoryInteractor(HistoryRepository repository) {
+        this(repository, Clock.systemUTC());
+    }
+
     public HistoryInteractor(HistoryRepository repository, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.clock = Objects.requireNonNull(clock);
     }
 
     public synchronized boolean recordFormula(String latex) throws IOException {
-        if (latex == null || latex.isBlank()) return false;
+        if (latex == null || latex.isBlank()) {
+            return false;
+        }
         String formula = latex.trim();
         // A calculation already containing this formula is more informative than a formula-only copy.
         // When only a formula is available, promote the most recent matching calculation.
@@ -40,22 +52,28 @@ public final class HistoryInteractor {
                 return false;
             }
         }
-        boolean saved = repository.saveOrRefresh(newEntry(HistoryEntry.Kind.FORMULA, "Formula", formula, "", null, 0, 0));
+        boolean saved = repository.saveOrRefresh(newEntry(HistoryEntry.Kind.FORMULA, "Formula", formula, "", null, 0,
+                0));
         changed();
         return saved;
     }
 
     public synchronized boolean recordCalculation(String latex, String result) throws IOException {
-        if (latex == null || latex.isBlank()) return false;
+        if (latex == null || latex.isBlank()) {
+            return false;
+        }
         String formula = latex.trim();
-        if (result == null || result.isBlank()) return recordFormula(formula);
+        if (result == null || result.isBlank()) {
+            return recordFormula(formula);
+        }
         HistoryEntry entry = newEntry(HistoryEntry.Kind.CALCULATION, "Calculation", formula,
                 result.trim(), null, 0, 0);
         boolean saved = repository.saveOrRefresh(entry);
         // Upgrade earlier formula-only records, including when this calculation already existed.
         for (HistoryEntry previous : repository.findAll()) {
-            if (previous.kind() == HistoryEntry.Kind.FORMULA && previous.formula().equals(formula))
+            if (previous.kind() == HistoryEntry.Kind.FORMULA && previous.formula().equals(formula)) {
                 repository.deleteById(previous.id());
+            }
         }
         changed();
         return saved;
@@ -65,9 +83,12 @@ public final class HistoryInteractor {
     public boolean recordGraph(String source, byte[] png, int width, int height) throws IOException {
         return recordGraph(source, png, width, height, null);
     }
+
     public synchronized boolean recordGraph(String source, byte[] png, int width, int height,
-                               String graphDefinition) throws IOException {
-        if (png == null) return false;
+                                            String graphDefinition) throws IOException {
+        if (png == null) {
+            return false;
+        }
         boolean saved = repository.saveOrRefresh(new HistoryEntry(
                 UUID.randomUUID().toString(), HistoryEntry.Kind.GRAPH, "Graph",
                 source == null ? "" : source.trim(), "", png, width, height,
@@ -88,7 +109,9 @@ public final class HistoryInteractor {
     /** Existing material already matched by an adapter (for example a native graph with a new thumbnail). */
     public synchronized boolean refresh(String id) throws IOException {
         HistoryEntry existing = find(id);
-        if (existing == null) return false;
+        if (existing == null) {
+            return false;
+        }
         repository.saveOrRefresh(existing.revisitedAt(nextTimestamp()));
         changed();
         return true;
@@ -100,23 +123,36 @@ public final class HistoryInteractor {
                         .thenComparing(HistoryEntry::id))
                 .toList();
     }
+
     public HistoryEntry find(String id) throws IOException {
-        if (id == null) return null;
+        if (id == null) {
+            return null;
+        }
         return list().stream().filter(record -> record.id().equals(id)).findFirst().orElse(null);
     }
+
     public synchronized boolean delete(String id) throws IOException {
         HistoryEntry item = find(id);
-        if (item == null || !repository.deleteById(id)) return false;
+        if (item == null || !repository.deleteById(id)) {
+            return false;
+        }
         deleted.push(item);
-        while (deleted.size() > 30) deleted.removeLast();
+        while (deleted.size() > 30) {
+            deleted.removeLast();
+        }
         changed();
         return true;
     }
+
     /** Restore the most recently user-deleted record, preserving its identity and timestamp. */
     public synchronized boolean undoDelete() throws IOException {
-        if (deleted.isEmpty()) return false;
+        if (deleted.isEmpty()) {
+            return false;
+        }
         HistoryEntry item = deleted.peek();
-        if (!repository.saveIfAbsent(item)) return false;
+        if (!repository.saveIfAbsent(item)) {
+            return false;
+        }
         deleted.pop();
         changed();
         return true;
@@ -131,27 +167,40 @@ public final class HistoryInteractor {
             // A failed/partial clear must not offer to restore stale pre-clear records.
             deleted.clear();
         }
-        if (removed > 0) changed();
+        if (removed > 0) {
+            changed();
+        }
         return removed;
     }
 
     /** Automatic source invalidation is separate from explicit user deletion/Undo delete. */
     synchronized HistoryEntry suspendLinked(String id) throws IOException {
         HistoryEntry current = find(id);
-        if (current == null || !repository.deleteById(id)) return null;
-        changed(); return current;
+        if (current == null || !repository.deleteById(id)) {
+            return null;
+        }
+        changed();
+        return current;
     }
+
     synchronized boolean restoreLinked(HistoryEntry entry) throws IOException {
-        if (!repository.saveIfAbsent(Objects.requireNonNull(entry))) return false;
-        changed(); return true;
+        if (!repository.saveIfAbsent(Objects.requireNonNull(entry))) {
+            return false;
+        }
+        changed();
+        return true;
     }
 
     /** Break same-clock ties deterministically and initialize from persisted records after restart. */
     private java.time.Instant nextTimestamp() throws IOException {
-        if (lastRecordedAt == null) lastRecordedAt = repository.findAll().stream()
-                .map(HistoryEntry::createdAt).max(java.util.Comparator.naturalOrder()).orElse(null);
+        if (lastRecordedAt == null) {
+            lastRecordedAt = repository.findAll().stream()
+                    .map(HistoryEntry::createdAt).max(java.util.Comparator.naturalOrder()).orElse(null);
+        }
         java.time.Instant now = clock.instant();
-        if (lastRecordedAt != null && !now.isAfter(lastRecordedAt)) now = lastRecordedAt.plusNanos(1);
+        if (lastRecordedAt != null && !now.isAfter(lastRecordedAt)) {
+            now = lastRecordedAt.plusNanos(1);
+        }
         lastRecordedAt = now;
         return now;
     }

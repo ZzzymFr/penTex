@@ -204,7 +204,7 @@ public class EquationSolver {
         if (isNumber(lowest[1]) && lowest[1] < 0) {
             double first = bisect(xs[i - 1], lowest[0], ds[i - 1]);
             double second = bisect(lowest[0], xs[i + 1], difference(lowest[0]));
-            for (double root : new double[] {first, second}) {
+            for (double root : new double[]{first, second}) {
                 if (isNumber(root)) {
                     addSolution(solutions, root);
                 }
@@ -247,7 +247,7 @@ public class EquationSolver {
         double fd = f.applyAsDouble(d);
         for (int round = 0; round < GOLDEN_ROUNDS && b - a > 1e-15 * Math.max(1, Math.abs(a)); round++) {
             if (Double.isNaN(fc) || Double.isNaN(fd)) {
-                return new double[] {Double.NaN, Double.NaN};
+                return new double[]{Double.NaN, Double.NaN};
             }
             if (fc <= fd) {
                 b = d;
@@ -263,7 +263,7 @@ public class EquationSolver {
                 fd = f.applyAsDouble(d);
             }
         }
-        return fc <= fd ? new double[] {c, fc} : new double[] {d, fd};
+        return fc <= fd ? new double[]{c, fc} : new double[]{d, fd};
     }
 
     // curve turns too much, missed roots

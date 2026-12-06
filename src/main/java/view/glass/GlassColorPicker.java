@@ -30,9 +30,9 @@ import java.util.Locale;
  */
 public final class GlassColorPicker extends JPanel {
     private static final Color[] SYSTEM = {
-        new Color(0x1C1C1E), new Color(0x8E8E93), new Color(255, 59, 48), new Color(255, 149, 0),
-        new Color(255, 204, 0), new Color(52, 199, 89), new Color(0, 199, 190), new Color(48, 176, 199),
-        new Color(0, 122, 255), new Color(88, 86, 214), new Color(175, 82, 222), new Color(255, 45, 85),
+            new Color(0x1C1C1E), new Color(0x8E8E93), new Color(255, 59, 48), new Color(255, 149, 0),
+            new Color(255, 204, 0), new Color(52, 199, 89), new Color(0, 199, 190), new Color(48, 176, 199),
+            new Color(0, 122, 255), new Color(88, 86, 214), new Color(175, 82, 222), new Color(255, 45, 85),
     };
 
     private float hue;
@@ -110,13 +110,28 @@ public final class GlassColorPicker extends JPanel {
             setPreferredSize(new Dimension(24, 24));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             addMouseListener(new MouseAdapter() {
-                @Override public void mousePressed(MouseEvent e) { set(color); refresh(); }
-                @Override public void mouseEntered(MouseEvent e) { over = true; repaint(); }
-                @Override public void mouseExited(MouseEvent e) { over = false; repaint(); }
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    set(color);
+                    refresh();
+                }
+
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    over = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    over = false;
+                    repaint();
+                }
             });
         }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             AppleLook.smooth(g2);
             double d = Math.min(getWidth(), getHeight()) - 4;
@@ -146,8 +161,15 @@ public final class GlassColorPicker extends JPanel {
             setPreferredSize(new Dimension(300, 150));
             setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
             MouseAdapter m = new MouseAdapter() {
-                @Override public void mousePressed(MouseEvent e) { pick(e); }
-                @Override public void mouseDragged(MouseEvent e) { pick(e); }
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    pick(e);
+                }
+
+                @Override
+                public void mouseDragged(MouseEvent e) {
+                    pick(e);
+                }
             };
             addMouseListener(m);
             addMouseMotionListener(m);
@@ -159,7 +181,8 @@ public final class GlassColorPicker extends JPanel {
             refresh();
         }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             int w = getWidth();
             int h = getHeight();
             if (cache == null || cache.getWidth() != w || cache.getHeight() != h || cachedHue != hue) {
@@ -193,8 +216,15 @@ public final class GlassColorPicker extends JPanel {
             setPreferredSize(new Dimension(300, 18));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             MouseAdapter m = new MouseAdapter() {
-                @Override public void mousePressed(MouseEvent e) { pick(e); }
-                @Override public void mouseDragged(MouseEvent e) { pick(e); }
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    pick(e);
+                }
+
+                @Override
+                public void mouseDragged(MouseEvent e) {
+                    pick(e);
+                }
             };
             addMouseListener(m);
             addMouseMotionListener(m);
@@ -202,12 +232,17 @@ public final class GlassColorPicker extends JPanel {
 
         private void pick(MouseEvent e) {
             hue = clamp(e.getX() / (float) Math.max(1, getWidth() - 1));
-            if (sat < 0.05f) sat = 1f;  // picking a hue from grey: show it
-            if (bri < 0.05f) bri = 1f;
+            if (sat < 0.05f) {
+                sat = 1f;  // picking a hue from grey: show it
+            }
+            if (bri < 0.05f) {
+                bri = 1f;
+            }
             refresh();
         }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             AppleLook.smooth(g2);
             int w = getWidth();
@@ -239,7 +274,8 @@ public final class GlassColorPicker extends JPanel {
             setPreferredSize(new Dimension(44, 26));
         }
 
-        @Override protected void paintComponent(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             AppleLook.smooth(g2);
             RoundRectangle2D shape = new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1, getHeight() - 1, 8, 8);

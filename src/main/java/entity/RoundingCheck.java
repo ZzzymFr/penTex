@@ -81,7 +81,8 @@ final class RoundingCheck {
                 }
                 if (absorbing || !Values.areAlmostEqual(a, b)) {
                     double scale = Math.max(Math.abs(point), outerScale());
-                    scale = Math.max(scale, Math.max(largestPart(operands.get(i), at), largestPart(operands.get(i + 1), at)));
+                    scale = Math.max(scale, Math.max(largestPart(operands.get(i), at),
+                            largestPart(operands.get(i + 1), at)));
                     if (gap <= NOISE * scale) {
                         return NOISY;
                     }

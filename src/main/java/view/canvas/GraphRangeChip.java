@@ -374,7 +374,8 @@ final class GraphRangeChip extends JComponent {
             setLayout(null);
             setOpaque(false);
             setVisible(false);
-            addMouseListener(new MouseAdapter() { });   // clicks on the panel stay off the canvas
+            addMouseListener(new MouseAdapter() {
+            });   // clicks on the panel stay off the canvas
             add(reset);
             add(done);
             rebuild();

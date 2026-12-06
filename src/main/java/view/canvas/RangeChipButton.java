@@ -1,6 +1,7 @@
 package view.canvas;
 
 import view.stack.Fonts;
+
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import java.awt.BasicStroke;

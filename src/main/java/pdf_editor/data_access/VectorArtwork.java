@@ -24,7 +24,8 @@ final class VectorArtwork {
         void paint(Graphics2D g, int width, int height);
     }
 
-    private VectorArtwork() { }
+    private VectorArtwork() {
+    }
 
     /** Place artwork painted in a {@code pixelWidth x pixelHeight} box at a page rectangle in PDF points. */
     static void draw(PDDocument pdf, PDPageContentStream stream, float x, float top, float width, float height,
@@ -39,8 +40,12 @@ final class VectorArtwork {
                 g.setRenderingHint(pdf_editor.rendering.InlineFormula.VECTOR_OUTPUT, Boolean.TRUE);
                 g.scale(width / pixelWidth, height / pixelHeight);
                 painter.paint(g, pixelWidth, pixelHeight);
-            } finally { g.dispose(); }
-        } finally { surface.dispose(); }
+            } finally {
+                g.dispose();
+            }
+        } finally {
+            surface.dispose();
+        }
         PDFormXObject form = surface.getXFormObject();
         stream.saveGraphicsState();
         stream.transform(Matrix.getTranslateInstance(x, PdfDocument.PAGE_HEIGHT - top - height));

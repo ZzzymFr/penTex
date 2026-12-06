@@ -19,7 +19,8 @@ import java.awt.Font;
 
 /** Edit one inline formula's LaTeX with a live preview. Returns the new LaTeX, "" to remove it, or null to cancel. */
 final class InlineFormulaDialog {
-    private InlineFormulaDialog() { }
+    private InlineFormulaDialog() {
+    }
 
     static String show(Component parent, String latex) {
         JTextField field = new JTextField(latex == null ? "" : latex, 34);
@@ -41,9 +42,19 @@ final class InlineFormulaDialog {
                     : "Leave empty to remove the formula.");
         };
         field.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { render.run(); }
-            @Override public void removeUpdate(DocumentEvent e) { render.run(); }
-            @Override public void changedUpdate(DocumentEvent e) { }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                render.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                render.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+            }
         });
         render.run();
         JPanel content = new JPanel(new BorderLayout(0, 8));
@@ -51,7 +62,10 @@ final class InlineFormulaDialog {
         content.add(field, BorderLayout.NORTH);
         content.add(preview, BorderLayout.CENTER);
         content.add(hint, BorderLayout.SOUTH);
-        SwingUtilities.invokeLater(() -> { field.requestFocusInWindow(); field.selectAll(); });
+        SwingUtilities.invokeLater(() -> {
+            field.requestFocusInWindow();
+            field.selectAll();
+        });
         boolean ok = GlassDialogs.choose(parent, "Edit formula", content, "OK",
                 accept -> field.addActionListener(e -> accept.run()));
         return ok ? field.getText().strip() : null;

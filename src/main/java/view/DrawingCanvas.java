@@ -47,8 +47,8 @@ import entity.InkEditor;
 import entity.InkPoint;
 import entity.Stroke;
 import workspace.domain.CanvasState;
-import java.io.IOException;
 
+import java.io.IOException;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -134,7 +134,8 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     private final CanvasDocument document = new CanvasDocument(events);
     private final InkModel inkModel = document.ink();  // the handwriting: strokes, their pens, formulas + answers
     // recognition: grouping ink into formulas and making the images the model reads
-    private final CanvasFormulaReader reader = new CanvasFormulaReader(document, new FormulaGrouper(inkModel), this::repaint);
+    private final CanvasFormulaReader reader = new CanvasFormulaReader(document, new FormulaGrouper(inkModel),
+            this::repaint);
     // Command pattern invoker: every undoable change goes through here
     private final CommandHistory commands = new CommandHistory(HISTORY_LIMIT);
     // receiver ports the commands act on; kept private so the canvas' public API stays the same
@@ -189,7 +190,11 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     private boolean gridVisible = true;
     private final List<CanvasPicture> pictures = document.pictures();
     private MathAssetRenderer mathAssetRenderer;
-    public void setMathAssetRenderer(MathAssetRenderer renderer) { mathAssetRenderer = renderer; repaint(); }
+
+    public void setMathAssetRenderer(MathAssetRenderer renderer) {
+        mathAssetRenderer = renderer;
+        repaint();
+    }
 
     public DrawingCanvas() {
         setBackground(Color.WHITE);
@@ -311,7 +316,9 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
         double h = w * image.getHeight() / Math.max(1.0, image.getWidth());
         Point2D world = toWorld(screenTopLeft);
         GraphSlot previous = graphs.slotOf(tag);
-        if (previous != null) graphs.remove(previous);
+        if (previous != null) {
+            graphs.remove(previous);
+        }
         graphs.add(new GraphSlot(image, new Rectangle2D.Double(world.getX(), world.getY(),
                 Math.max(1, w / viewport.zoom()), Math.max(1, h / viewport.zoom())), 0, tag));
         repaint();
@@ -421,7 +428,8 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
             return;
         }
         Rectangle2D c = slot.card();
-        replaceSlot(slot, slot.withCard(new Rectangle2D.Double(c.getX() + dxScreen / viewport.zoom(), c.getY() + dyScreen / viewport.zoom(),
+        replaceSlot(slot, slot.withCard(new Rectangle2D.Double(c.getX() + dxScreen / viewport.zoom(),
+                c.getY() + dyScreen / viewport.zoom(),
                 c.getWidth(), c.getHeight())));
     }
 
@@ -588,10 +596,14 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     }
 
     /** Eraser size in screen pixels, independent of canvas zoom. */
-    public int getEraserSize() { return eraserSize; }
+    public int getEraserSize() {
+        return eraserSize;
+    }
 
     public void setEraserSize(int size) {
-        if (size < 4 || size > 48) throw new IllegalArgumentException("Unsupported eraser size");
+        if (size < 4 || size > 48) {
+            throw new IllegalArgumentException("Unsupported eraser size");
+        }
         eraserSize = size;
         repaint();
     }
@@ -800,14 +812,18 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
         pen.abandon();
         repaint();
         for (Formula f : inkModel.book().all()) {
-            if (f.getAnswer() == null) notifyChanged(f.getId());
+            if (f.getAnswer() == null) {
+                notifyChanged(f.getId());
+            }
         }
         events.userActed();
         events.inkChanged();
     }
 
     public void clear() {
-        if (inkModel.strokes().isEmpty() && pictures.isEmpty() && graphs.isEmpty()) return;
+        if (inkModel.strokes().isEmpty() && pictures.isEmpty() && graphs.isEmpty()) {
+            return;
+        }
         events.userActed();
         commands.execute(new ClearCanvasCommand(contentState, this::removeEverything));
     }
@@ -869,41 +885,57 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     public void addStrokeListener(Consumer<Stroke> listener) {
         events.onStrokeFinished(listener);
     }
+
     /** Called after actual ink changes, including erase, transform, clear and undo. */
     @Override
     public void addInkChangeListener(Runnable listener) {
         events.onInkChanged(listener);
     }
+
     /** Graph edits (including camera-only changes) update the Save/Edited status. */
     public void addGraphStateListener(Runnable listener) {
         events.onGraphStateChanged(listener);
     }
+
     public void notifyGraphStateChanged() {
         events.graphStateChanged();
     }
+
     /** Snapshot only the deliberately selected strokes, not the whole canvas. */
     public List<Stroke> selectedInkSnapshot() {
         return document.selectedInk();
     }
+
     @Override
     public boolean containsAllInk(List<Stroke> source) {
         return source != null && !source.isEmpty() && inkModel.strokes().containsAll(source);
     }
+
     public BufferedImage selectedInkImage() {
         List<Stroke> selected = selectedInkSnapshot();
-        if (selected.isEmpty()) throw new IllegalStateException("Select handwriting first with Box or Lasso.");
+        if (selected.isEmpty()) {
+            throw new IllegalStateException("Select handwriting first with Box or Lasso.");
+        }
         return imageOf(selected);
     }
+
     /** Full-colour high-resolution copy for exporting selected ink, including its answer. */
     public BufferedImage selectedInkColorImage() {
         List<Stroke> selected = selectedInkSnapshot();
-        if (selected.isEmpty()) throw new IllegalStateException("Select handwriting first with Box or Lasso.");
+        if (selected.isEmpty()) {
+            throw new IllegalStateException("Select handwriting first with Box or Lasso.");
+        }
         return InkImageExporter.inColor(selected, inkModel);
     }
+
     /** Can an existing ink selection begin a copy gesture at this screen position? */
     public boolean canCopySelectedInkAt(Point screenPoint) {
-        if (tool != Tool.LASSO && tool != Tool.RECTANGLE) return false;
-        if (!picks.hasStrokes() || input.isSpaceDown() || input.isPanning()) return false;
+        if (tool != Tool.LASSO && tool != Tool.RECTANGLE) {
+            return false;
+        }
+        if (!picks.hasStrokes() || input.isSpaceDown() || input.isPanning()) {
+            return false;
+        }
         Rectangle bounds = selectionBounds();
         return bounds != null && bounds.contains(toWorld(screenPoint)) && handleAt(screenPoint) < 0;
     }
@@ -912,8 +944,12 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
      * Read-only hit testing: the existing selection/move/resize algorithms are unchanged.
      */
     public boolean canCopySelectedHistoryAt(Point screenPoint) {
-        if (tool != Tool.LASSO && tool != Tool.RECTANGLE) return false;
-        if (!picks.hasPictures() || input.isSpaceDown() || input.isPanning()) return false;
+        if (tool != Tool.LASSO && tool != Tool.RECTANGLE) {
+            return false;
+        }
+        if (!picks.hasPictures() || input.isSpaceDown() || input.isPanning()) {
+            return false;
+        }
         Rectangle bounds = selectionBounds();
         return bounds != null && bounds.contains(toWorld(screenPoint)) && handleAt(screenPoint) < 0;
     }
@@ -939,7 +975,9 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     /** Export only selected ink on transparent pixels, without changing recognition screenshots. */
     public BufferedImage selectedInkTransparentImage() {
         List<Stroke> selected = selectedInkSnapshot();
-        if (selected.isEmpty()) throw new IllegalStateException("Select ink with Box or Lasso first.");
+        if (selected.isEmpty()) {
+            throw new IllegalStateException("Select ink with Box or Lasso first.");
+        }
         return InkImageExporter.onTransparent(selected, inkModel);
     }
 
@@ -982,11 +1020,11 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
         return reader.registerNewInk(last, session);
     }
 
-    // edited formula at the pause: regrouped w/ the guesses next to it first, ink added to half a fraction finds the rest
+    // edited formula at the pause: regrouped w/ the guesses next to it first, ink added to half a fraction finds the
+    // rest
     public FormulaCapture captureEdited(long id) {
         return reader.captureEdited(id);
     }
-
 
 
     // Lasso over one answered formula plus extra ink means correct the grouping.
@@ -1109,10 +1147,15 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
 
     /** Export visible canvas objects over transparent pixels, leaving recognition snapshots white. */
     public BufferedImage toTransparentInkImage() {
-        int width = Math.max(1, getWidth()), height = Math.max(1, getHeight());
+        int width = Math.max(1, getWidth());
+        int height = Math.max(1, getHeight());
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
-        try { paintInk(g); } finally { g.dispose(); }
+        try {
+            paintInk(g);
+        } finally {
+            g.dispose();
+        }
         return image;
     }
 
@@ -1161,7 +1204,8 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     public void paintContent(Graphics2D g2) {
         Graphics2D world = (Graphics2D) g2.create();
         viewport.applyTo(world);
-        CanvasPainter.paintGraphCards(world, graphs, viewport.zoom(), false);  // export: always the real picture, live cards aren't in here
+        CanvasPainter.paintGraphCards(world, graphs, viewport.zoom(), false);  // export: always the real picture,
+        // live cards aren't in here
         paintPictures(world);
         CanvasPainter.drawStrokes(world, inkModel);
         CanvasPainter.drawAnswers(world, getAnswers());
@@ -1222,7 +1266,9 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
 
     /** Drag a history record onto the canvas as an independently editable object. */
     public void addHistoryAsset(BufferedImage image, String latex, String result, Point2D screenTopLeft) {
-        if (image == null) throw new IllegalArgumentException("Image required");
+        if (image == null) {
+            throw new IllegalArgumentException("Image required");
+        }
         Point2D world = toWorld(new Point((int) screenTopLeft.getX(), (int) screenTopLeft.getY()));
         events.userActed();
         boolean graph = latex == null || latex.isBlank();
@@ -1237,48 +1283,70 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
             picks.addPicture(asset);
             picks.setPrimaryPicture(asset);
         }));
-        repaint();events.inkChanged();
+        repaint();
+        events.inkChanged();
     }
 
     public void addPicture(BufferedImage image, Point2D screenTopLeft) {
         addHistoryAsset(image, "", "", screenTopLeft);
     }
 
-    public int getPictureCount() { return pictures.size(); }
+    public int getPictureCount() {
+        return pictures.size();
+    }
+
     /** Number of imported History items in the current lasso/box selection. */
-    public int getSelectedPictureCount() { return picks.pictures().size(); }
-    public boolean hasSelectedHistoryAsset() { return picks.primaryPicture() != null && !picks.primaryPicture().latex().isBlank(); }
-    public String selectedHistoryFormula() { return picks.primaryPicture() == null ? "" : picks.primaryPicture().latex(); }
-    public String selectedHistoryResult() { return picks.primaryPicture() == null ? "" : picks.primaryPicture().result(); }
+    public int getSelectedPictureCount() {
+        return picks.pictures().size();
+    }
+
+    public boolean hasSelectedHistoryAsset() {
+        return picks.primaryPicture() != null && !picks.primaryPicture().latex().isBlank();
+    }
+
+    public String selectedHistoryFormula() {
+        return picks.primaryPicture() == null ? "" : picks.primaryPicture().latex();
+    }
+
+    public String selectedHistoryResult() {
+        return picks.primaryPicture() == null ? "" : picks.primaryPicture().result();
+    }
 
     /** Re-typeset edited LaTeX in the adapter, then replace the selected object as one Undo step. */
     public boolean editHistoryAsset(String latex, String result, BufferedImage preview) {
         if (picks.primaryPicture() == null || picks.primaryPicture().latex().isBlank() || latex == null || latex.isBlank()
-                || preview == null) return false;
+                || preview == null) {
+            return false;
+        }
         events.userActed();
-        CanvasPicture replacement = new CanvasPicture(preview, picks.primaryPicture().box(), latex.trim(), result == null ? "" : result.trim());
+        CanvasPicture replacement = new CanvasPicture(preview, picks.primaryPicture().box(), latex.trim(),
+                result == null ? "" : result.trim());
         commands.execute(new PictureEditCommand(PictureEditCommand.Kind.EDIT, contentState, () -> {
             pictures.set(pictures.indexOf(picks.primaryPicture()), replacement);
             picks.removePicture(picks.primaryPicture());
             picks.addPicture(replacement);
             picks.setPrimaryPicture(replacement);
         }));
-        repaint();events.inkChanged();
+        repaint();
+        events.inkChanged();
         return true;
     }
 
     private boolean erasePictureAt(Point screen) {
         Point2D location = toWorld(screen);
-        for (int i = pictures.size()-1; i >= 0; i--) {
+        for (int i = pictures.size() - 1; i >= 0; i--) {
             if (pictures.get(i).box().contains(location)) {
                 events.userActed();
                 int at = i;
                 commands.execute(new PictureEditCommand(PictureEditCommand.Kind.REMOVE, contentState, () -> {
                     CanvasPicture erased = pictures.remove(at);
                     picks.removePicture(erased);
-                    if (picks.primaryPicture() == erased) picks.setPrimaryPicture(null);
+                    if (picks.primaryPicture() == erased) {
+                        picks.setPrimaryPicture(null);
+                    }
                 }));
-                repaint();events.inkChanged();
+                repaint();
+                events.inkChanged();
                 return true;
             }
         }
@@ -1296,13 +1364,17 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
         CanvasStateMapper.Restored restored = CanvasStateMapper.read(state, this::nextRevision);
         events.userActed();
         inkModel.replaceAll(restored.strokes(), restored.colors(), restored.widths(), restored.book());
-        pictures.clear();pictures.addAll(restored.pictures());
+        pictures.clear();
+        pictures.addAll(restored.pictures());
         commands.clear();
         picks.clear();
-        pen.abandon();graphs.replaceAll(restored.graphs());
+        pen.abandon();
+        graphs.replaceAll(restored.graphs());
         overGraphClose = null;
         viewport.set(restored.viewport());
-        repaint();events.inkChanged();events.viewChanged();
+        repaint();
+        events.inkChanged();
+        events.viewChanged();
     }
 
     private Color colorOf(Stroke s) {
@@ -1331,7 +1403,8 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
 
         Graphics2D world = (Graphics2D) g2.create();
         viewport.applyTo(world);
-        CanvasPainter.paintGraphCards(world, graphs, viewport.zoom(), true);  // under the ink, so writing over it stays visible
+        CanvasPainter.paintGraphCards(world, graphs, viewport.zoom(), true);  // under the ink, so writing over it
+        // stays visible
         paintPictures(world);
         CanvasPainter.drawStrokesExcept(world, inkModel, picks::contains);
         for (Formula f : inkModel.book().all()) {
@@ -1371,50 +1444,129 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
     private final class ToolPorts implements PenTool.Target, EraserTool.Target, SelectionTool.Target,
             CanvasInput.Target {
 
-        @Override public Point2D toWorld(Point screen) { return DrawingCanvas.this.toWorld(screen); }
-        @Override public InkPoint worldPoint(MouseEvent e) { return DrawingCanvas.this.worldPoint(e); }
-        @Override public void repaint() { DrawingCanvas.this.repaint(); }
-        @Override public void setCursor(int cursorType) {
+        @Override
+        public Point2D toWorld(Point screen) {
+            return DrawingCanvas.this.toWorld(screen);
+        }
+
+        @Override
+        public InkPoint worldPoint(MouseEvent e) {
+            return DrawingCanvas.this.worldPoint(e);
+        }
+
+        @Override
+        public void repaint() {
+            DrawingCanvas.this.repaint();
+        }
+
+        @Override
+        public void setCursor(int cursorType) {
             DrawingCanvas.this.setCursor(Cursor.getPredefinedCursor(cursorType));
         }
 
         // pen
-        @Override public void beginStroke(Stroke stroke, InkPoint first) { DrawingCanvas.this.beginStroke(stroke, first); }
-        @Override public void strokeFinished(Stroke stroke) { DrawingCanvas.this.strokeFinished(stroke); }
+        @Override
+        public void beginStroke(Stroke stroke, InkPoint first) {
+            DrawingCanvas.this.beginStroke(stroke, first);
+        }
+
+        @Override
+        public void strokeFinished(Stroke stroke) {
+            DrawingCanvas.this.strokeFinished(stroke);
+        }
 
         // eraser
-        @Override public boolean erasePictureAt(Point screen) { return DrawingCanvas.this.erasePictureAt(screen); }
-        @Override public boolean eraseBetween(Point2D from, Point2D to, boolean newUndoStep) {
+        @Override
+        public boolean erasePictureAt(Point screen) {
+            return DrawingCanvas.this.erasePictureAt(screen);
+        }
+
+        @Override
+        public boolean eraseBetween(Point2D from, Point2D to, boolean newUndoStep) {
             return DrawingCanvas.this.eraseBetween(from, to, newUndoStep);
         }
 
         // lasso / box
-        @Override public boolean isRectangle() { return tool == Tool.RECTANGLE; }
-        @Override public boolean panKeyDown() { return input.isSpaceDown(); }
-        @Override public Rectangle selectionBounds() { return DrawingCanvas.this.selectionBounds(); }
-        @Override public int handleAt(Point screen) { return DrawingCanvas.this.handleAt(screen); }
-        @Override public void clearSelection() { DrawingCanvas.this.clearSelection(); }
-        @Override public boolean pickPictureAt(Point2D world) { return DrawingCanvas.this.pickPictureAt(world); }
-        @Override public void draggedOver(Point screen) {
+        @Override
+        public boolean isRectangle() {
+            return tool == Tool.RECTANGLE;
+        }
+
+        @Override
+        public boolean panKeyDown() {
+            return input.isSpaceDown();
+        }
+
+        @Override
+        public Rectangle selectionBounds() {
+            return DrawingCanvas.this.selectionBounds();
+        }
+
+        @Override
+        public int handleAt(Point screen) {
+            return DrawingCanvas.this.handleAt(screen);
+        }
+
+        @Override
+        public void clearSelection() {
+            DrawingCanvas.this.clearSelection();
+        }
+
+        @Override
+        public boolean pickPictureAt(Point2D world) {
+            return DrawingCanvas.this.pickPictureAt(world);
+        }
+
+        @Override
+        public void draggedOver(Point screen) {
             setGraphDropTarget(!picks.hasStrokes() ? null : graphTagAt(screen));
         }
-        @Override public Object dropTarget() { return dropTarget; }
-        @Override public void clearDropTarget() { setGraphDropTarget(null); }
-        @Override public void droppedOnGraph(Object target) { DrawingCanvas.this.droppedOnGraph(target); }
-        @Override public void moveSelection(int dx, int dy) { DrawingCanvas.this.moveSelection(dx, dy); }
-        @Override public void resizeSelection(Point2D anchor, double factor) {
+
+        @Override
+        public Object dropTarget() {
+            return dropTarget;
+        }
+
+        @Override
+        public void clearDropTarget() {
+            setGraphDropTarget(null);
+        }
+
+        @Override
+        public void droppedOnGraph(Object target) {
+            DrawingCanvas.this.droppedOnGraph(target);
+        }
+
+        @Override
+        public void moveSelection(int dx, int dy) {
+            DrawingCanvas.this.moveSelection(dx, dy);
+        }
+
+        @Override
+        public void resizeSelection(Point2D anchor, double factor) {
             DrawingCanvas.this.resizeSelection(anchor, factor);
         }
-        @Override public void pickInside(List<InkPoint> loop) { DrawingCanvas.this.pickInside(loop); }
-        @Override public void announcePick() {
+
+        @Override
+        public void pickInside(List<InkPoint> loop) {
+            DrawingCanvas.this.pickInside(loop);
+        }
+
+        @Override
+        public void announcePick() {
             if (picks.hasStrokes()) {
                 events.picked();
             }
         }
 
         // router
-        @Override public void focus() { requestFocusInWindow(); }
-        @Override public CanvasTool activeTool() {
+        @Override
+        public void focus() {
+            requestFocusInWindow();
+        }
+
+        @Override
+        public CanvasTool activeTool() {
             switch (tool) {
                 case PEN:
                     return pen;
@@ -1424,13 +1576,39 @@ public class DrawingCanvas extends JPanel implements CanvasInkSource {
                     return selector;
             }
         }
-        @Override public void userActed() { events.userActed(); }
-        @Override public GraphSlot closeButtonAt(Point screen) { return graphCloseAt(screen); }
-        @Override public void closeGraph(GraphSlot card) { removeSlot(card); }
-        @Override public GraphSlot hoveredClose() { return overGraphClose; }
-        @Override public void setHoveredClose(GraphSlot card) { overGraphClose = card; }
-        @Override public void panBy(double dx, double dy) { DrawingCanvas.this.panBy(dx, dy); }
-        @Override public void zoomAt(double screenX, double screenY, double factor, long when) {
+
+        @Override
+        public void userActed() {
+            events.userActed();
+        }
+
+        @Override
+        public GraphSlot closeButtonAt(Point screen) {
+            return graphCloseAt(screen);
+        }
+
+        @Override
+        public void closeGraph(GraphSlot card) {
+            removeSlot(card);
+        }
+
+        @Override
+        public GraphSlot hoveredClose() {
+            return overGraphClose;
+        }
+
+        @Override
+        public void setHoveredClose(GraphSlot card) {
+            overGraphClose = card;
+        }
+
+        @Override
+        public void panBy(double dx, double dy) {
+            DrawingCanvas.this.panBy(dx, dy);
+        }
+
+        @Override
+        public void zoomAt(double screenX, double screenY, double factor, long when) {
             DrawingCanvas.this.zoomAt(screenX, screenY, factor, when);
         }
     }

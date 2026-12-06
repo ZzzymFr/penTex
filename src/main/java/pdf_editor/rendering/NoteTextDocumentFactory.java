@@ -1,6 +1,7 @@
 package pdf_editor.rendering;
 
 import pdf_editor.domain.PdfDocument;
+
 import javax.swing.JTextPane;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.SimpleAttributeSet;
@@ -18,7 +19,9 @@ public final class NoteTextDocumentFactory {
     /** Gap between a text frame's edge and its text, in page points; editor, page and PDF all use it. */
     public static final java.awt.Insets TEXT_INSETS = new java.awt.Insets(6, 7, 6, 7);
 
-    private NoteTextDocumentFactory() { }
+    private NoteTextDocumentFactory() {
+    }
+
     public static JTextPane createPane(PdfDocument.Placement note) {
         JTextPane pane = new JTextPane();
         pane.setEditorKit(new FormulaEditorKit());
@@ -38,7 +41,9 @@ public final class NoteTextDocumentFactory {
                     doc.insertString(doc.getLength(), span.text(), attributes(span));
                 }
             }
-        } catch (BadLocationException ex) { throw new IllegalStateException(ex); }
+        } catch (BadLocationException ex) {
+            throw new IllegalStateException(ex);
+        }
         matchTrailingNewline(doc);
         return pane;
     }
@@ -50,7 +55,9 @@ public final class NoteTextDocumentFactory {
      */
     public static void matchTrailingNewline(StyledDocument doc) {
         int length = doc.getLength();
-        if (length == 0) return;
+        if (length == 0) {
+            return;
+        }
         // Copy the *resolved* font: typed text often inherits it from the paragraph style, and copying
         // an attribute set copies only what is set on the character itself.
         AttributeSet last = doc.getCharacterElement(length - 1).getAttributes();
@@ -61,7 +68,9 @@ public final class NoteTextDocumentFactory {
         StyleConstants.setItalic(wanted, StyleConstants.isItalic(last));
         StyleConstants.setForeground(wanted, StyleConstants.getForeground(last));
         AttributeSet current = doc.getCharacterElement(length).getAttributes();
-        if (sameFont(current, wanted) && StyleConstants.getIcon(current) == null) return;
+        if (sameFont(current, wanted) && StyleConstants.getIcon(current) == null) {
+            return;
+        }
         doc.setCharacterAttributes(length, 1, wanted, true);
     }
 
@@ -71,6 +80,7 @@ public final class NoteTextDocumentFactory {
                 && StyleConstants.isBold(a) == StyleConstants.isBold(b)
                 && StyleConstants.isItalic(a) == StyleConstants.isItalic(b);
     }
+
     /** Scale an editable copy of the styled document so in-place text matches preview at any zoom. */
     public static JTextPane createEditable(PdfDocument.Placement note, double zoom) {
         JTextPane pane = createPane(note);
@@ -82,8 +92,9 @@ public final class NoteTextDocumentFactory {
                 SimpleAttributeSet attrs = new SimpleAttributeSet(element.getAttributes());
                 int scaled = Math.max(1, (int) Math.round(StyleConstants.getFontSize(attrs) * zoom));
                 StyleConstants.setFontSize(attrs, scaled);
-                if (StyleConstants.getIcon(attrs) instanceof InlineObject object)
+                if (StyleConstants.getIcon(attrs) instanceof InlineObject object) {
                     StyleConstants.setIcon(attrs, object.zoomed(scaled, zoom));
+                }
                 document.setCharacterAttributes(i, end - i, attrs, true);
                 i = end;
             }
@@ -97,8 +108,11 @@ public final class NoteTextDocumentFactory {
     public static List<PdfDocument.NoteSpan> toSpans(JTextPane pane) {
         return toSpans(pane, 1.0);
     }
+
     public static List<PdfDocument.NoteSpan> toSpans(JTextPane pane, double zoom) {
-        if (!Double.isFinite(zoom) || zoom <= 0) throw new IllegalArgumentException("Invalid zoom");
+        if (!Double.isFinite(zoom) || zoom <= 0) {
+            throw new IllegalArgumentException("Invalid zoom");
+        }
         StyledDocument doc = pane.getStyledDocument();
         List<PdfDocument.NoteSpan> spans = new ArrayList<>();
         try {
@@ -109,9 +123,10 @@ public final class NoteTextDocumentFactory {
                 int size = Math.max(8, (int) Math.round(StyleConstants.getFontSize(attr) / zoom));
                 if (StyleConstants.getIcon(attr) instanceof InlineObject object) {
                     // Swing may join neighbouring identical formulas into one element: one span per character
-                    for (int k = i; k < end; k++)
+                    for (int k = i; k < end; k++) {
                         spans.add(object.span(size, StyleConstants.getFontFamily(attr),
                                 StyleConstants.isBold(attr), StyleConstants.isItalic(attr)));
+                    }
                 } else {
                     spans.add(new PdfDocument.NoteSpan(doc.getText(i, end - i),
                             StyleConstants.isBold(attr), StyleConstants.isItalic(attr),
@@ -119,9 +134,12 @@ public final class NoteTextDocumentFactory {
                 }
                 i = end;
             }
-        } catch (BadLocationException e) { throw new IllegalStateException(e); }
+        } catch (BadLocationException e) {
+            throw new IllegalStateException(e);
+        }
         return spans;
     }
+
     private static SimpleAttributeSet attributes(PdfDocument.NoteSpan span) {
         SimpleAttributeSet attrs = new SimpleAttributeSet();
         StyleConstants.setFontFamily(attrs, span.fontFamily());
@@ -130,13 +148,17 @@ public final class NoteTextDocumentFactory {
         StyleConstants.setItalic(attrs, span.italic());
         StyleConstants.setUnderline(attrs, span.underline());
         StyleConstants.setForeground(attrs, new Color(31, 48, 72));
-        if (span.isObject()) StyleConstants.setIcon(attrs, InlineObjects.of(span));
+        if (span.isObject()) {
+            StyleConstants.setIcon(attrs, InlineObjects.of(span));
+        }
         return attrs;
     }
 
     /** Insert an inline formula at {@code offset}, sized like the text being typed there. */
     public static void insertFormula(JTextPane pane, int offset, String latex) {
-        if (latex == null || latex.isBlank()) return;
+        if (latex == null || latex.isBlank()) {
+            return;
+        }
         // the resolved font of the text just before (typed text often inherits it from the paragraph)
         AttributeSet near = offset > 0 ? pane.getStyledDocument().getCharacterElement(offset - 1).getAttributes()
                 : pane.getInputAttributes();
@@ -148,19 +170,25 @@ public final class NoteTextDocumentFactory {
         StyleConstants.setIcon(attrs, InlineFormula.of(latex.strip(), size));
         try {
             pane.getDocument().insertString(offset, PdfDocument.NoteSpan.FORMULA_CHAR, attrs);
-        } catch (BadLocationException e) { throw new IllegalArgumentException("Offset outside the text", e); }
+        } catch (BadLocationException e) {
+            throw new IllegalArgumentException("Offset outside the text", e);
+        }
     }
 
     /** The LaTeX of the formula at {@code offset}, or null when that character is plain text. */
     public static String formulaAt(JTextPane pane, int offset) {
-        if (offset < 0 || offset >= pane.getDocument().getLength()) return null;
+        if (offset < 0 || offset >= pane.getDocument().getLength()) {
+            return null;
+        }
         Element element = pane.getStyledDocument().getCharacterElement(offset);
         return StyleConstants.getIcon(element.getAttributes()) instanceof FormulaObject f ? f.latex() : null;
     }
 
     /** Replace the formula at {@code offset} (blank LaTeX removes it). */
     public static void replaceFormula(JTextPane pane, int offset, String latex) {
-        if (formulaAt(pane, offset) == null) return;
+        if (formulaAt(pane, offset) == null) {
+            return;
+        }
         Element element = pane.getStyledDocument().getCharacterElement(offset);
         SimpleAttributeSet attrs = new SimpleAttributeSet(element.getAttributes());
         FormulaObject formula = (FormulaObject) StyleConstants.getIcon(attrs);
@@ -170,6 +198,8 @@ public final class NoteTextDocumentFactory {
                 StyleConstants.setIcon(attrs, formula.withLatex(latex));   // a display formula stays one
                 pane.getDocument().insertString(offset, PdfDocument.NoteSpan.FORMULA_CHAR, attrs);
             }
-        } catch (BadLocationException e) { throw new IllegalStateException(e); }
+        } catch (BadLocationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

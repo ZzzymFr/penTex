@@ -66,7 +66,8 @@ final class CanvasFormulaReader {
         return capture(inkModel.book().holding(last));  // after all of it, a later limit may have merged it again
     }
 
-    // edited formula at the pause: regrouped w/ the guesses next to it first, ink added to half a fraction finds the rest
+    // edited formula at the pause: regrouped w/ the guesses next to it first, ink added to half a fraction finds the
+    // rest
     FormulaCapture captureEdited(long id) {
         Formula f = inkModel.book().get(id);
         if (f == null || f.getAnswer() != null || !inkModel.book().isGuess(id)) {
@@ -82,7 +83,9 @@ final class CanvasFormulaReader {
     // A lasso spanning multiple answered formulas must not merge them accidentally.
     FormulaCapture registerSelection() {
         List<Stroke> picked = document.selectedInk();
-        if (picked.isEmpty()) return null;
+        if (picked.isEmpty()) {
+            return null;
+        }
         for (Formula f : inkModel.book().all()) {
             if (f.getStrokes().equals(new HashSet<>(picked))) {
                 return captureForRecalculation(f.getId());
@@ -91,9 +94,13 @@ final class CanvasFormulaReader {
         Set<Long> answered = new HashSet<>();
         for (Stroke s : picked) {
             Formula f = inkModel.book().holding(s);
-            if (f != null && f.getAnswer() != null) answered.add(f.getId());
+            if (f != null && f.getAnswer() != null) {
+                answered.add(f.getId());
+            }
         }
-        if (answered.size() > 1) return null;
+        if (answered.size() > 1) {
+            return null;
+        }
         Formula mine = inkModel.book().add(picked, inkModel.nextRevision());
         repaint.run();
         return capture(mine);
@@ -136,7 +143,8 @@ final class CanvasFormulaReader {
             captures.add(capture(inkModel.book().add(picked, inkModel.nextRevision())));
         } else {
             for (Formula f : inkModel.book().all()) {
-                captures.add(capture(inkModel.book().add(f.getStrokes(), inkModel.nextRevision())));  // fresh, no answer
+                captures.add(capture(inkModel.book().add(f.getStrokes(), inkModel.nextRevision())));  // fresh, no
+                // answer
             }
         }
         repaint.run();
@@ -169,7 +177,8 @@ final class CanvasFormulaReader {
         List<Stroke> ink = inDrawingOrder(f);
         List<Stroke> pair = EqualsSpot.trailingPair(ink, f.getCharHeight());
         double k = recognitionScale(AnswerLayout.tallestStroke(ink));  // median would be x height for lowercase
-        BufferedImage rest = pair.isEmpty() ? null : imageOf(readable(CanvasDocument.minus(ink, pair), k));  // in case the model loses the =
+        BufferedImage rest = pair.isEmpty() ? null : imageOf(readable(CanvasDocument.minus(ink, pair), k));  // in
+        // case the model loses the =
         return new FormulaCapture(f.getId(), f.getRevision(), imageOf(readable(ink, k)), rest);
     }
 

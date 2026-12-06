@@ -68,7 +68,8 @@ final class SolutionCrossings {
         for (int layer = 0; layer < starts.size(); layer++) {
             double[] s = starts.get(layer);
             double span = h - s[0];
-            int steps = (int) Math.min(MAX_STEPS, Math.max(SUBSTEPS, Math.ceil(Math.abs(span) / (STEP * view.width()))));
+            int steps = (int) Math.min(MAX_STEPS, Math.max(SUBSTEPS,
+                    Math.ceil(Math.abs(span) / (STEP * view.width()))));
             double step = span / steps;
             double at = s[0];
             double v = s[1];

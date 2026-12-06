@@ -1,6 +1,7 @@
 package history.use_case;
 
 import history.domain.HistoryEntry;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +17,9 @@ import java.util.Set;
  * This use case has no Swing or file-system dependencies.
  */
 public final class CanvasHistoryLifecycle {
-    private record Linked(HistoryEntry record, boolean active) { }
+    private record Linked(HistoryEntry record, boolean active) {
+    }
+
     private final HistoryInteractor history;
     private final Map<Long, java.util.List<Linked>> linked = new HashMap<>();
 
@@ -25,7 +28,9 @@ public final class CanvasHistoryLifecycle {
     }
 
     public synchronized boolean recordCalculation(long sourceId, String latex, String result) throws IOException {
-        if (latex == null || latex.isBlank()) return false;
+        if (latex == null || latex.isBlank()) {
+            return false;
+        }
         boolean definition = result == null || result.isBlank();
         boolean newlySaved = definition ? history.recordFormula(latex) : history.recordCalculation(latex, result);
         if (newlySaved) {
@@ -62,8 +67,11 @@ public final class CanvasHistoryLifecycle {
                     next.add(state);
                 }
             }
-            if (next.isEmpty()) linked.remove(item.getKey());
-            else linked.put(item.getKey(), next);
+            if (next.isEmpty()) {
+                linked.remove(item.getKey());
+            } else {
+                linked.put(item.getKey(), next);
+            }
         }
     }
 }

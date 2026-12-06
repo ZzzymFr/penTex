@@ -113,8 +113,12 @@ final class DocIcons {
     static void layers(Graphics2D g) {
         prep(g);
         Path2D p = new Path2D.Double();
-        p.moveTo(-8, -3); p.lineTo(0, -7); p.lineTo(8, -3);
-        p.lineTo(0, 1); p.closePath(); g.draw(p);
+        p.moveTo(-8, -3);
+        p.lineTo(0, -7);
+        p.lineTo(8, -3);
+        p.lineTo(0, 1);
+        p.closePath();
+        g.draw(p);
         g.draw(new Line2D.Double(-8, 1, 0, 5));
         g.draw(new Line2D.Double(0, 5, 8, 1));
         g.draw(new Line2D.Double(-8, 5, 0, 9));

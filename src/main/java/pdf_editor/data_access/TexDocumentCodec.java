@@ -49,15 +49,21 @@ final class TexDocumentCodec {
         String tex = tex(saved, figures);
         ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8);
         put(zip, MAIN, tex.getBytes(StandardCharsets.UTF_8));
-        for (var figure : figures.entrySet()) put(zip, figure.getKey(), figure.getValue());
-        if (thumbnail != null) put(zip, THUMBNAIL, thumbnail);
+        for (var figure : figures.entrySet()) {
+            put(zip, figure.getKey(), figure.getValue());
+        }
+        if (thumbnail != null) {
+            put(zip, THUMBNAIL, thumbnail);
+        }
         zip.finish();
     }
 
     PdfDocumentCodec.Header header(InputStream in) throws IOException {
         Map<String, byte[]> entries = entries(in, true);
         byte[] main = entries.get(MAIN);
-        if (main == null) throw new IOException("Not a Math Lab LaTeX document");
+        if (main == null) {
+            throw new IOException("Not a Math Lab LaTeX document");
+        }
         Meta meta = meta(new String(main, StandardCharsets.UTF_8));
         return new PdfDocumentCodec.Header(meta.id, meta.name, meta.modified, meta.pages,
                 entries.get(THUMBNAIL), meta.page, meta.zoom, true);
@@ -66,7 +72,9 @@ final class TexDocumentCodec {
     SavedPdfDocument read(InputStream in) throws IOException {
         Map<String, byte[]> entries = entries(in, false);
         byte[] main = entries.get(MAIN);
-        if (main == null) throw new IOException("Not a Math Lab LaTeX document");
+        if (main == null) {
+            throw new IOException("Not a Math Lab LaTeX document");
+        }
         return parse(new String(main, StandardCharsets.UTF_8), entries);
     }
 
@@ -84,10 +92,13 @@ final class TexDocumentCodec {
         for (ZipEntry entry; (entry = zip.getNextEntry()) != null; ) {
             String name = entry.getName();
             boolean wanted = name.equals(MAIN) || name.equals(THUMBNAIL) || !headerOnly && name.startsWith(FIGURES);
-            if (!wanted || entry.isDirectory()) continue;
+            if (!wanted || entry.isDirectory()) {
+                continue;
+            }
             byte[] bytes = zip.readNBytes(MAX_ENTRY + 1);
-            if (bytes.length > MAX_ENTRY || (total += bytes.length) > MAX_TOTAL)
+            if (bytes.length > MAX_ENTRY || (total += bytes.length) > MAX_TOTAL) {
                 throw new IOException("LaTeX document exceeds storage limit");
+            }
             entries.put(name, bytes);
         }
         return entries;
@@ -112,11 +123,17 @@ final class TexDocumentCodec {
             List<PdfDocument.Placement> items = doc.placements(page);
             // drawn in the exporter's order: pictures behind the text, the text, then the rest;
             // each keeps its index so reading restores the exact stacking order
-            for (int i = 0; i < items.size(); i++)
-                if (behind(items.get(i))) placement(t, items.get(i), i, figures);
+            for (int i = 0; i < items.size(); i++) {
+                if (behind(items.get(i))) {
+                    placement(t, items.get(i), i, figures);
+                }
+            }
             t.append("\\mlbody{").append(spans(doc.body(page), figures)).append("}\n");
-            for (int i = 0; i < items.size(); i++)
-                if (!behind(items.get(i))) placement(t, items.get(i), i, figures);
+            for (int i = 0; i < items.size(); i++) {
+                if (!behind(items.get(i))) {
+                    placement(t, items.get(i), i, figures);
+                }
+            }
             t.append("\\end{mlpage}\n");
         }
         t.append("\\end{document}\n");
@@ -143,9 +160,10 @@ final class TexDocumentCodec {
             figures.putIfAbsent(path, m.imagePng());
             image = path + "," + m.imageWidth() + "," + m.imageHeight();
         }
-        if (m.graphDefinition() != null)
+        if (m.graphDefinition() != null) {
             t.append("\\mlgraph{").append(escape(m.id())).append("}{")
                     .append(base64(GraphDefinitionCodec.encode(m.graphDefinition()))).append("}\n");
+        }
         String display = m.isGraph() ? "" : display(m.formula(), m.result());
         t.append("\\mlmaterial{").append(escape(p.id())).append("}{").append(geometry).append("}{").append(layout)
                 .append("}{").append(escape(m.id())).append("}{").append(escape(m.title()))
@@ -155,13 +173,20 @@ final class TexDocumentCodec {
 
     // what compiled LaTeX shows for a formula box: "x^2+1 = 2" (the editor draws its own)
     private static String display(String formula, String result) {
-        String left = EquationDisplay.formula(formula, result), right = EquationDisplay.answer(result);
-        if (right.isBlank()) return left.strip();
-        if (left.isBlank()) return right.strip();
+        String left = EquationDisplay.formula(formula, result);
+        String right = EquationDisplay.answer(result);
+        if (right.isBlank()) {
+            return left.strip();
+        }
+        if (left.isBlank()) {
+            return right.strip();
+        }
         return left + " " + EquationDisplay.latexSeparator(formula, result) + " " + right;
     }
 
-    static String spans(List<PdfDocument.NoteSpan> spans) { return spans(spans, null); }
+    static String spans(List<PdfDocument.NoteSpan> spans) {
+        return spans(spans, null);
+    }
 
     /**
      * Text runs as LaTeX commands. A picture's PNG goes into {@code figures} (its file beside main.tex);
@@ -196,9 +221,14 @@ final class TexDocumentCodec {
     // \includegraphics's argument: "[width=..bp,height=..bp]{figures/....png}", the PNG put beside main.tex
     private static String picture(String source, Map<String, byte[]> figures) {
         pdf_editor.domain.Picture picture;
-        try { picture = pdf_editor.domain.Picture.decode(source); }
-        catch (IllegalArgumentException unreadable) { return raw(source); }
-        if (figures == null) return "\\mlraw{" + base64(source) + "}";
+        try {
+            picture = pdf_editor.domain.Picture.decode(source);
+        } catch (IllegalArgumentException unreadable) {
+            return raw(source);
+        }
+        if (figures == null) {
+            return "\\mlraw{" + base64(source) + "}";
+        }
         byte[] png = picture.png();
         String path = FIGURES + "picture-" + UUID.nameUUIDFromBytes(png) + ".png";
         figures.putIfAbsent(path, png);
@@ -210,14 +240,22 @@ final class TexDocumentCodec {
 
     // the inverse of picture()
     private static String pictureSource(String arg, Map<String, byte[]> files) throws IOException {
-        if (arg.startsWith("\\mlraw{")) return unraw(arg);
+        if (arg.startsWith("\\mlraw{")) {
+            return unraw(arg);
+        }
         java.util.regex.Matcher m = GRAPHIC.matcher(arg);
-        if (!m.matches()) throw new IOException("Unreadable \\includegraphics " + arg);
+        if (!m.matches()) {
+            throw new IOException("Unreadable \\includegraphics " + arg);
+        }
         byte[] png = files == null ? null : files.get(m.group(3));
-        if (png == null) throw new IOException("Picture " + m.group(3) + " is missing");
+        if (png == null) {
+            throw new IOException("Picture " + m.group(3) + " is missing");
+        }
         try {
             return new pdf_editor.domain.Picture(png, Float.parseFloat(m.group(1)), Float.parseFloat(m.group(2))).encode();
-        } catch (IllegalArgumentException bad) { throw new IOException("Invalid picture " + m.group(3), bad); }
+        } catch (IllegalArgumentException bad) {
+            throw new IOException("Invalid picture " + m.group(3), bad);
+        }
     }
 
     /** Plain text as LaTeX text: every special character escaped, layout characters as commands. */
@@ -234,8 +272,11 @@ final class TexDocumentCodec {
                 case '\t' -> out.append("\\mltab{}");
                 case '\uFFFC' -> out.append("\\mlobj{}");
                 default -> {
-                    if (c < 32 || c == 127) out.append("\\mlchar{").append((int) c).append('}');
-                    else out.append(c);
+                    if (c < 32 || c == 127) {
+                        out.append("\\mlchar{").append((int) c).append('}');
+                    } else {
+                        out.append(c);
+                    }
                 }
             }
         }
@@ -248,18 +289,26 @@ final class TexDocumentCodec {
     }
 
     private static boolean safeRaw(String latex) {
-        if (latex.contains("%") || latex.contains("#") || latex.startsWith("\\mlraw{")) return false;
+        if (latex.contains("%") || latex.contains("#") || latex.startsWith("\\mlraw{")) {
+            return false;
+        }
         int depth = 0;
         for (int i = 0; i < latex.length(); i++) {
             char c = latex.charAt(i);
             if (c == '\\') {
-                if (i + 1 >= latex.length()) return false;   // a final backslash would swallow the closing brace
+                if (i + 1 >= latex.length()) {
+                    return false;   // a final backslash would swallow the closing brace
+                }
                 i++;
                 continue;
             }
-            if (c == '{') depth++;
-            else if (c == '}' && --depth < 0) return false;
-            else if (c == '\n' || c == '\r') return false;
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth < 0) {
+                return false;
+            } else if (c == '\n' || c == '\r') {
+                return false;
+            }
         }
         return depth == 0;
     }
@@ -278,13 +327,18 @@ final class TexDocumentCodec {
     }
 
     private static String unbase64(String text) throws IOException {
-        try { return new String(Base64.getDecoder().decode(text), StandardCharsets.UTF_8); }
-        catch (IllegalArgumentException bad) { throw new IOException("Damaged \\mlraw value", bad); }
+        try {
+            return new String(Base64.getDecoder().decode(text), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException bad) {
+            throw new IOException("Damaged \\mlraw value", bad);
+        }
     }
 
     // compiles with XeLaTeX; the editor only needs the command names
     private static String preamble() {
-        float left = PdfDocument.BODY_LEFT + 7, top = PdfDocument.BODY_TOP + 6, width = PdfDocument.BODY_WIDTH - 14;
+        float left = PdfDocument.BODY_LEFT + 7;
+        float top = PdfDocument.BODY_TOP + 6;
+        float width = PdfDocument.BODY_WIDTH - 14;
         return """
                 \\documentclass{article}
                 \\usepackage[paperwidth=%sbp,paperheight=%sbp,margin=0bp]{geometry}
@@ -374,25 +428,33 @@ final class TexDocumentCodec {
                   \\else\\includegraphics[width=\\ml@w bp,height=\\ml@h bp,keepaspectratio]{\\ml@file}\\fi
                   \\end{textblock*}}
                 \\makeatother
-                """.formatted(num(PdfDocument.PAGE_WIDTH), num(PdfDocument.PAGE_HEIGHT), num(width), num(left), num(top));
+                """.formatted(num(PdfDocument.PAGE_WIDTH), num(PdfDocument.PAGE_HEIGHT), num(width), num(left),
+                num(top));
     }
 
     // ---- reading --------------------------------------------------------------------------
 
-    private record Meta(UUID id, String name, Instant modified, int pages, int page, double zoom) { }
+    private record Meta(UUID id, String name, Instant modified, int pages, int page, double zoom) {
+    }
 
     private static Meta meta(String tex) throws IOException {
         Map<String, String> values = new HashMap<>();
         for (String line : tex.split("\n")) {
             if (!line.startsWith("%!")) {
-                if (line.startsWith("\\documentclass")) break;
+                if (line.startsWith("\\documentclass")) {
+                    break;
+                }
                 continue;
             }
             int space = line.indexOf(' ');
-            if (space > 2) values.put(line.substring(2, space), line.substring(space + 1).strip());
+            if (space > 2) {
+                values.put(line.substring(2, space), line.substring(space + 1).strip());
+            }
         }
         try {
-            if (!"1".equals(values.get("mathlab-pdf"))) throw new IOException("Unsupported LaTeX document version");
+            if (!"1".equals(values.get("mathlab-pdf"))) {
+                throw new IOException("Unsupported LaTeX document version");
+            }
             Meta meta = new Meta(UUID.fromString(values.get("id")),
                     URLDecoder.decode(values.get("name"), StandardCharsets.UTF_8),
                     Instant.ofEpochMilli(Long.parseLong(values.get("modified"))),
@@ -400,7 +462,9 @@ final class TexDocumentCodec {
                     Double.parseDouble(values.get("zoom")));
             if (meta.pages < 1 || meta.pages > 1000 || meta.name.isBlank() || meta.name.length() > 200
                     || meta.page < 0 || meta.page >= meta.pages || !Double.isFinite(meta.zoom)
-                    || meta.zoom < 0.35 || meta.zoom > 3) throw new IOException("Invalid LaTeX document header");
+                    || meta.zoom < 0.35 || meta.zoom > 3) {
+                throw new IOException("Invalid LaTeX document header");
+            }
             return meta;
         } catch (RuntimeException bad) {
             throw new IOException("Invalid LaTeX document header", bad);
@@ -410,7 +474,9 @@ final class TexDocumentCodec {
     static SavedPdfDocument parse(String tex, Map<String, byte[]> files) throws IOException {
         Meta meta = meta(tex);
         int start = tex.indexOf("\\begin{document}");
-        if (start < 0) throw new IOException("LaTeX document has no \\begin{document}");
+        if (start < 0) {
+            throw new IOException("LaTeX document has no \\begin{document}");
+        }
         Reader r = new Reader(tex, start + "\\begin{document}".length());
         PdfDocument doc = new PdfDocument();
         Map<String, GraphDefinition> graphs = new HashMap<>();
@@ -418,13 +484,20 @@ final class TexDocumentCodec {
         try {
             while (true) {
                 r.skip();
-                if (r.at("\\end{document}")) break;
+                if (r.at("\\end{document}")) {
+                    break;
+                }
                 r.expect("\\begin{mlpage}");
-                if (page > 0) doc.addPage();
+                if (page > 0) {
+                    doc.addPage();
+                }
                 List<Object[]> placed = new ArrayList<>();   // {order, placement}
                 while (true) {
                     r.skip();
-                    if (r.at("\\end{mlpage}")) { r.expect("\\end{mlpage}"); break; }
+                    if (r.at("\\end{mlpage}")) {
+                        r.expect("\\end{mlpage}");
+                        break;
+                    }
                     String command = r.command();
                     switch (command) {
                         case "mlbody" -> doc.setBody(page, parseSpans(r.arg(), files));
@@ -439,7 +512,7 @@ final class TexDocumentCodec {
                             String text = unescape(r.arg());
                             List<PdfDocument.NoteSpan> spans =   // a text box numbers on its own
                                     pdf_editor.domain.StructureNumbering.number(List.of(), parseSpans(r.arg(), files));
-                            placed.add(new Object[] {Integer.parseInt(layout[5]), PdfDocument.Placement.restore(id, null,
+                            placed.add(new Object[]{Integer.parseInt(layout[5]), PdfDocument.Placement.restore(id, null,
                                     g[0], g[1], g[2], g[3], text, spans, Integer.parseInt(layout[3]),
                                     Integer.parseInt(layout[4]), PdfDocument.ImageLayer.valueOf(layout[0]),
                                     PdfDocument.AnchorMode.valueOf(layout[1]), Integer.parseInt(layout[2]))});
@@ -450,21 +523,25 @@ final class TexDocumentCodec {
                             String[] layout = r.arg().split(",", -1);
                             String materialId = unescape(r.arg());
                             String title = unescape(r.arg());
-                            String formula = unraw(r.arg()), result = unraw(r.arg());
+                            String formula = unraw(r.arg());
+                            String result = unraw(r.arg());
                             String image = r.arg();
                             r.arg();   // display copy, for LaTeX only
                             byte[] png = null;
-                            int width = 0, height = 0;
+                            int width = 0;
+                            int height = 0;
                             if (!image.isEmpty()) {
                                 String[] parts = image.split(",", -1);
                                 png = files.get(parts[0]);
-                                if (png == null) throw new IOException("Picture " + parts[0] + " is missing");
+                                if (png == null) {
+                                    throw new IOException("Picture " + parts[0] + " is missing");
+                                }
                                 width = Integer.parseInt(parts[1]);
                                 height = Integer.parseInt(parts[2]);
                             }
                             PdfMaterial material = PdfMaterial.restore(materialId, title, formula, result, png,
                                     width, height, graphs.get(materialId));
-                            placed.add(new Object[] {Integer.parseInt(layout[5]), PdfDocument.Placement.restore(id,
+                            placed.add(new Object[]{Integer.parseInt(layout[5]), PdfDocument.Placement.restore(id,
                                     material, g[0], g[1], g[2], g[3], null, List.of(), Integer.parseInt(layout[3]),
                                     Integer.parseInt(layout[4]), PdfDocument.ImageLayer.valueOf(layout[0]),
                                     PdfDocument.AnchorMode.valueOf(layout[1]), Integer.parseInt(layout[2]))});
@@ -473,29 +550,41 @@ final class TexDocumentCodec {
                     }
                 }
                 placed.sort(Comparator.comparingInt(o -> (Integer) o[0]));
-                for (Object[] item : placed) doc.add(page, (PdfDocument.Placement) item[1]);
+                for (Object[] item : placed) {
+                    doc.add(page, (PdfDocument.Placement) item[1]);
+                }
                 page++;
             }
         } catch (RuntimeException bad) {
             throw new IOException("Invalid LaTeX document near character " + r.pos, bad);
         }
-        if (page != meta.pages) throw new IOException("LaTeX document page count mismatch");
+        if (page != meta.pages) {
+            throw new IOException("LaTeX document page count mismatch");
+        }
         List<List<PdfDocument.NoteSpan>> bodies = new ArrayList<>();
-        for (int p = 0; p < doc.pageCount(); p++) bodies.add(doc.body(p));
+        for (int p = 0; p < doc.pageCount(); p++) {
+            bodies.add(doc.body(p));
+        }
         List<List<PdfDocument.NoteSpan>> numbered = pdf_editor.domain.StructureNumbering.numberPages(bodies);
-        for (int p = 0; p < doc.pageCount(); p++) doc.setBody(p, numbered.get(p));
+        for (int p = 0; p < doc.pageCount(); p++) {
+            doc.setBody(p, numbered.get(p));
+        }
         try {
             return new SavedPdfDocument(meta.id, meta.name, meta.modified, doc, meta.page, meta.zoom);
-        } catch (IllegalArgumentException bad) { throw new IOException("Invalid LaTeX document", bad); }
+        } catch (IllegalArgumentException bad) {
+            throw new IOException("Invalid LaTeX document", bad);
+        }
     }
 
     private static float[] geometry(String text) {
         String[] parts = text.split(",", -1);
-        return new float[] {Float.parseFloat(parts[0]), Float.parseFloat(parts[1]),
+        return new float[]{Float.parseFloat(parts[0]), Float.parseFloat(parts[1]),
                 Float.parseFloat(parts[2]), Float.parseFloat(parts[3])};
     }
 
-    static List<PdfDocument.NoteSpan> parseSpans(String text) throws IOException { return parseSpans(text, null); }
+    static List<PdfDocument.NoteSpan> parseSpans(String text) throws IOException {
+        return parseSpans(text, null);
+    }
 
     /** Inverse of {@link #spans(List, Map)}; pictures are read from {@code files}. */
     static List<PdfDocument.NoteSpan> parseSpans(String text, Map<String, byte[]> files) throws IOException {
@@ -503,24 +592,32 @@ final class TexDocumentCodec {
         List<PdfDocument.NoteSpan> spans = new ArrayList<>();
         while (true) {
             r.skip();
-            if (r.pos >= text.length()) return spans;
+            if (r.pos >= text.length()) {
+                return spans;
+            }
             String command = r.command();
-            if (!List.of("mls", "mlm", "mlx", "mld").contains(command))
+            if (!List.of("mls", "mlm", "mlx", "mld").contains(command)) {
                 throw new IOException("Unexpected \\" + command + " in text");
+            }
             String family = unescape(r.arg());
             int size = Integer.parseInt(r.arg());
             String flags = r.arg();
             String content = r.arg();
-            boolean bold = flags.contains("b"), italic = flags.contains("i"), underline = flags.contains("u");
+            boolean bold = flags.contains("b");
+            boolean italic = flags.contains("i");
+            boolean underline = flags.contains("u");
             if (command.equals("mlx") || command.equals("mld")) {
                 pdf_editor.domain.Structure kind = pdf_editor.domain.Structure.byTexName(content);
                 String latex = r.arg();
-                if (command.equals("mld"))
+                if (command.equals("mld")) {
                     spans.add(kind.isMath() ? PdfDocument.NoteSpan.display(unraw(latex), kind, size, family)
-                            : PdfDocument.NoteSpan.block(kind, kind.isPicture() ? pictureSource(latex, files) : unraw(latex),
+                            : PdfDocument.NoteSpan.block(kind, kind.isPicture() ? pictureSource(latex, files) :
+                                    unraw(latex),
                             size, family));
-                else spans.add(PdfDocument.NoteSpan.label(kind, kind.takesArgument() ? unraw(latex) : null,
-                        bold, italic, size, family));
+                } else {
+                    spans.add(PdfDocument.NoteSpan.label(kind, kind.takesArgument() ? unraw(latex) : null,
+                            bold, italic, size, family));
+                }
                 continue;
             }
             spans.add(command.equals("mlm")
@@ -531,7 +628,9 @@ final class TexDocumentCodec {
     }
 
     private static String unraw(String arg) throws IOException {
-        if (arg.startsWith("\\mlraw{") && arg.endsWith("}")) return unbase64(arg.substring(7, arg.length() - 1));
+        if (arg.startsWith("\\mlraw{") && arg.endsWith("}")) {
+            return unbase64(arg.substring(7, arg.length() - 1));
+        }
         return arg;
     }
 
@@ -540,12 +639,23 @@ final class TexDocumentCodec {
         StringBuilder out = new StringBuilder(tex.length());
         for (int i = 0; i < tex.length(); i++) {
             char c = tex.charAt(i);
-            if (c != '\\') { out.append(c); continue; }
-            if (i + 1 >= tex.length()) throw new IOException("Stray backslash in text");
+            if (c != '\\') {
+                out.append(c);
+                continue;
+            }
+            if (i + 1 >= tex.length()) {
+                throw new IOException("Stray backslash in text");
+            }
             char next = tex.charAt(i + 1);
-            if ("{}$&#_%".indexOf(next) >= 0) { out.append(next); i++; continue; }
+            if ("{}$&#_%".indexOf(next) >= 0) {
+                out.append(next);
+                i++;
+                continue;
+            }
             int end = i + 1;
-            while (end < tex.length() && Character.isLetter(tex.charAt(end))) end++;
+            while (end < tex.length() && Character.isLetter(tex.charAt(end))) {
+                end++;
+            }
             String name = tex.substring(i + 1, end);
             if (name.equals("mlchar")) {
                 int close = tex.indexOf('}', end);
@@ -553,7 +663,9 @@ final class TexDocumentCodec {
                 i = close;
                 continue;
             }
-            if (!tex.startsWith("{}", end)) throw new IOException("Unexpected \\" + name + " in text");
+            if (!tex.startsWith("{}", end)) {
+                throw new IOException("Unexpected \\" + name + " in text");
+            }
             out.append(switch (name) {
                 case "textbackslash" -> '\\';
                 case "textasciicircum" -> '^';
@@ -572,35 +684,67 @@ final class TexDocumentCodec {
     private static final class Reader {
         final String s;
         int pos;
-        Reader(String s, int pos) { this.s = s; this.pos = pos; }
+
+        Reader(String s, int pos) {
+            this.s = s;
+            this.pos = pos;
+        }
 
         void skip() {
             while (pos < s.length()) {
                 char c = s.charAt(pos);
-                if (Character.isWhitespace(c)) pos++;
-                else if (c == '%') { while (pos < s.length() && s.charAt(pos) != '\n') pos++; }
-                else return;
+                if (Character.isWhitespace(c)) {
+                    pos++;
+                } else if (c == '%') {
+                    while (pos < s.length() && s.charAt(pos) != '\n') {
+                        pos++;
+                    }
+                } else {
+                    return;
+                }
             }
         }
-        boolean at(String text) { return s.startsWith(text, pos); }
+
+        boolean at(String text) {
+            return s.startsWith(text, pos);
+        }
+
         void expect(String text) throws IOException {
-            if (!at(text)) throw new IOException("Expected " + text + " at character " + pos);
+            if (!at(text)) {
+                throw new IOException("Expected " + text + " at character " + pos);
+            }
             pos += text.length();
         }
+
         String command() throws IOException {
-            if (pos >= s.length() || s.charAt(pos) != '\\') throw new IOException("Expected a command at character " + pos);
+            if (pos >= s.length() || s.charAt(pos) != '\\') {
+                throw new IOException("Expected a command at character " + pos);
+            }
             int start = ++pos;
-            while (pos < s.length() && Character.isLetter(s.charAt(pos))) pos++;
+            while (pos < s.length() && Character.isLetter(s.charAt(pos))) {
+                pos++;
+            }
             return s.substring(start, pos);
         }
+
         String arg() throws IOException {
-            if (pos >= s.length() || s.charAt(pos) != '{') throw new IOException("Expected { at character " + pos);
-            int depth = 0, start = pos + 1;
+            if (pos >= s.length() || s.charAt(pos) != '{') {
+                throw new IOException("Expected { at character " + pos);
+            }
+            int depth = 0;
+            int start = pos + 1;
             for (int i = pos; i < s.length(); i++) {
                 char c = s.charAt(i);
-                if (c == '\\') { i++; continue; }
-                if (c == '{') depth++;
-                else if (c == '}' && --depth == 0) { pos = i + 1; return s.substring(start, i); }
+                if (c == '\\') {
+                    i++;
+                    continue;
+                }
+                if (c == '{') {
+                    depth++;
+                } else if (c == '}' && --depth == 0) {
+                    pos = i + 1;
+                    return s.substring(start, i);
+                }
             }
             throw new IOException("Missing } after character " + start);
         }

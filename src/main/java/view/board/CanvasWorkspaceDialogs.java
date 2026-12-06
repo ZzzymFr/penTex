@@ -23,7 +23,8 @@ public final class CanvasWorkspaceDialogs {
     private final Component parent;
     private CanvasState lastSavedState;
     private String currentName = "Untitled canvas";
-    private java.util.function.Consumer<CanvasState> graphRestorer = state -> { };
+    private java.util.function.Consumer<CanvasState> graphRestorer = state -> {
+    };
 
     /** Canvas-specific presentation adapter; the workspace use case never sees Swing cards. */
     public void setGraphRestorer(java.util.function.Consumer<CanvasState> restorer) {
@@ -39,27 +40,38 @@ public final class CanvasWorkspaceDialogs {
 
     /** Save immediately when named, and never overwrite an unchanged saved canvas. */
     public void save() {
-        if (workspace.currentId().isPresent() && !hasUnsavedChanges()) return;
+        if (workspace.currentId().isPresent() && !hasUnsavedChanges()) {
+            return;
+        }
         saveCurrent(false);
     }
 
     /** A plain, immutable state snapshot for the workspace toolbar (the domain never knows Swing). */
     public SaveMenuState saveMenuState() {
-        if (workspace.currentId().isEmpty()) return SaveMenuState.newCanvas();
+        if (workspace.currentId().isEmpty()) {
+            return SaveMenuState.newCanvas();
+        }
         return new SaveMenuState(currentName, hasUnsavedChanges()
                 ? SaveMenuState.Phase.MODIFIED : SaveMenuState.Phase.SAVED);
     }
 
     /** The caller may bind this to Shift+Ctrl/Cmd+S or a menu action. */
-    public void saveAs() { saveCurrent(true); }
+    public void saveAs() {
+        saveCurrent(true);
+    }
 
     private boolean saveCurrent(boolean saveAs) {
         try {
             String name = currentName;
             if (saveAs || workspace.currentId().isEmpty()) {
                 name = GlassDialogs.input(parent, "Save Canvas", "Name", currentName, "Save");
-                if (name == null) return false;
-                if (name.isBlank()) { GlassDialogs.warning(parent, "Please provide a canvas name."); return false; }
+                if (name == null) {
+                    return false;
+                }
+                if (name.isBlank()) {
+                    GlassDialogs.warning(parent, "Please provide a canvas name.");
+                    return false;
+                }
             }
             CanvasState state = canvas.exportCanvasState();
             SavedCanvas saved = workspace.save(state, name, saveAs);
@@ -86,7 +98,9 @@ public final class CanvasWorkspaceDialogs {
     }
 
     private boolean confirmDiscardOrSave(String beforeWhat) {
-        if (!hasUnsavedChanges()) return true;
+        if (!hasUnsavedChanges()) {
+            return true;
+        }
         GlassDialogs.UnsavedDecision decision = GlassDialogs.unsavedChanges(parent, currentName, beforeWhat);
         return decision == GlassDialogs.UnsavedDecision.DONT_SAVE
                 || (decision == GlassDialogs.UnsavedDecision.SAVE && saveCurrent(false));
@@ -94,7 +108,9 @@ public final class CanvasWorkspaceDialogs {
 
     /** New is intentionally unsaved until the first Save prompts for a name. */
     public void newCanvas() {
-        if (!confirmDiscardOrSave("starting a new canvas")) return;
+        if (!confirmDiscardOrSave("starting a new canvas")) {
+            return;
+        }
         try {
             CanvasState empty = new CanvasState(List.of(), List.of(), List.of(), 1, 0, 0);
             canvas.restoreCanvasState(empty);
@@ -113,29 +129,40 @@ public final class CanvasWorkspaceDialogs {
             picker.onDelete(saved -> {
                 boolean confirmed = GlassDialogs.confirm(picker, "Delete Canvas",
                         "Permanently delete “" + saved.name() + "”? This cannot be undone.", "Delete");
-                if (!confirmed) return;
+                if (!confirmed) {
+                    return;
+                }
                 try {
                     boolean deletingCurrent = workspace.currentId().filter(saved.id()::equals).isPresent();
                     workspace.delete(saved.id());
                     picker.removeSaved(saved.id());
-                    if (deletingCurrent) { lastSavedState = null; currentName = "Untitled canvas"; }
+                    if (deletingCurrent) {
+                        lastSavedState = null;
+                        currentName = "Untitled canvas";
+                    }
                     GlassNotices.showSuccess(parent, "Deleted “" + saved.name() + "”");
                 } catch (IOException | IllegalArgumentException failure) {
                     GlassNotices.showError(parent, "Can't delete canvas", failure.getMessage());
                 }
             });
-            if (!GlassDialogs.choose(parent, "", picker, "Open", picker::onDoubleClick)) return;
+            if (!GlassDialogs.choose(parent, "", picker, "Open", picker::onDoubleClick)) {
+                return;
+            }
             if (picker.choice() == SavedCanvasChooser.Choice.NEW) {
                 newCanvas();
                 return;
             }
             SavedCanvas chosen = picker.selected();
-            if (chosen == null) return;
+            if (chosen == null) {
+                return;
+            }
             if (picker.choice() == SavedCanvasChooser.Choice.RENAME) {
                 rename(chosen);
                 return;
             }
-            if (!confirmDiscardOrSave("opening another canvas")) return;
+            if (!confirmDiscardOrSave("opening another canvas")) {
+                return;
+            }
             SavedCanvas opened = workspace.open(chosen.id());
             canvas.restoreCanvasState(opened.state());
             graphRestorer.accept(opened.state());
@@ -149,7 +176,9 @@ public final class CanvasWorkspaceDialogs {
     /** A rename updates metadata only; it does not discard or overwrite unsaved ink. */
     private void rename(SavedCanvas chosen) {
         String name = GlassDialogs.input(parent, "Rename Canvas", "Name", chosen.name(), "Rename");
-        if (name == null) return;
+        if (name == null) {
+            return;
+        }
         if (name.isBlank()) {
             GlassDialogs.warning(parent, "Please provide a canvas name.");
             return;

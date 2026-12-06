@@ -33,12 +33,14 @@ final class FocusMorph extends JComponent {
     }
 
     // see-through while the board paints itself for a snapshot, else it hides what's under it
-    @Override public boolean isOpaque() {
+    @Override
+    public boolean isOpaque() {
         return !capturing && before != null;
     }
 
     // never takes clicks, the real UI under it is already live
-    @Override public boolean contains(int x, int y) {
+    @Override
+    public boolean contains(int x, int y) {
         return false;
     }
 
@@ -64,7 +66,9 @@ final class FocusMorph extends JComponent {
     }
 
     void land(BufferedImage after, Rectangle to) {
-        if (before == null) return;
+        if (before == null) {
+            return;
+        }
         this.after = after;
         this.to = new Rectangle(to);
         duration = Motion.reduced() ? REDUCED_DURATION_NANOS : DURATION_NANOS;
@@ -78,7 +82,9 @@ final class FocusMorph extends JComponent {
         started = 0;
         before = null;
         after = null;
-        if (frame != null) frame.flush();
+        if (frame != null) {
+            frame.flush();
+        }
         frame = null;
         setVisible(false);
         java.awt.Container parent = getParent();
@@ -89,18 +95,28 @@ final class FocusMorph extends JComponent {
     }
 
     private void step() {
-        if (after == null) { timer.stop(); return; }
+        if (after == null) {
+            timer.stop();
+            return;
+        }
         long elapsed = System.nanoTime() - started;
         progress = progressAt(elapsed, duration);
-        if (progress >= 1f) cancel();
-        else repaint();
+        if (progress >= 1f) {
+            cancel();
+        } else {
+            repaint();
+        }
     }
 
     /** Critically damped, normalized to a fixed wall-clock duration. A slow frame
      * skips ahead rather than making the entire focus transition play in slow motion. */
     static float progressAt(long elapsed, long duration) {
-        if (elapsed <= 0) return 0f;
-        if (elapsed >= duration) return 1f;
+        if (elapsed <= 0) {
+            return 0f;
+        }
+        if (elapsed >= duration) {
+            return 1f;
+        }
         double t = 9.0 * elapsed / duration;
         double end = 1 - 10 * Math.exp(-9.0);
         return (float) ((1 - (1 + t) * Math.exp(-t)) / end);
@@ -112,16 +128,24 @@ final class FocusMorph extends JComponent {
 
     /** Cap only the temporary focus pictures, not the page, graphs or PDF export. */
     static double snapshotScale(int width, int height, double nativeScale) {
-        if (width <= 0 || height <= 0) return 1;
+        if (width <= 0 || height <= 0) {
+            return 1;
+        }
         return Math.min(nativeScale, Math.sqrt(MAX_TRANSITION_PIXELS / ((double) width * height)));
     }
 
-    @Override protected void paintComponent(Graphics g) {
-        if (capturing || before == null) return;
+    @Override
+    protected void paintComponent(Graphics g) {
+        if (capturing || before == null) {
+            return;
+        }
         Graphics2D g2 = (Graphics2D) g.create();
         try {
-            int w = getWidth(), h = getHeight();
-            if (w <= 0 || h <= 0) return;
+            int w = getWidth();
+            int h = getHeight();
+            if (w <= 0 || h <= 0) {
+                return;
+            }
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             if (after == null || progress == 0f) {
                 g2.drawImage(before, 0, 0, w, h, null);
@@ -130,7 +154,9 @@ final class FocusMorph extends JComponent {
             // Composite at the bounded snapshot resolution and scale only once to the
             // device. Four full-retina alpha blends used to monopolize the EDT.
             if (frame == null || frame.getWidth() != after.getWidth() || frame.getHeight() != after.getHeight()) {
-                if (frame != null) frame.flush();
+                if (frame != null) {
+                    frame.flush();
+                }
                 frame = new BufferedImage(after.getWidth(), after.getHeight(), BufferedImage.TYPE_INT_RGB);
             }
             Graphics2D scene = frame.createGraphics();
@@ -138,9 +164,13 @@ final class FocusMorph extends JComponent {
                 scene.scale(frame.getWidth() / (double) w, frame.getHeight() / (double) h);
                 scene.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 paintScene(scene, w, h);
-            } finally { scene.dispose(); }
+            } finally {
+                scene.dispose();
+            }
             g2.drawImage(frame, 0, 0, w, h, null);
-        } finally { g2.dispose(); }
+        } finally {
+            g2.dispose();
+        }
     }
 
     private void paintScene(Graphics2D g, int w, int h) {
@@ -159,7 +189,9 @@ final class FocusMorph extends JComponent {
     // src is in board coordinates; the bounded snapshot may have a fractional scale.
     private static void part(Graphics2D g, BufferedImage img, Rectangle src, Rectangle dst,
                              int boardWidth, int boardHeight) {
-        if (src.isEmpty() || dst.isEmpty() || boardWidth <= 0 || boardHeight <= 0) return;
+        if (src.isEmpty() || dst.isEmpty() || boardWidth <= 0 || boardHeight <= 0) {
+            return;
+        }
         double sx = img.getWidth() / (double) boardWidth;
         double sy = img.getHeight() / (double) boardHeight;
         g.drawImage(img, dst.x, dst.y, dst.x + dst.width, dst.y + dst.height,

@@ -92,12 +92,20 @@ public enum Structure {
         ENVIRONMENT("Environment");
 
         private final String title;
-        Category(String title) { this.title = title; }
-        public String title() { return title; }
+
+        Category(String title) {
+            this.title = title;
+        }
+
+        public String title() {
+            return title;
+        }
     }
 
-    private enum Role { LINE, HEADING, HEADED_ENVIRONMENT, CONTENTS, LIST, ITEM, BLOCK, STATEMENT,
-        UPRIGHT_STATEMENT, PROOF, MATH, NUMBERED_MATH, TABLE, FLOAT, CAPTION, PICTURE, BOX, COLUMNS, END }
+    private enum Role {
+        LINE, HEADING, HEADED_ENVIRONMENT, CONTENTS, LIST, ITEM, BLOCK, STATEMENT,
+        UPRIGHT_STATEMENT, PROOF, MATH, NUMBERED_MATH, TABLE, FLOAT, CAPTION, PICTURE, BOX, COLUMNS, END
+    }
 
     private final String texName;
     private final String title;
@@ -112,61 +120,137 @@ public enum Structure {
     }
 
     /** Its LaTeX name: the command or environment typed to insert it, and its name in saved files. */
-    public String texName() { return texName; }
+    public String texName() {
+        return texName;
+    }
+
     /** The word in its label or heading ("Theorem", "Abstract"); empty when it has none. */
-    public String title() { return title; }
-    public Category category() { return category; }
+    public String title() {
+        return title;
+    }
+
+    public Category category() {
+        return category;
+    }
 
     /** Title, author, date: centred lines of the title block. */
-    public boolean isTitleLine() { return role == Role.LINE; }
-    public boolean isHeading() { return role == Role.HEADING; }
+    public boolean isTitleLine() {
+        return role == Role.LINE;
+    }
+
+    public boolean isHeading() {
+        return role == Role.HEADING;
+    }
+
     /** Styles only its own paragraph, which Enter ends: headings, title lines and captions. */
-    public boolean isParagraphScoped() { return role == Role.HEADING || role == Role.LINE || role == Role.CAPTION; }
+    public boolean isParagraphScoped() {
+        return role == Role.HEADING || role == Role.LINE || role == Role.CAPTION;
+    }
+
     /** Opened by \begin, closed by \end; may span many paragraphs. */
     public boolean isEnvironment() {
         return role == Role.HEADED_ENVIRONMENT || role == Role.LIST || role == Role.BLOCK || isStatement()
                 || role == Role.PROOF || role == Role.FLOAT || isColumnLayout();
     }
+
     /** Figure and table: their content is centred and their captions are numbered after them. */
-    public boolean isFloat() { return role == Role.FLOAT; }
+    public boolean isFloat() {
+        return role == Role.FLOAT;
+    }
+
     /** "Figure 1: ..." or "Table 1: ..." in the float it is in. */
-    public boolean isCaption() { return role == Role.CAPTION; }
+    public boolean isCaption() {
+        return role == Role.CAPTION;
+    }
+
     /** A table drawn from its LaTeX source: tabular (text cells) or array (math cells). */
-    public boolean isTable() { return role == Role.TABLE; }
+    public boolean isTable() {
+        return role == Role.TABLE;
+    }
+
     /** A picture (\includegraphics) drawn from its image data. */
-    public boolean isPicture() { return role == Role.PICTURE; }
+    public boolean isPicture() {
+        return role == Role.PICTURE;
+    }
+
     /** Minipage and multicols: their paragraphs are set in columns instead of the full text width. */
-    public boolean isColumnLayout() { return role == Role.BOX || role == Role.COLUMNS; }
+    public boolean isColumnLayout() {
+        return role == Role.BOX || role == Role.COLUMNS;
+    }
+
     /** Multicols: its paragraphs are balanced over its number of columns. */
-    public boolean isMulticols() { return role == Role.COLUMNS; }
+    public boolean isMulticols() {
+        return role == Role.COLUMNS;
+    }
+
     /** Its \begin carries an argument: a minipage's width, the number of multicols columns. */
-    public boolean takesArgument() { return isColumnLayout(); }
+    public boolean takesArgument() {
+        return isColumnLayout();
+    }
+
     /** The argument a new one gets when none is given. */
     public String defaultArgument() {
         return role == Role.BOX ? "0.48\\textwidth" : role == Role.COLUMNS ? "2" : "";
     }
+
     /** Drawn content on a paragraph of its own: display math, the contents, a table, a picture. */
-    public boolean isBlock() { return isMath() || isContents() || isTable() || isPicture(); }
+    public boolean isBlock() {
+        return isMath() || isContents() || isTable() || isPicture();
+    }
+
     /**
      * Its span carries LaTeX source (in {@code math}): a display formula's LaTeX, a table's columns and
      * rows, a picture's data, an environment's argument.
      */
-    public boolean carriesSource() { return isMath() || isTable() || isPicture() || takesArgument(); }
-    public boolean isList() { return role == Role.LIST; }
-    public boolean isItem() { return role == Role.ITEM; }
+    public boolean carriesSource() {
+        return isMath() || isTable() || isPicture() || takesArgument();
+    }
+
+    public boolean isList() {
+        return role == Role.LIST;
+    }
+
+    public boolean isItem() {
+        return role == Role.ITEM;
+    }
+
     /** Quote, center, verbatim, ...: text set off by indentation or alignment. */
-    public boolean isTextBlock() { return role == Role.BLOCK; }
+    public boolean isTextBlock() {
+        return role == Role.BLOCK;
+    }
+
     /** Its heading ("Abstract", "References") is a paragraph of its own above its text. */
-    public boolean hasHeadingParagraph() { return role == Role.HEADED_ENVIRONMENT || this == BIBLIOGRAPHY; }
+    public boolean hasHeadingParagraph() {
+        return role == Role.HEADED_ENVIRONMENT || this == BIBLIOGRAPHY;
+    }
+
     /** Theorem, lemma, ... and definition, example, remark: one shared counter. */
-    public boolean isStatement() { return role == Role.STATEMENT || role == Role.UPRIGHT_STATEMENT; }
+    public boolean isStatement() {
+        return role == Role.STATEMENT || role == Role.UPRIGHT_STATEMENT;
+    }
+
     /** Its text is italic (theorem-like statements, as amsthm sets them). */
-    public boolean italicBody() { return role == Role.STATEMENT; }
-    public boolean isProof() { return role == Role.PROOF; }
-    public boolean isContents() { return role == Role.CONTENTS; }
-    public boolean isEnd() { return role == Role.END; }
+    public boolean italicBody() {
+        return role == Role.STATEMENT;
+    }
+
+    public boolean isProof() {
+        return role == Role.PROOF;
+    }
+
+    public boolean isContents() {
+        return role == Role.CONTENTS;
+    }
+
+    public boolean isEnd() {
+        return role == Role.END;
+    }
+
     /** A display formula (on a line of its own) rather than a label. */
-    public boolean isMath() { return role == Role.MATH || role == Role.NUMBERED_MATH; }
+    public boolean isMath() {
+        return role == Role.MATH || role == Role.NUMBERED_MATH;
+    }
+
     /** Carries a number of its own: headings (but \paragraph), statements, numbered equations. */
     public boolean isNumbered() {
         return (role == Role.HEADING && this != PARAGRAPH) || isStatement() || role == Role.NUMBERED_MATH;
@@ -175,21 +259,35 @@ public enum Structure {
     /** All structure of one category, in menu order. */
     public static List<Structure> of(Category category) {
         List<Structure> kinds = new ArrayList<>();
-        for (Structure s : values()) if (s.category == category) kinds.add(s);
+        for (Structure s : values()) {
+            if (s.category == category) {
+                kinds.add(s);
+            }
+        }
         return kinds;
     }
 
     /** The structure a typed {@code \name} (or {@code \begin{name}}) stands for, if it is typed that way. */
     public static Optional<Structure> byCommand(String name) {
-        if (name == null) return Optional.empty();
+        if (name == null) {
+            return Optional.empty();
+        }
         String n = name.toLowerCase(Locale.ROOT);
-        for (Structure s : values()) if (s.texName.equals(n) && !s.isMath()) return Optional.of(s);
+        for (Structure s : values()) {
+            if (s.texName.equals(n) && !s.isMath()) {
+                return Optional.of(s);
+            }
+        }
         return Optional.empty();
     }
 
     /** Inverse of {@link #texName()} for saved files. */
     public static Structure byTexName(String name) {
-        for (Structure s : values()) if (s.texName.equals(name)) return s;
+        for (Structure s : values()) {
+            if (s.texName.equals(name)) {
+                return s;
+            }
+        }
         throw new IllegalArgumentException("Unknown structure " + name);
     }
 }

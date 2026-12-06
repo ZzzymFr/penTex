@@ -626,8 +626,8 @@ public class DifferentialEquationParser {
 
     static {
         String[] names = {"alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta", "eta", "theta",
-            "vartheta", "kappa", "lambda", "mu", "nu", "xi", "rho", "sigma", "tau", "phi", "varphi", "chi",
-            "psi", "omega"};
+                "vartheta", "kappa", "lambda", "mu", "nu", "xi", "rho", "sigma", "tau", "phi", "varphi", "chi",
+                "psi", "omega"};
         String glyphs = "αβγδεεζηθϑκλμνξρστφφχψω";
         for (int k = 0; k < names.length; k++) {
             GREEK_GLYPHS.put("\\" + names[k], String.valueOf(glyphs.charAt(k)));

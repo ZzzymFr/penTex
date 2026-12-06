@@ -6,7 +6,7 @@ import pdf_editor.adapter.SelectedInkRegistry;
 import pdf_editor.use_case.SelectionToHistory;
 import view.DrawingCanvas;
 import view.glass.GlassDialogs;
-import javax.swing.*;
+
 import javax.swing.plaf.basic.BasicPopupMenuUI;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -22,17 +22,37 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Objects;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.SwingWorker;
 
 /** View-only context commands; the use case validates and publishes the result. */
 public final class CanvasHistorySelectionMenu {
-    private CanvasHistorySelectionMenu() { }
-    public static void install(DrawingCanvas canvas, SelectionToHistory<BufferedImage> action, SelectedInkRegistry registry) {
-        Objects.requireNonNull(canvas); Objects.requireNonNull(action); Objects.requireNonNull(registry);
+    private CanvasHistorySelectionMenu() {
+    }
+
+    public static void install(DrawingCanvas canvas, SelectionToHistory<BufferedImage> action,
+                               SelectedInkRegistry registry) {
+        Objects.requireNonNull(canvas);
+        Objects.requireNonNull(action);
+        Objects.requireNonNull(registry);
         canvas.addMouseListener(new MouseAdapter() {
-            @Override public void mousePressed(MouseEvent event) { popup(event); }
-            @Override public void mouseReleased(MouseEvent event) { popup(event); }
+            @Override
+            public void mousePressed(MouseEvent event) {
+                popup(event);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                popup(event);
+            }
+
             private void popup(MouseEvent event) {
-                if (!event.isPopupTrigger() || canvas.selectedInkSnapshot().isEmpty()) return;
+                if (!event.isPopupTrigger() || canvas.selectedInkSnapshot().isEmpty()) {
+                    return;
+                }
                 GlassSelectionMenu menu = new GlassSelectionMenu();
                 JButton formula = menu.addAction("Recognize selection → History");
                 formula.addActionListener(e -> {
@@ -41,8 +61,13 @@ public final class CanvasHistorySelectionMenu {
                     String selectedResult = canvas.selectedAnswer();
                     formula.setEnabled(false);
                     new SwingWorker<String, Void>() {
-                        @Override protected String doInBackground() throws Exception { return action.recognize(image); }
-                        @Override protected void done() {
+                        @Override
+                        protected String doInBackground() throws Exception {
+                            return action.recognize(image);
+                        }
+
+                        @Override
+                        protected void done() {
                             try {
                                 String latex = get();
                                 if (canvas.containsAllInk(strokes)) {
@@ -52,7 +77,8 @@ public final class CanvasHistorySelectionMenu {
                                 }
                             } catch (Exception failure) {
                                 GlassDialogs.error(canvas, "Recognition failed: " +
-                                        (failure.getCause() == null ? failure.getMessage() : failure.getCause().getMessage()));
+                                        (failure.getCause() == null ? failure.getMessage() :
+                                                failure.getCause().getMessage()));
                             }
                         }
                     }.execute();
@@ -61,7 +87,8 @@ public final class CanvasHistorySelectionMenu {
                 ink.addActionListener(e -> {
                     List<Stroke> strokes = canvas.selectedInkSnapshot();
                     if (!strokes.isEmpty()) {
-                        registry.track(action.addInk(PngImages.encode(SelectedInkArtwork.render(canvas, true))).id(), strokes);
+                        registry.track(action.addInk(PngImages.encode(SelectedInkArtwork.render(canvas, true))).id(),
+                                strokes);
                     }
                 });
                 menu.show(canvas, event.getX(), event.getY());
@@ -75,7 +102,8 @@ public final class CanvasHistorySelectionMenu {
         private static final int INSET = 6;
         private static final int WIDTH = 250;
         private final JPanel surface = new JPanel(null) {
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 int w = getWidth() - 1;
@@ -123,7 +151,8 @@ public final class CanvasHistorySelectionMenu {
                 setRolloverEnabled(true);
             }
 
-            @Override protected void paintComponent(Graphics graphics) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,

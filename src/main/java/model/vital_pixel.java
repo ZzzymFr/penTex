@@ -32,11 +32,15 @@ public final class vital_pixel implements AutoCloseable {
     }
 
     public NDManager manager() {
-        if (closed) throw new IllegalStateException("vital_pixel 已关闭");
+        if (closed) {
+            throw new IllegalStateException("vital_pixel 已关闭");
+        }
         return runtime.manager();
     }
 
-    public Device device() { return manager().getDevice(); }
+    public Device device() {
+        return manager().getDevice();
+    }
 
     /** 已预处理的输入：[B,3,H,W]，H 和 W 都是 16 的倍数（多行公式更高）；不重复缩放或反色。 */
     public NDArray forward(NDArray image) throws TranslateException {
@@ -64,7 +68,9 @@ public final class vital_pixel implements AutoCloseable {
     public void close() {
         if (!closed) {
             closed = true;
-            if (ownsRuntime) runtime.close();
+            if (ownsRuntime) {
+                runtime.close();
+            }
         }
     }
 }

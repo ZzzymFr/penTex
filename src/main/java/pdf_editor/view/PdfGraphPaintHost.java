@@ -44,14 +44,45 @@ final class PdfGraphPaintHost extends JComponent {
         // The real card still owns all input. A synchronous plot can reuse its
         // last raster on unrelated ancestor paints, but never after input.
         MouseAdapter input = new MouseAdapter() {
-            @Override public void mouseEntered(MouseEvent e) { inputChanged(); }
-            @Override public void mouseExited(MouseEvent e) { inputChanged(); }
-            @Override public void mouseMoved(MouseEvent e) { inputChanged(); }
-            @Override public void mouseDragged(MouseEvent e) { inputChanged(); }
-            @Override public void mousePressed(MouseEvent e) { inputChanged(); }
-            @Override public void mouseReleased(MouseEvent e) { inputChanged(); }
-            @Override public void mouseClicked(MouseEvent e) { inputChanged(); }
-            @Override public void mouseWheelMoved(MouseWheelEvent e) { inputChanged(); }
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                inputChanged();
+            }
+
+            @Override
+            public void mouseWheelMoved(MouseWheelEvent e) {
+                inputChanged();
+            }
         };
         card.addMouseListener(input);
         card.addMouseMotionListener(input);
@@ -59,12 +90,20 @@ final class PdfGraphPaintHost extends JComponent {
     }
 
     void setActive(boolean active) {
-        if (card.isVisible() != active) { card.setVisible(active); invalidateFrame(); }
-        if (isVisible() != active) setVisible(active);
-        if (!active) clearFrame();
+        if (card.isVisible() != active) {
+            card.setVisible(active);
+            invalidateFrame();
+        }
+        if (isVisible() != active) {
+            setVisible(active);
+        }
+        if (!active) {
+            clearFrame();
+        }
     }
 
-    @Override public void setBounds(int x, int y, int width, int height) {
+    @Override
+    public void setBounds(int x, int y, int width, int height) {
         boolean resized = width != getWidth() || height != getHeight();
         super.setBounds(x, y, width, height);
         if (resized) {
@@ -75,16 +114,22 @@ final class PdfGraphPaintHost extends JComponent {
 
     /** A repaint requested by the real card must pass through the same bounded
      * painter, not bypass it via Swing's dirty-component fast path. */
-    @Override protected boolean isPaintingOrigin() { return true; }
+    @Override
+    protected boolean isPaintingOrigin() {
+        return true;
+    }
 
-    @Override public void paintImmediately(int x, int y, int width, int height) {
+    @Override
+    public void paintImmediately(int x, int y, int width, int height) {
         // Swing redirects direct child paint requests here. Surface plots also
         // deliver frames asynchronously and are deliberately never cached as stable.
         invalidateFrame();
         super.paintImmediately(x, y, width, height);
     }
 
-    void invalidateFrame() { frameDirty = true; }
+    void invalidateFrame() {
+        frameDirty = true;
+    }
 
     private void inputChanged() {
         lastInputNanos = System.nanoTime();
@@ -100,20 +145,28 @@ final class PdfGraphPaintHost extends JComponent {
     }
 
     private void scheduleSurfacePaint(long remainingNanos) {
-        if (deferredSurfacePaint.isRunning()) return;
+        if (deferredSurfacePaint.isRunning()) {
+            return;
+        }
         int delay = (int) Math.max(1, (remainingNanos + 999_999) / 1_000_000);
         deferredSurfacePaint.setInitialDelay(delay);
         deferredSurfacePaint.start();
     }
 
-    @Override protected void paintChildren(Graphics graphics) {
-        if (!card.isVisible() || getWidth() <= 0 || getHeight() <= 0) return;
+    @Override
+    protected void paintChildren(Graphics graphics) {
+        if (!card.isVisible() || getWidth() <= 0 || getHeight() <= 0) {
+            return;
+        }
         if (!(graphics instanceof Graphics2D target) || isPaintingForPrint()) {
             super.paintChildren(graphics);
             return;
         }
-        int width = getWidth(), height = getHeight();
-        if (!target.hitClip(0, 0, width, height)) return;
+        int width = getWidth();
+        int height = getHeight();
+        if (!target.hitClip(0, 0, width, height)) {
+            return;
+        }
         AffineTransform tx = target.getTransform();
         double device = Math.max(Math.abs(tx.getScaleX()), Math.abs(tx.getScaleY()));
         if (!Double.isFinite(device) || device <= 0 || tx.getShearX() != 0 || tx.getShearY() != 0) {
@@ -158,7 +211,9 @@ final class PdfGraphPaintHost extends JComponent {
                 // on its efficient path, with no changes to its layout or hit testing.
                 raster.scale(scale, scale);
                 card.print(raster);
-            } finally { raster.dispose(); }
+            } finally {
+                raster.dispose();
+            }
             frameDirty = false;
             frameScale = scale;
             boolean activeInput = now - lastInputNanos < 250_000_000L;
@@ -169,11 +224,15 @@ final class PdfGraphPaintHost extends JComponent {
         try {
             output.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             output.drawImage(frame, 0, 0, width, height, null);
-        } finally { output.dispose(); }
+        } finally {
+            output.dispose();
+        }
     }
 
     void clearFrame() {
-        if (frame != null) frame.flush();
+        if (frame != null) {
+            frame.flush();
+        }
         frame = null;
         frameDirty = true;
         frameScale = 0;
@@ -181,7 +240,8 @@ final class PdfGraphPaintHost extends JComponent {
         deferredSurfacePaint.stop();
     }
 
-    @Override public void removeNotify() {
+    @Override
+    public void removeNotify() {
         clearFrame();
         super.removeNotify();
     }

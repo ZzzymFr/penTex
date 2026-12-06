@@ -29,15 +29,26 @@ final class LibraryHeaderCloseButton extends JButton {
         setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         addActionListener(e -> closeLibrary.run());
         addMouseListener(new MouseAdapter() {
-            @Override public void mouseEntered(MouseEvent e) { hovered = true; repaint(); }
-            @Override public void mouseExited(MouseEvent e) { hovered = false; repaint(); }
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                hovered = true;
+                repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                hovered = false;
+                repaint();
+            }
         });
     }
 
-    @Override protected void paintComponent(Graphics graphics) {
+    @Override
+    protected void paintComponent(Graphics graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        int w = getWidth(), h = getHeight();
+        int w = getWidth();
+        int h = getHeight();
         g.setColor(hovered ? new Color(231, 236, 244) : new Color(246, 248, 251));
         g.fillRoundRect(1, 1, w - 3, h - 3, 11, 11);
         g.setColor(new Color(213, 218, 227));
@@ -45,9 +56,10 @@ final class LibraryHeaderCloseButton extends JButton {
         g.drawRoundRect(1, 1, w - 3, h - 3, 11, 11);
         g.setColor(new Color(79, 88, 103));
         g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        double cx = (w - 1) / 2.0, cy = (h - 1) / 2.0;
-        g.drawLine((int)(cx - 4), (int)(cy - 4), (int)(cx + 4), (int)(cy + 4));
-        g.drawLine((int)(cx + 4), (int)(cy - 4), (int)(cx - 4), (int)(cy + 4));
+        double cx = (w - 1) / 2.0;
+        double cy = (h - 1) / 2.0;
+        g.drawLine((int) (cx - 4), (int) (cy - 4), (int) (cx + 4), (int) (cy + 4));
+        g.drawLine((int) (cx + 4), (int) (cy - 4), (int) (cx - 4), (int) (cy + 4));
         g.dispose();
         super.paintComponent(graphics);
     }

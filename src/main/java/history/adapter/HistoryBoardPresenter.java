@@ -5,6 +5,7 @@ import history.use_case.HistoryInteractor;
 import interface_adapter.history.HistoryItem;
 import interface_adapter.history.HistoryViewModel;
 import interface_adapter.UiThread;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
@@ -13,6 +14,7 @@ import java.util.Objects;
 public final class HistoryBoardPresenter {
     private final HistoryInteractor history;
     private final HistoryViewModel model;
+
     /** @param ui the thread the view model is updated on */
     public HistoryBoardPresenter(HistoryInteractor history, HistoryViewModel model, UiThread ui) {
         this.history = Objects.requireNonNull(history);
@@ -20,6 +22,7 @@ public final class HistoryBoardPresenter {
         Objects.requireNonNull(ui, "ui");
         history.onChange(() -> ui.later(this::refresh));
     }
+
     public void refresh() {
         try {
             // Formula-only entries are produced after an explicit Graph/Calculate action.
@@ -35,6 +38,7 @@ public final class HistoryBoardPresenter {
             model.setItems(List.of());
         }
     }
+
     /** A bare punctuation recognition from legacy versions is not a saved mathematical expression. */
     static boolean meaningfulFormula(String latex) {
         return latex != null && latex.codePoints().anyMatch(Character::isLetterOrDigit);
@@ -42,18 +46,30 @@ public final class HistoryBoardPresenter {
 
     /** A single persistent clear command; report failures to the view for feedback. */
     public boolean clearAll() {
-        try { history.clearAll(); return true; }
-        catch (IOException e) {
+        try {
+            history.clearAll();
+            return true;
+        } catch (IOException e) {
             System.err.println("Math Lab history clear failed: " + e.getMessage());
             return false;
         }
     }
+
     public boolean undoDelete() {
-        try { return history.undoDelete(); }
-        catch (IOException e) { System.err.println("Math Lab history restore failed: " + e.getMessage()); return false; }
+        try {
+            return history.undoDelete();
+        } catch (IOException e) {
+            System.err.println("Math Lab history restore failed: " + e.getMessage());
+            return false;
+        }
     }
+
     public boolean delete(String id) {
-        try { return history.delete(id); }
-        catch (IOException e) { System.err.println("Math Lab history delete failed: " + e.getMessage()); return false; }
+        try {
+            return history.delete(id);
+        } catch (IOException e) {
+            System.err.println("Math Lab history delete failed: " + e.getMessage());
+            return false;
+        }
     }
 }

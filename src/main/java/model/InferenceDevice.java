@@ -5,11 +5,13 @@ import ai.djl.engine.Engine;
 import ai.djl.ndarray.NDArray;
 import ai.djl.ndarray.NDManager;
 import ai.djl.ndarray.types.Shape;
+
 import java.util.Locale;
 
 /** 包内共享的自动设备选择，不提供对外的手动配置接口。 */
 final class InferenceDevice {
-    private InferenceDevice() { }
+    private InferenceDevice() {
+    }
 
     /** 自动优先 CUDA，再尝试 macOS MPS；两者均不可用时使用 CPU。 */
     static Device automatic() {
@@ -30,7 +32,9 @@ final class InferenceDevice {
             return true;
         } catch (RuntimeException e) {
             String reason = e.getMessage();
-            if (reason == null) reason = e.getClass().getSimpleName();
+            if (reason == null) {
+                reason = e.getClass().getSimpleName();
+            }
             System.err.println("设备不可用，尝试下一设备: " + candidate + " (" + reason.lines().findFirst().orElse(reason) + ")");
             return false;
         }
@@ -41,7 +45,9 @@ final class InferenceDevice {
         try (NDManager probe = NDManager.newBaseManager(candidate, "PyTorch")) {
             NDArray values = probe.ones(new Shape(2, 2));
             float sum = values.add(1).sum().toFloatArray()[0];
-            if (sum != 8) throw new IllegalStateException("设备探测计算结果异常");
+            if (sum != 8) {
+                throw new IllegalStateException("设备探测计算结果异常");
+            }
         }
     }
 

@@ -587,7 +587,7 @@ public class LatexFunctionParser {
     }
 
     private static DoubleBinaryOperator applyFunction(String name, DoubleBinaryOperator arg,
-                                                     DoubleBinaryOperator logBase) {
+                                                      DoubleBinaryOperator logBase) {
         switch (name) {
             case "sin":
                 return (x, y) -> Math.sin(arg.applyAsDouble(x, y));

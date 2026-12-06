@@ -9,7 +9,6 @@ import javax.swing.UIManager;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
-import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.logging.Level;
@@ -23,9 +22,9 @@ public class Main {
     void init() throws Exception {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss");
         String time = LocalDateTime.now().format(formatter);
-        Path log_path =  Path.of("","logs",time).toAbsolutePath() ;
+        Path log_path = Path.of("", "logs", time).toAbsolutePath();
         writer = new LogWriter(log_path.toString());
-        writer.log(Level.INFO, String.join("penTex starts running at" , time));
+        writer.log(Level.INFO, String.join("penTex starts running at", time));
         model.init();
         writer.log(Level.INFO, "Model init complete");
         // Formulas in PDF text are typeset by the bundled pdfTeX when tex-engine/ is present;

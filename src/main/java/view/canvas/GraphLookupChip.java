@@ -327,7 +327,8 @@ final class GraphLookupChip extends JComponent {
             setLayout(null);
             setOpaque(false);
             setVisible(false);
-            addMouseListener(new MouseAdapter() { });   // clicks on the panel stay off the canvas
+            addMouseListener(new MouseAdapter() {
+            });   // clicks on the panel stay off the canvas
             add(clear);
             add(find);
             rebuild();

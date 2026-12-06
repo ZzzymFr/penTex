@@ -27,7 +27,7 @@ public final class BoardTheme {
     public static final Color HALO = new Color(242, 242, 247, 170);
     public static final Color PANEL = new Color(0xE9E9EF);
     public static final Color[] SWATCHES = {new Color(0x1C1C1E), new Color(255, 59, 48), new Color(0x007AFF),
-        new Color(52, 199, 89), new Color(255, 149, 0)};
+            new Color(52, 199, 89), new Color(255, 149, 0)};
 
     public static final boolean MAC = System.getProperty("os.name", "").toLowerCase().startsWith("mac");
     public static final int TITLEBAR_H = 28;  // drag strip on mac
@@ -82,11 +82,21 @@ public final class BoardTheme {
      * opens up a little to stay legible, body sits at 0.
      */
     public static float tracking(float size) {
-        if (size >= 28f) return -0.02f;
-        if (size >= 20f) return -0.012f;
-        if (size >= 17f) return -0.005f;
-        if (size <= 11f) return 0.012f;
-        if (size <= 12.5f) return 0.006f;
+        if (size >= 28f) {
+            return -0.02f;
+        }
+        if (size >= 20f) {
+            return -0.012f;
+        }
+        if (size >= 17f) {
+            return -0.005f;
+        }
+        if (size <= 11f) {
+            return 0.012f;
+        }
+        if (size <= 12.5f) {
+            return 0.006f;
+        }
         return 0f;
     }
 }

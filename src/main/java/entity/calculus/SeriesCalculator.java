@@ -259,7 +259,7 @@ public final class SeriesCalculator {
         // only as good as the cancellation lets it be
         private double checked(double value, double error) {
             double roundOff = ROUND_OFF * sumOfSizes;
-            if (!Double.isFinite(value) || accuracy(new double[] {value, Math.max(error, roundOff)}) > LATE_ACCEPTED) {
+            if (!Double.isFinite(value) || accuracy(new double[]{value, Math.max(error, roundOff)}) > LATE_ACCEPTED) {
                 throw new UncalculableException(UncalculableReason.SERIES);
             }
             if (!product) {
@@ -285,7 +285,7 @@ public final class SeriesCalculator {
         }
 
         private boolean agrees(double[] estimate, double[] other, double tolerance) {
-            return accuracy(new double[] {estimate[0], Math.abs(estimate[0] - other[0])}) <= tolerance;
+            return accuracy(new double[]{estimate[0], Math.abs(estimate[0] - other[0])}) <= tolerance;
         }
 
         // +1/-1 if partials keep moving one way, else 0
@@ -462,7 +462,8 @@ public final class SeriesCalculator {
             value = Double.NaN;
             error = Double.POSITIVE_INFINITY;
             if (i >= 2) {
-                consider(sample, Math.max(Math.abs(sample - rows.get(i - 1)[0]), Math.abs(sample - rows.get(i - 2)[0])));
+                consider(sample, Math.max(Math.abs(sample - rows.get(i - 1)[0]),
+                        Math.abs(sample - rows.get(i - 2)[0])));
             }
             double factor = 1;
             for (int j = 1; j < row.length; j++) {
@@ -514,7 +515,7 @@ public final class SeriesCalculator {
                 bestError = error;
             }
         }
-        return new double[] {bestValue, bestError};
+        return new double[]{bestValue, bestError};
     }
 
     private static boolean isNormal(double value) {

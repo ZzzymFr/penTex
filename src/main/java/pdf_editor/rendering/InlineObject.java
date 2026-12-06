@@ -15,15 +15,22 @@ public interface InlineObject extends Icon {
     int ascent();
 
     /** For Swing's row layout: the baseline lies this fraction down the icon (rounds back to {@link #ascent}). */
-    default float alignment() { return Math.min(1f, (ascent() + 0.5f) / Math.max(1, getIconHeight())); }
+    default float alignment() {
+        return Math.min(1f, (ascent() + 0.5f) / Math.max(1, getIconHeight()));
+    }
 
     /** How far down from its top a selection highlight starts (below room left above it, as for headings). */
-    default int highlightTop() { return 0; }
+    default int highlightTop() {
+        return 0;
+    }
 
     /** Draw with the top-left corner at (x, top). */
     void paint(Graphics2D g, float x, float top);
 
-    @Override default void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) { paint((Graphics2D) g, x, y); }
+    @Override
+    default void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+        paint((Graphics2D) g, x, y);
+    }
 
     /** The span this stands for, given its text attributes with the editor's zoom taken out. */
     PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic);

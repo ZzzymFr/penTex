@@ -24,7 +24,8 @@ final class PdfToolCursors {
     private static final int SUPERSAMPLE = 4;
     private static final Color TOOLBAR_INK = new Color(34, 34, 34);
 
-    private PdfToolCursors() { }
+    private PdfToolCursors() {
+    }
 
     /** The pencil tip points at (9, 23); precise erasing is centered on the ring. */
     static Point hotspotFor(DrawingCanvas.Tool tool) {
@@ -32,9 +33,13 @@ final class PdfToolCursors {
     }
 
     static Cursor forTool(DrawingCanvas.Tool tool) {
-        if (tool == null || GraphicsEnvironment.isHeadless()) return Cursor.getDefaultCursor();
+        if (tool == null || GraphicsEnvironment.isHeadless()) {
+            return Cursor.getDefaultCursor();
+        }
         BufferedImage image = imageFor(tool);
-        if (image == null) return Cursor.getDefaultCursor();
+        if (image == null) {
+            return Cursor.getDefaultCursor();
+        }
         try {
             Toolkit toolkit = Toolkit.getDefaultToolkit();
             Dimension supported = toolkit.getBestCursorSize(SIZE, SIZE);
@@ -64,9 +69,13 @@ final class PdfToolCursors {
     }
 
     static BufferedImage imageFor(DrawingCanvas.Tool tool) {
-        if (tool == null) return null;
+        if (tool == null) {
+            return null;
+        }
         if (tool != DrawingCanvas.Tool.PEN && tool != DrawingCanvas.Tool.ERASER
-                && tool != DrawingCanvas.Tool.LASSO && tool != DrawingCanvas.Tool.RECTANGLE) return null;
+                && tool != DrawingCanvas.Tool.LASSO && tool != DrawingCanvas.Tool.RECTANGLE) {
+            return null;
+        }
 
         BufferedImage hiRes = new BufferedImage(SIZE * SUPERSAMPLE, SIZE * SUPERSAMPLE,
                 BufferedImage.TYPE_INT_ARGB);
@@ -95,7 +104,8 @@ final class PdfToolCursors {
                     g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g.drawOval(8, 8, 16, 16);
                 }
-                default -> { }
+                default -> {
+                }
             }
         } finally {
             g.dispose();

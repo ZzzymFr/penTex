@@ -62,7 +62,8 @@ public final class AnswerLayout {
         return clamped(median(heights));
     }
 
-    // fractions + lines over lines pulled apart (x overlap merged 2 over 3, lim over x->inf into one glyph), just the ink if there's no real char
+    // fractions + lines over lines pulled apart (x overlap merged 2 over 3, lim over x->inf into one glyph), just
+    // the ink if there's no real char
     private static List<List<Stroke>> unstacked(Collection<Stroke> strokes) {
         if (tallHeights(strokeBoxes(strokes)).isEmpty()) {
             return List.of(new ArrayList<>(strokes));
@@ -75,7 +76,8 @@ public final class AnswerLayout {
         return parts;
     }
 
-    // ink cut where no stroke spans the y gap, each band w/ a char half as tall as h is a line; dots + bars go w/ the closest
+    // ink cut where no stroke spans the y gap, each band w/ a char half as tall as h is a line; dots + bars go w/
+    // the closest
     private static List<List<Stroke>> lines(List<Stroke> layer, double h) {
         List<Stroke> byTop = new ArrayList<>();
         for (Stroke s : layer) {

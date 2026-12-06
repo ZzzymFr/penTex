@@ -225,7 +225,7 @@ final class TruthSearch {
         double first = scan.bisect(pair, from, lowest[0], dFrom);
         double second = scan.bisect(pair, to, lowest[0], scan.difference(pair, to));
         double offset = Math.abs(second - first) / ConditionRoots.NEIGHBOUR_SHARE;
-        for (double root : new double[] {first, second}) {
+        for (double root : new double[]{first, second}) {
             int result = checkRoot(root, pair, wanted, mode,
                     Math.min(offset, ConditionRoots.PROBE * Math.max(1, Math.abs(root))));
             if (result != NOT_FOUND) {

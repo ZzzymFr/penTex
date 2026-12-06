@@ -27,7 +27,8 @@ final class InvalidText {
             case "NOT_SUPPORTED":
                 return "\"" + d.get(0) + "\" not supported";
             case "BAD_NUMBER":
-                return d.get(0).matches(".*[0-9].*") ? "\"" + d.get(0) + "\" isn't a number" : "Stray \"" + d.get(0) + "\"";
+                return d.get(0).matches(".*[0-9].*") ? "\"" + d.get(0) + "\" isn't a number" :
+                        "Stray \"" + d.get(0) + "\"";
             case "EXPECTED":
                 return "Missing \"" + d.get(0) + "\"";
             case "ENDS_EARLY":

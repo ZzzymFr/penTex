@@ -13,18 +13,13 @@ import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.LinearGradientPaint;
-import java.awt.Paint;
 import java.awt.Point;
 import java.awt.RadialGradientPaint;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.font.FontRenderContext;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -100,7 +95,9 @@ public class GlassBar extends JComponent {
         }
 
         /** Visually connect related actions while retaining separate hit targets. */
-        public void setSplitGroup(int group) { this.splitGroup = group; }
+        public void setSplitGroup(int group) {
+            this.splitGroup = group;
+        }
 
         public String getLabel() {
             return label;
@@ -148,6 +145,7 @@ public class GlassBar extends JComponent {
     void setLiveBackdropVersion(LongSupplier version) {
         liveBackdropVersion = Objects.requireNonNull(version);
     }
+
     private final Font font;
     private final List<Item> items = new ArrayList<>();
     private final Map<Integer, Item> selected = new HashMap<>();
@@ -161,7 +159,8 @@ public class GlassBar extends JComponent {
     private GripListener gripListener;
     private boolean hoverToolLabels;
     private float hoverGrowthBudget = Float.MAX_VALUE;
-    private Runnable hoverLayoutListener = () -> { };
+    private Runnable hoverLayoutListener = () -> {
+    };
 
     /** Compact tool icons expand their own label only while hovered. */
     public void setHoverToolLabels(boolean enabled, Runnable onLayout) {
@@ -276,7 +275,9 @@ public class GlassBar extends JComponent {
                 Item next = itemAt(along);
                 if (hoverItem != null && hoverItem == pendingHover && next != hoverItem) {
                     float local = along - MARGIN - PAD;
-                    if (local >= hoverItem.x - 4 && local < hoverItem.x + hoverItem.w + 4) next = hoverItem;
+                    if (local >= hoverItem.x - 4 && local < hoverItem.x + hoverItem.w + 4) {
+                        next = hoverItem;
+                    }
                 }
                 if (next != pendingHover) {
                     pendingHover = next;
@@ -371,13 +372,14 @@ public class GlassBar extends JComponent {
             } else if (it.kind == Kind.SEGMENT || it.kind == Kind.ACTION) {
                 it.reveal.snap(0f);
                 if ((hoverToolLabels && hoverItem != it) || compact || vertical || it.label == null) {
-                    it.w = Math.max(minWidth(it), (it.splitGroup >= 0 && it.label == null ? SPLIT_CHEVRON_W : COMPACT_W) * squeeze);
+                    it.w = Math.max(minWidth(it), (it.splitGroup >= 0 && it.label == null ? SPLIT_CHEVRON_W :
+                            COMPACT_W) * squeeze);
                 } else {
                     float text = (float) font.getStringBounds(it.label, frc).getWidth();
                     it.w = it.splitGroup >= 0
                             ? ICON + ICON_GAP + text + SPLIT_LABEL_PADDING
                             : Math.max(hoverToolLabels ? 73 : 84,
-                                    (hoverToolLabels ? 23 : ITEM_PAD_X * 2) + ICON + ICON_GAP + text);
+                            (hoverToolLabels ? 23 : ITEM_PAD_X * 2) + ICON + ICON_GAP + text);
                 }
             } else {
                 it.w = Math.max(minWidth(it), it.base * squeeze);
@@ -413,7 +415,9 @@ public class GlassBar extends JComponent {
                 changed |= old != it.reveal.x;
             }
         }
-        if (!changed) return settled;
+        if (!changed) {
+            return settled;
+        }
         Map<Integer, float[]> before = new HashMap<>();
         for (Map.Entry<Integer, Platter> e : platters.entrySet()) {
             Item t = selected.get(e.getKey());
@@ -535,9 +539,9 @@ public class GlassBar extends JComponent {
                         ? (it.splitGroup >= 0 && it.label == null ? SPLIT_CHEVRON_W : COMPACT_W)
                         : (it.splitGroup >= 0
                         ? ICON + ICON_GAP + SPLIT_LABEL_PADDING
-                                + (float) font.getStringBounds(it.label, frc).getWidth()
+                        + (float) font.getStringBounds(it.label, frc).getWidth()
                         : Math.max(hoverToolLabels ? 73 : 84,
-                                (hoverToolLabels ? 23 : ITEM_PAD_X * 2) + ICON + ICON_GAP
+                        (hoverToolLabels ? 23 : ITEM_PAD_X * 2) + ICON + ICON_GAP
                                 + (float) font.getStringBounds(it.label, frc).getWidth()));
             } else {
                 x += it.base;  // natural width, not squeezed
@@ -752,10 +756,13 @@ public class GlassBar extends JComponent {
             float cx = h.center();
             float w = h.w + HOVER_GROW_X;
             if (h.splitGroup >= 0) {
-                float left = h.x, right = h.x + h.w;
-                for (Item other : items) if (other.splitGroup == h.splitGroup) {
-                    left = Math.min(left, other.x);
-                    right = Math.max(right, other.x + other.w);
+                float left = h.x;
+                float right = h.x + h.w;
+                for (Item other : items) {
+                    if (other.splitGroup == h.splitGroup) {
+                        left = Math.min(left, other.x);
+                        right = Math.max(right, other.x + other.w);
+                    }
                 }
                 cx = (left + right) / 2f;
                 w = right - left + HOVER_GROW_X + 10f; // Keep icons clear of the refracting rim.
@@ -783,10 +790,17 @@ public class GlassBar extends JComponent {
         repaint();
     }
 
-    @Override public void removeNotify() {
-        timer.stop(); clock.reset(); opticalBackdrop.clear(); lensRaster.clear();
-        faceImage = null; faceKey = null;
-        hoverItem = pendingHover = null; hoverWait = 0; lensAlpha = 0;
+    @Override
+    public void removeNotify() {
+        timer.stop();
+        clock.reset();
+        opticalBackdrop.clear();
+        lensRaster.clear();
+        faceImage = null;
+        faceKey = null;
+        hoverItem = pendingHover = null;
+        hoverWait = 0;
+        lensAlpha = 0;
         super.removeNotify();
     }
 
@@ -799,9 +813,13 @@ public class GlassBar extends JComponent {
             return;
         }
         Graphics2D g2 = (Graphics2D) g.create();
-        if (vertical) g2.transform(FLIP);
+        if (vertical) {
+            g2.transform(FLIP);
+        }
         GlassPaint.hints(g2);
-        if (appear < 1f) g2.setComposite(AlphaComposite.SrcOver.derive(appear));
+        if (appear < 1f) {
+            g2.setComposite(AlphaComposite.SrcOver.derive(appear));
+        }
         RoundRectangle2D.Float cap = capsule(press.x * 3f);
         double deviceScale = Math.hypot(g2.getTransform().getScaleX(), g2.getTransform().getShearY());
         GlassBackdropCache.Sample sample = opticalBackdrop.region(lw(), lh(), vertical, origin(),
@@ -826,8 +844,8 @@ public class GlassBar extends JComponent {
                         paintFace(scene, sample, cap);
                         paintForeground(scene, cap, scale);
                     });
-            optical.setPaint(new GradientPaint(0, lens.y, new Color(255,255,255,40),
-                    0, lens.y + lens.height * .5f, new Color(255,255,255,0)));
+            optical.setPaint(new GradientPaint(0, lens.y, new Color(255, 255, 255, 40),
+                    0, lens.y + lens.height * .5f, new Color(255, 255, 255, 0)));
             optical.fill(lens);
             optical.setStroke(new BasicStroke(1.6f));
             optical.setPaint(GlassPaint.rimPaint(lens, 255, 170));
@@ -905,8 +923,8 @@ public class GlassBar extends JComponent {
             face.fill(slot(p.x.x, p.w.x, cap, scale));
         }
         if (glow > .01f) {
-            face.setPaint(new RadialGradientPaint(glowAt, 70f, new float[]{0f,1f},
-                    new Color[]{new Color(1f,1f,1f,.20f*glow), new Color(1f,1f,1f,0f)}));
+            face.setPaint(new RadialGradientPaint(glowAt, 70f, new float[]{0f, 1f},
+                    new Color[]{new Color(1f, 1f, 1f, .20f * glow), new Color(1f, 1f, 1f, 0f)}));
             face.fill(cap);
         }
         face.dispose();
@@ -918,21 +936,27 @@ public class GlassBar extends JComponent {
     /** Only actual local scene changes invalidate the lens raster; alpha does not. */
     private long sceneVersion() {
         long h = Objects.hash(capW, press.x, glow, glowAt.x, glowAt.y, squeeze, vertical, compact);
-        for (Platter p : platters.values()) h = h * 31 + Objects.hash(p.x.x, p.w.x);
-        for (Item it : items) h = h * 31 + Objects.hash(it.x, it.w, it.reveal.x, it.label,
-                it.icon, it.color, it.custom, it.enabled.getAsBoolean(), selected.get(it.group) == it,
-                hoverItem == it);
+        for (Platter p : platters.values()) {
+            h = h * 31 + Objects.hash(p.x.x, p.w.x);
+        }
+        for (Item it : items) {
+            h = h * 31 + Objects.hash(it.x, it.w, it.reveal.x, it.label,
+                    it.icon, it.color, it.custom, it.enabled.getAsBoolean(), selected.get(it.group) == it,
+                    hoverItem == it);
+        }
         return h;
     }
 
     // where this bar sits in the backdrop's coords
-    private Point origin() { return origin.get(); }
+    private Point origin() {
+        return origin.get();
+    }
 
 
     // Capture a fixed reference-space rectangle, not the currently animated size.
     private BufferedImage captureBackdrop(Rectangle bounds, double scale) {
-        BufferedImage raw = new BufferedImage(Math.max(1, (int)Math.ceil(bounds.width * scale)),
-                Math.max(1, (int)Math.ceil(bounds.height * scale)), BufferedImage.TYPE_INT_ARGB);
+        BufferedImage raw = new BufferedImage(Math.max(1, (int) Math.ceil(bounds.width * scale)),
+                Math.max(1, (int) Math.ceil(bounds.height * scale)), BufferedImage.TYPE_INT_ARGB);
         Graphics2D bg = raw.createGraphics();
         bg.scale(scale, scale);
         bg.setColor(BoardTheme.CANVAS);
@@ -941,7 +965,9 @@ public class GlassBar extends JComponent {
         bg.clip(bounds);
         backdrop.accept(bg);
         bg.dispose();
-        if (!vertical) return raw;
+        if (!vertical) {
+            return raw;
+        }
         BufferedImage flipped = new BufferedImage(raw.getHeight(), raw.getWidth(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D fg = flipped.createGraphics();
         fg.drawImage(raw, FLIP, null);
@@ -975,56 +1001,56 @@ public class GlassBar extends JComponent {
     private void paintItemForeground(Graphics2D g2, RoundRectangle2D.Float cap, float scale,
                                      FontMetrics fm, Item it) {
         Rectangle2D b = slot(it.x, it.w, cap, scale).getBounds2D();
-            if (it.kind == Kind.SEGMENT || it.kind == Kind.ACTION) {
-                Color c = !it.enabled.getAsBoolean() ? BoardTheme.LABEL_DISABLED
-                        : selected.get(it.group) == it ? BoardTheme.LABEL_SELECTED : BoardTheme.LABEL;
-                g2.setColor(c);
-                float r = revealsLabel(it) ? clamp01(it.reveal.x) : -1f;
-                boolean iconOnly = r >= 0 ? r < 0.01f
-                        : (hoverToolLabels && hoverItem != it) || compact || vertical || it.label == null;
-                float textW = iconOnly ? 0 : fm.stringWidth(it.label);
-                double total = iconOnly ? ICON * scale
-                        : (ICON + ICON_GAP) * scale + textW;
-                if (r >= 0 && !iconOnly) {
-                    total = ICON * scale + ((ICON_GAP * scale) + textW) * r;  // icon eases left as the word arrives
-                }
-                double x0 = b.getCenterX() - total / 2;
-                AffineTransform t = g2.getTransform();
-                g2.translate(x0 + ICON * scale / 2, b.getCenterY());
-                if (vertical) {
-                    g2.transform(FLIP);  // flipped twice = upright
-                }
-                g2.scale(scale * ICON / 20.0, scale * ICON / 20.0);
-                it.icon.paint(g2);
-                g2.setTransform(t);
-                if (!iconOnly) {
-                    Graphics2D tg = (Graphics2D) g2.create();
-                    if (r >= 0) {
-                        tg.clip(b);
-                        java.awt.Composite base = tg.getComposite();
-                        float baseAlpha = base instanceof AlphaComposite ac ? ac.getAlpha() : 1f;
-                        tg.setComposite(AlphaComposite.SrcOver.derive(baseAlpha * r * r));
-                    }
-                    tg.drawString(it.label, (float) (x0 + (ICON + ICON_GAP) * scale),
-                            (float) (b.getCenterY() - fm.getHeight() / 2.0 + fm.getAscent()));
-                    tg.dispose();
-                }
-            } else if (it.kind == Kind.SWATCH) {
-                GlassPaint.paintSwatch(g2, it, b.getCenterX(), b.getCenterY(), scale, selected.get(it.group) == it);
-            } else if (it.kind == Kind.SEPARATOR) {
-                g2.setColor(BoardTheme.EDGE);
-                g2.setStroke(new BasicStroke(1f));
-                double h = 20 * scale;
-                g2.draw(new Line2D.Double(b.getCenterX(), b.getCenterY() - h / 2,
-                        b.getCenterX(), b.getCenterY() + h / 2));
-            } else if (it.kind == Kind.GRIP) {
-                g2.setColor(BoardTheme.LABEL_DISABLED);
-                AffineTransform t = g2.getTransform();
-                g2.translate(b.getCenterX() + 2 * scale, b.getCenterY());
-                g2.scale(scale, scale);
-                it.icon.paint(g2);
-                g2.setTransform(t);
+        if (it.kind == Kind.SEGMENT || it.kind == Kind.ACTION) {
+            Color c = !it.enabled.getAsBoolean() ? BoardTheme.LABEL_DISABLED
+                    : selected.get(it.group) == it ? BoardTheme.LABEL_SELECTED : BoardTheme.LABEL;
+            g2.setColor(c);
+            float r = revealsLabel(it) ? clamp01(it.reveal.x) : -1f;
+            boolean iconOnly = r >= 0 ? r < 0.01f
+                    : (hoverToolLabels && hoverItem != it) || compact || vertical || it.label == null;
+            float textW = iconOnly ? 0 : fm.stringWidth(it.label);
+            double total = iconOnly ? ICON * scale
+                    : (ICON + ICON_GAP) * scale + textW;
+            if (r >= 0 && !iconOnly) {
+                total = ICON * scale + ((ICON_GAP * scale) + textW) * r;  // icon eases left as the word arrives
             }
+            double x0 = b.getCenterX() - total / 2;
+            AffineTransform t = g2.getTransform();
+            g2.translate(x0 + ICON * scale / 2, b.getCenterY());
+            if (vertical) {
+                g2.transform(FLIP);  // flipped twice = upright
+            }
+            g2.scale(scale * ICON / 20.0, scale * ICON / 20.0);
+            it.icon.paint(g2);
+            g2.setTransform(t);
+            if (!iconOnly) {
+                Graphics2D tg = (Graphics2D) g2.create();
+                if (r >= 0) {
+                    tg.clip(b);
+                    java.awt.Composite base = tg.getComposite();
+                    float baseAlpha = base instanceof AlphaComposite ac ? ac.getAlpha() : 1f;
+                    tg.setComposite(AlphaComposite.SrcOver.derive(baseAlpha * r * r));
+                }
+                tg.drawString(it.label, (float) (x0 + (ICON + ICON_GAP) * scale),
+                        (float) (b.getCenterY() - fm.getHeight() / 2.0 + fm.getAscent()));
+                tg.dispose();
+            }
+        } else if (it.kind == Kind.SWATCH) {
+            GlassPaint.paintSwatch(g2, it, b.getCenterX(), b.getCenterY(), scale, selected.get(it.group) == it);
+        } else if (it.kind == Kind.SEPARATOR) {
+            g2.setColor(BoardTheme.EDGE);
+            g2.setStroke(new BasicStroke(1f));
+            double h = 20 * scale;
+            g2.draw(new Line2D.Double(b.getCenterX(), b.getCenterY() - h / 2,
+                    b.getCenterX(), b.getCenterY() + h / 2));
+        } else if (it.kind == Kind.GRIP) {
+            g2.setColor(BoardTheme.LABEL_DISABLED);
+            AffineTransform t = g2.getTransform();
+            g2.translate(b.getCenterX() + 2 * scale, b.getCenterY());
+            g2.scale(scale, scale);
+            it.icon.paint(g2);
+            g2.setTransform(t);
+        }
     }
 
 

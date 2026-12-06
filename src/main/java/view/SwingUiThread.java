@@ -14,8 +14,11 @@ public final class SwingUiThread implements UiThread {
 
     @Override
     public void run(Runnable task) {
-        if (SwingUtilities.isEventDispatchThread()) task.run();
-        else SwingUtilities.invokeLater(task);
+        if (SwingUtilities.isEventDispatchThread()) {
+            task.run();
+        } else {
+            SwingUtilities.invokeLater(task);
+        }
     }
 
     @Override

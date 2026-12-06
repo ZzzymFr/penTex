@@ -33,8 +33,16 @@ final class WindowShortcuts {
             return focused instanceof javax.swing.text.JTextComponent
                     || (focused != null && SwingUtilities.isDescendingFrom(focused, pdfPanel));
         };
-        java.awt.event.ActionListener canvasUndo = e -> { if (!focusOutsideCanvas.getAsBoolean()) drawing.undo(); };
-        java.awt.event.ActionListener canvasRedo = e -> { if (!focusOutsideCanvas.getAsBoolean()) drawing.redo(); };
+        java.awt.event.ActionListener canvasUndo = e -> {
+            if (!focusOutsideCanvas.getAsBoolean()) {
+                drawing.undo();
+            }
+        };
+        java.awt.event.ActionListener canvasRedo = e -> {
+            if (!focusOutsideCanvas.getAsBoolean()) {
+                drawing.redo();
+            }
+        };
         root.registerKeyboardAction(canvasUndo, KeyStroke.getKeyStroke(KeyEvent.VK_Z, shortcut),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         root.registerKeyboardAction(canvasRedo, KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK),
@@ -53,10 +61,10 @@ final class WindowShortcuts {
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
         // reduce motion on/off, remembered; same keys on mac + windows (cmd / ctrl)
         root.registerKeyboardAction(e -> {
-            boolean on = !view.board.Motion.reduced();
-            view.board.Motion.setReduced(on);
-            view.glass.GlassNotices.showSuccess(root, on ? "Reduce Motion on" : "Reduce Motion off");
-        }, KeyStroke.getKeyStroke(KeyEvent.VK_M, shortcut | InputEvent.SHIFT_DOWN_MASK),
+                    boolean on = !view.board.Motion.reduced();
+                    view.board.Motion.setReduced(on);
+                    view.glass.GlassNotices.showSuccess(root, on ? "Reduce Motion on" : "Reduce Motion off");
+                }, KeyStroke.getKeyStroke(KeyEvent.VK_M, shortcut | InputEvent.SHIFT_DOWN_MASK),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
     }
 }

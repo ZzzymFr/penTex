@@ -77,7 +77,8 @@ public class PlotPublisher {
             keys.add(new KeyPointOutputData(k.getX(), k.getY(), k.getKind()));
         }
         List<String> names = plot.getFunctions().stream().map(f -> f.getLatex()).toList();
-        return CurveOutputData.layered(names, plot.getLatex(), v.getXMin(), v.getXMax(), v.getYMin(), v.getYMax(), layers, keys);
+        return CurveOutputData.layered(names, plot.getLatex(), v.getXMin(), v.getXMax(), v.getYMin(), v.getYMax(),
+                layers, keys);
     }
 
     static SurfaceOutputData surfaceData(SurfacePlot plot) {

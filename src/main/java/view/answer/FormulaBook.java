@@ -78,7 +78,8 @@ public class FormulaBook {
         boolean grew = all != null;
         while (grew) {
             grew = false;
-            double row = ink.isEmpty() ? h : Math.max(h, AnswerLayout.strokeHeight(ink));  // a lone "=" isnt the char size
+            double row = ink.isEmpty() ? h : Math.max(h, AnswerLayout.strokeHeight(ink));  // a lone "=" isnt the
+            // char size
             for (Formula f : new ArrayList<>(formulas.values())) {
                 Rectangle reach = f.reach();
                 if (f.getAnswer() == null && guesses.contains(f.getId()) && reach != null
@@ -95,7 +96,8 @@ public class FormulaBook {
 
     private static boolean stackedOnAny(List<Formula> taken, Formula f) {
         for (Formula t : taken) {
-            if (Scripts.stackedOn(t.getStrokes(), f.getStrokes()) || Scripts.stackedOn(f.getStrokes(), t.getStrokes())) {
+            if (Scripts.stackedOn(t.getStrokes(), f.getStrokes()) || Scripts.stackedOn(f.getStrokes(),
+                    t.getStrokes())) {
                 return true;
             }
         }

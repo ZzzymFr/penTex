@@ -7,8 +7,14 @@ package pdf_editor.rendering;
 public interface TexTypesetter {
     /** No engine: every formula stays with JLaTeXMath. */
     TexTypesetter NONE = new TexTypesetter() {
-        @Override public TexArtwork artwork(String latex) { return null; }
-        @Override public void addListener(Runnable listener) { }
+        @Override
+        public TexArtwork artwork(String latex) {
+            return null;
+        }
+
+        @Override
+        public void addListener(Runnable listener) {
+        }
     };
 
     /** Ready artwork for {@code latex}, or null (it is then queued, unless TeX can't typeset it). */

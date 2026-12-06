@@ -6,7 +6,8 @@ import java.nio.file.Path;
 
 /** Locates the per-user store, carrying existing data forward on first use. */
 public final class UserDataDirectory {
-    private UserDataDirectory() { }
+    private UserDataDirectory() {
+    }
 
     public static Path forStore(String store) {
         return forStore(Path.of(System.getProperty("user.home")), store);
@@ -23,7 +24,9 @@ public final class UserDataDirectory {
             return Files.move(legacy, destination);
         } catch (IOException failure) {
             // Another instance may have completed the move.
-            if (Files.isDirectory(destination)) return destination;
+            if (Files.isDirectory(destination)) {
+                return destination;
+            }
             System.err.println("penTex could not move " + legacy + " to " + destination
                     + ". Using " + legacy + " (" + failure.getMessage() + ")");
             return legacy;

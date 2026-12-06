@@ -31,7 +31,8 @@ final class PdfTexProcesses implements AutoCloseable {
     private boolean closed;
     private final Thread shutdown = new Thread(this::close, "pdftex-shutdown");
 
-    private record Spare(Process process, String job, String format) { }
+    private record Spare(Process process, String job, String format) {
+    }
 
     PdfTexProcesses(Path executable, Path texmf, Path work) {
         this.executable = executable;
@@ -72,7 +73,9 @@ final class PdfTexProcesses implements AutoCloseable {
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start());
         }
         prepare(format);   // the next job's process starts loading while this one's results are read
-        if (exit == 0 && Files.exists(work.resolve(job + ".pdf"))) return job;
+        if (exit == 0 && Files.exists(work.resolve(job + ".pdf"))) {
+            return job;
+        }
         discard(job);
         return null;
     }
@@ -80,19 +83,26 @@ final class PdfTexProcesses implements AutoCloseable {
     /** Removes a finished job's files. */
     void discard(String job) {
         for (String ext : List.of(".pdf", ".log", ".tex")) {
-            try { Files.deleteIfExists(work.resolve(job + ext)); } catch (IOException stillOpen) { /* next start */ }
+            try {
+                Files.deleteIfExists(work.resolve(job + ext));
+            } catch (IOException stillOpen) { /* next start */ }
         }
     }
 
     /** Starts a process for {@code format} that waits for its job, unless one is waiting already. */
     synchronized void prepare(String format) throws IOException {
-        if (closed || spare != null && spare.process.isAlive() && spare.format.equals(format)) return;
-        if (spare != null) spare.process.destroyForcibly();
+        if (closed || spare != null && spare.process.isAlive() && spare.format.equals(format)) {
+            return;
+        }
+        if (spare != null) {
+            spare.process.destroyForcibly();
+        }
         Path driver = work.resolve(SPARE_DRIVER);
         // reading the terminal needs scroll mode; the job itself runs in batch mode like a cold one
         String text = "\\read16 to\\mlnext \\batchmode \\input{\\mlnext}\n";
-        if (!Files.exists(driver) || !Files.readString(driver, StandardCharsets.UTF_8).equals(text))
+        if (!Files.exists(driver) || !Files.readString(driver, StandardCharsets.UTF_8).equals(text)) {
             Files.writeString(driver, text, StandardCharsets.UTF_8);
+        }
         String job = nextJob();
         Process process = confined(new ProcessBuilder(executable.toString(), "-fmt=" + format,
                 "-interaction=scrollmode", "-halt-on-error", "-no-shell-escape", "-jobname=" + job, SPARE_DRIVER))
@@ -101,7 +111,8 @@ final class PdfTexProcesses implements AutoCloseable {
     }
 
     /** Stops the waiting process. Also runs at JVM exit; if the app dies, the spare reads end-of-input and quits. */
-    @Override public synchronized void close() {
+    @Override
+    public synchronized void close() {
         closed = true;
         if (spare != null) {
             spare.process.destroyForcibly();
@@ -109,7 +120,9 @@ final class PdfTexProcesses implements AutoCloseable {
             spare = null;
         }
         if (Thread.currentThread() != shutdown) {
-            try { Runtime.getRuntime().removeShutdownHook(shutdown); } catch (IllegalStateException exiting) { /* fine */ }
+            try {
+                Runtime.getRuntime().removeShutdownHook(shutdown);
+            } catch (IllegalStateException exiting) { /* fine */ }
         }
     }
 
@@ -118,7 +131,9 @@ final class PdfTexProcesses implements AutoCloseable {
         return spare == null ? java.util.Optional.empty() : java.util.Optional.of(spare.process);
     }
 
-    private String nextJob() { return prefix + (++jobs); }
+    private String nextJob() {
+        return prefix + (++jobs);
+    }
 
     private static int request(Process process, String job) {
         try (OutputStream in = process.getOutputStream()) {
@@ -153,19 +168,25 @@ final class PdfTexProcesses implements AutoCloseable {
             String k = key.toUpperCase(Locale.ROOT);
             return k.startsWith("TEX") || k.startsWith("MKTEX") || k.startsWith("OPENIN") || k.startsWith("OPENOUT");
         });
-        String tree = slashes(texmf), here = slashes(work);
+        String tree = slashes(texmf);
+        String here = slashes(work);
         env.put("TEXMFCNF", tree + "/web2c");
         env.put("TEXMF", tree);
         env.put("TEXMFDIST", tree);
-        for (String empty : List.of("TEXMFLOCAL", "TEXMFHOME", "TEXMFSYSCONFIG", "TEXMFCONFIG", "TEXMFAUXTREES"))
+        for (String empty : List.of("TEXMFLOCAL", "TEXMFHOME", "TEXMFSYSCONFIG", "TEXMFCONFIG", "TEXMFAUXTREES")) {
             env.put(empty, "");
+        }
         env.put("TEXMFVAR", here + "/var");
         env.put("TEXMFSYSVAR", here + "/var");
         env.put("TEXFORMATS", here);
-        for (String off : List.of("MKTEXTFM", "MKTEXPK", "MKTEXFMT", "MKTEXMF")) env.put(off, "0");
+        for (String off : List.of("MKTEXTFM", "MKTEXPK", "MKTEXFMT", "MKTEXMF")) {
+            env.put(off, "0");
+        }
         env.put("openout_any", "p");   // writes stay in the work folder (reading is guarded by the caller)
         return builder;
     }
 
-    private static String slashes(Path path) { return path.toAbsolutePath().toString().replace('\\', '/'); }
+    private static String slashes(Path path) {
+        return path.toAbsolutePath().toString().replace('\\', '/');
+    }
 }

@@ -11,7 +11,9 @@ import java.util.Objects;
 public record CanvasHistorySelection(List<Asset> assets) {
     public CanvasHistorySelection {
         assets = List.copyOf(Objects.requireNonNull(assets, "assets"));
-        if (assets.isEmpty()) throw new IllegalArgumentException("No History assets selected");
+        if (assets.isEmpty()) {
+            throw new IllegalArgumentException("No History assets selected");
+        }
     }
 
     public record Asset(BufferedImage image, String latex, String result,
@@ -20,8 +22,13 @@ public record CanvasHistorySelection(List<Asset> assets) {
             Objects.requireNonNull(image, "image");
             latex = latex == null ? "" : latex;
             result = result == null ? "" : result;
-            if (width <= 0 || height <= 0) throw new IllegalArgumentException("Invalid History asset bounds");
+            if (width <= 0 || height <= 0) {
+                throw new IllegalArgumentException("Invalid History asset bounds");
+            }
         }
-        public boolean isGraph() { return latex.isBlank(); }
+
+        public boolean isGraph() {
+            return latex.isBlank();
+        }
     }
 }

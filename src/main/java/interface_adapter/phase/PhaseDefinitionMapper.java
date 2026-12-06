@@ -1,12 +1,14 @@
 package interface_adapter.phase;
 
 import entity.graph.GraphDefinition;
+
 import java.util.List;
 import java.util.function.Predicate;
 
 /** Portable phase equation and viewport, using the existing graph archive format. */
 public final class PhaseDefinitionMapper {
-    private PhaseDefinitionMapper() { }
+    private PhaseDefinitionMapper() {
+    }
 
     public static String equation(String title) {
         return title == null ? "" : title.replace("\\qquad", " ").replace("\\quad", " ");
@@ -20,8 +22,9 @@ public final class PhaseDefinitionMapper {
     }
 
     public static GraphDefinition from(PhaseState state) {
-        if (!state.hasPortrait() || state.getError() != null)
+        if (!state.hasPortrait() || state.getError() != null) {
             throw new IllegalArgumentException("No phase portrait to preserve");
+        }
         return new GraphDefinition(List.of(equation(state.getLatex())),
                 new GraphDefinition.Range(state.getXMin(), state.getXMax()),
                 new GraphDefinition.Range(state.getYMin(), state.getYMax()), null);

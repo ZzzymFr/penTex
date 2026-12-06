@@ -32,8 +32,9 @@ final class OrbitCamera {
     }
 
     void restore(double yaw, double pitch) {
-        if (!Double.isFinite(yaw) || !Double.isFinite(pitch))
+        if (!Double.isFinite(yaw) || !Double.isFinite(pitch)) {
             throw new IllegalArgumentException("Invalid 3D camera orientation");
+        }
         this.yaw = yaw;
         this.pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, pitch));
         version++;

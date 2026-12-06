@@ -31,12 +31,18 @@ public final class InlineFormula implements FormulaObject {
     private static final int CACHE = 512;
     private static final double BP_PER_PT = 72.0 / 72.27;   // TeX points -> PDF points
     private static final Map<String, InlineFormula> CACHED = new LinkedHashMap<>(64, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<String, InlineFormula> eldest) { return size() > CACHE; }
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, InlineFormula> eldest) {
+            return size() > CACHE;
+        }
     };
 
     /** Rendering hint: set (to TRUE) on graphics that produce vector output, e.g. PDF export. */
     public static final RenderingHints.Key VECTOR_OUTPUT = new RenderingHints.Key(0x4d4c5458) {
-        @Override public boolean isCompatibleValue(Object value) { return value instanceof Boolean; }
+        @Override
+        public boolean isCompatibleValue(Object value) {
+            return value instanceof Boolean;
+        }
     };
 
     private static volatile TexTypesetter tex = TexTypesetter.NONE;
@@ -59,8 +65,11 @@ public final class InlineFormula implements FormulaObject {
     private static void texReady() {
         for (WeakReference<Runnable> ref : LISTENERS) {
             Runnable listener = ref.get();
-            if (listener == null) LISTENERS.remove(ref);
-            else listener.run();
+            if (listener == null) {
+                LISTENERS.remove(ref);
+            } else {
+                listener.run();
+            }
         }
     }
 
@@ -68,11 +77,16 @@ public final class InlineFormula implements FormulaObject {
     private final int size;
     private final TeXIcon icon;        // JLaTeXMath version; null when it can't typeset the LaTeX
     private final Font fallbackFont;
-    private final int width, height, ascent;
+    private final int width;
+    private final int height;
+    private final int ascent;
     // TeX version, once its artwork has arrived (immutable from then on)
     private volatile TexArtwork texArt;
-    private int texWidth, texHeight, texAscent;
-    private float texScale, texTopInset;
+    private int texWidth;
+    private int texHeight;
+    private int texAscent;
+    private float texScale;
+    private float texTopInset;
 
     private InlineFormula(String latex, int size) {
         this.latex = latex;
@@ -110,14 +124,19 @@ public final class InlineFormula implements FormulaObject {
     // TeX artwork if it is ready (asking queues it otherwise); sizes it to this text size once
     private TexArtwork tex() {
         TexArtwork known = texArt;
-        if (known != null) return known;
+        if (known != null) {
+            return known;
+        }
         TexArtwork art = tex.artwork(latex);
-        if (art == null) return null;
+        if (art == null) {
+            return null;
+        }
         synchronized (this) {
             if (texArt == null) {
                 // the artwork is set at 10pt: scale it to this text size
                 float scale = size / 10f;
-                double w = art.width() * BP_PER_PT * scale, h = art.height() * BP_PER_PT * scale;
+                double w = art.width() * BP_PER_PT * scale;
+                double h = art.height() * BP_PER_PT * scale;
                 double d = art.depth() * BP_PER_PT * scale;
                 texWidth = Math.max(1, (int) Math.ceil(w));
                 texAscent = (int) Math.ceil(h);
@@ -130,29 +149,71 @@ public final class InlineFormula implements FormulaObject {
         }
     }
 
-    @Override public String latex() { return latex; }
-    @Override public FormulaObject withLatex(String newLatex) { return of(newLatex.strip(), size); }
-    @Override public pdf_editor.domain.PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
+    @Override
+    public String latex() {
+        return latex;
+    }
+
+    @Override
+    public FormulaObject withLatex(String newLatex) {
+        return of(newLatex.strip(), size);
+    }
+
+    @Override
+    public pdf_editor.domain.PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
         return pdf_editor.domain.PdfDocument.NoteSpan.formula(latex, size, fontFamily);
     }
-    @Override public InlineObject zoomed(int size, double zoom) { return of(latex, size); }
+
+    @Override
+    public InlineObject zoomed(int size, double zoom) {
+        return of(latex, size);
+    }
+
     /** Something can draw it: TeX, or JLaTeXMath. */
-    public boolean typeset() { return tex() != null || icon != null; }
+    public boolean typeset() {
+        return tex() != null || icon != null;
+    }
+
     /** Drawn by the real TeX engine (rather than JLaTeXMath or the red fallback). */
-    public boolean byTex() { return tex() != null; }
-    @Override public int getIconWidth() { return tex() != null ? texWidth : width; }
-    @Override public int getIconHeight() { return tex() != null ? texHeight : height; }
+    public boolean byTex() {
+        return tex() != null;
+    }
+
+    @Override
+    public int getIconWidth() {
+        return tex() != null ? texWidth : width;
+    }
+
+    @Override
+    public int getIconHeight() {
+        return tex() != null ? texHeight : height;
+    }
+
     /** Height above the baseline. */
-    @Override public int ascent() { return tex() != null ? texAscent : ascent; }
+    @Override
+    public int ascent() {
+        return tex() != null ? texAscent : ascent;
+    }
+
     /** Below the baseline. */
-    public int descent() { return getIconHeight() - ascent(); }
+    public int descent() {
+        return getIconHeight() - ascent();
+    }
+
     /** For Swing's row layout: the baseline lies this fraction down the icon (rounds back to {@link #ascent}). */
-    @Override public float alignment() { return Math.min(1f, (ascent() + 0.5f) / getIconHeight()); }
+    @Override
+    public float alignment() {
+        return Math.min(1f, (ascent() + 0.5f) / getIconHeight());
+    }
 
     /** Draw with the top-left corner at (x, y). */
-    @Override public void paintIcon(Component c, Graphics g, int x, int y) { paint((Graphics2D) g, x, y); }
+    @Override
+    public void paintIcon(Component c, Graphics g, int x, int y) {
+        paint((Graphics2D) g, x, y);
+    }
 
-    @Override public void paint(Graphics2D g, float x, float top) {
+    @Override
+    public void paint(Graphics2D g, float x, float top) {
         TexArtwork art = tex();
         if (art != null) {
             art.paint(g, x, top + texTopInset, texScale);
@@ -169,12 +230,18 @@ public final class InlineFormula implements FormulaObject {
                 c.setColor(BROKEN);
                 c.drawString(latex, 0, ascent);
             }
-        } finally { c.dispose(); }
+        } finally {
+            c.dispose();
+        }
     }
 
     private static FontMetrics metrics(Font font) {
         BufferedImage scratch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = scratch.createGraphics();
-        try { return g.getFontMetrics(font); } finally { g.dispose(); }
+        try {
+            return g.getFontMetrics(font);
+        } finally {
+            g.dispose();
+        }
     }
 }

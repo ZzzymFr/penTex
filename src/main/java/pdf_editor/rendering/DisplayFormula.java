@@ -53,49 +53,90 @@ public final class DisplayFormula implements FormulaObject {
         return new DisplayFormula(span.math(), span.structure(), span.number(), span.size(), span.fontFamily(), 1.0);
     }
 
-    public Structure kind() { return kind; }
-    public boolean numbered() { return kind.isNumbered(); }
+    public Structure kind() {
+        return kind;
+    }
+
+    public boolean numbered() {
+        return kind.isNumbered();
+    }
+
     /** Its equation number as printed, e.g. "(3)"; empty when unnumbered or not numbered yet. */
-    public String label() { return numbered() && number != null ? "(" + number + ")" : ""; }
+    public String label() {
+        return numbered() && number != null ? "(" + number + ")" : "";
+    }
 
-    private int room() { return Math.round(size * 0.5f); }
+    private int room() {
+        return Math.round(size * 0.5f);
+    }
 
-    @Override public String latex() { return latex; }
-    @Override public FormulaObject withLatex(String newLatex) {
+    @Override
+    public String latex() {
+        return latex;
+    }
+
+    @Override
+    public FormulaObject withLatex(String newLatex) {
         return new DisplayFormula(newLatex.strip(), kind, number, size, family, zoom);
     }
-    // sizes follow the formula, which changes once TeX's version arrives
-    @Override public int getIconWidth() { return Math.max(1, (int) (COLUMN * zoom)); }
-    @Override public int getIconHeight() { return room() + formula.getIconHeight() + room(); }
-    @Override public int ascent() { return room() + formula.ascent(); }
-    /** Drawn by the real TeX engine. */
-    public boolean byTex() { return formula.byTex(); }
 
-    @Override public void paint(Graphics2D g, float x, float top) {
+    // sizes follow the formula, which changes once TeX's version arrives
+    @Override
+    public int getIconWidth() {
+        return Math.max(1, (int) (COLUMN * zoom));
+    }
+
+    @Override
+    public int getIconHeight() {
+        return room() + formula.getIconHeight() + room();
+    }
+
+    @Override
+    public int ascent() {
+        return room() + formula.ascent();
+    }
+
+    /** Drawn by the real TeX engine. */
+    public boolean byTex() {
+        return formula.byTex();
+    }
+
+    @Override
+    public void paint(Graphics2D g, float x, float top) {
         int width = getIconWidth();
         formula.paint(g, x + Math.max(0, (width - formula.getIconWidth()) / 2f), top + room());
         String label = label();
-        if (label.isEmpty()) return;
+        if (label.isEmpty()) {
+            return;
+        }
         Graphics2D c = (Graphics2D) g.create();
         try {
             c.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             c.setColor(InlineFormula.INK);
             c.setFont(numberFont);
             c.drawString(label, x + width - metrics(numberFont).stringWidth(label), top + ascent());
-        } finally { c.dispose(); }
+        } finally {
+            c.dispose();
+        }
     }
 
-    @Override public PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
+    @Override
+    public PdfDocument.NoteSpan span(int size, String fontFamily, boolean bold, boolean italic) {
         return PdfDocument.NoteSpan.display(latex, kind, size, fontFamily).withNumber(numbered() ? number : null);
     }
 
-    @Override public InlineObject zoomed(int size, double zoom) {
+    @Override
+    public InlineObject zoomed(int size, double zoom) {
         return new DisplayFormula(latex, kind, number, size, family, zoom);
     }
 
     private static FontMetrics metrics(Font font) {
         BufferedImage scratch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = scratch.createGraphics();
-        try { return g.getFontMetrics(font); } finally { g.dispose(); }
+        try {
+            return g.getFontMetrics(font);
+        } finally {
+            g.dispose();
+        }
     }
 }
