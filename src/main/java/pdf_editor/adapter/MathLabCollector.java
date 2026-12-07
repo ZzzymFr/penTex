@@ -126,7 +126,7 @@ public final class MathLabCollector {
             if (incoming == null || original == null) {
                 continue;
             }
-            BufferedImage displayed = rendering.TransparentArtwork.removeWhiteMatte(original);
+            BufferedImage displayed = WhiteMatteNormalizer.removeWhiteMatte(original);
             if (displayed.getWidth() != incoming.getWidth() || displayed.getHeight() != incoming.getHeight()) {
                 continue;
             }
