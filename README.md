@@ -2,10 +2,10 @@
 
 Write maths by hand. penTex reads the ink with the team's own handwriting-recognition network, then calculates it, graphs it, and collects the results into a PDF. It is a Java Swing desktop application built for CSC207 (Software Design), Fall 2026.
 
-**Design at a glance** (details in [Clean Architecture, SOLID and Design Patterns](#clean-architecture-solid-and-design-patterns)):
+**Design at a glance** (details in [Clean Architecture and SOLID](#clean-architecture-and-solid) and [Design Patterns](#design-patterns)):
 - **Clean Architecture.** Each feature is split into entities, use-case interactors with input and output boundaries, controllers, presenters with view models, and gateways. Concrete classes are wired in one composition root (`app`). An import scan confirms that no entity or use-case package depends on Swing, the views, the adapters or the data-access code.
 - **SOLID.** Interactors depend only on interfaces they own. New behaviour is added by new classes rather than edits: the integral route was placed in front of the evaluator, canvas tools are pluggable, and undo steps are commands. One small boundary per popup check.
-- **Design patterns.** Observer, Strategy, Factory, Builder, Adapter and Facade, plus Command, Memento, Visitor, Decorator and Interpreter. Each one is tied to specific classes below.
+- **Design patterns.** Nine patterns **beyond the six from the course notes**, each fixing a real problem: Command, Memento, Visitor, Chain of Responsibility, Decorator, Template Method, Interpreter + Composite, Null Object and Singleton. The six course-notes patterns are used too: Observer, Strategy, Factory, Builder, Adapter and Façade.
 
 ---
 
@@ -356,7 +356,7 @@ Core domain objects (no Swing or file dependencies). Fields are the actual insta
 
 ---
 
-## Clean Architecture, SOLID and Design Patterns
+## Clean Architecture and SOLID
 
 ### Layers
 
@@ -408,35 +408,308 @@ Because interactors only see interfaces, the tests replace the outer layers with
 | **I**nterface segregation | Each popup check has its own one-method boundary (`CalculateCheckInputBoundary.canCalculate`, `GraphCheckInputBoundary`, …). `PdfExportInteractor` depends on separate `PdfExportGateway` and `PdfPreviewGateway` interfaces, even though one adapter implements both. `NewtonHttp` has a single `get(URI)`. |
 | **D**ependency inversion | Interactors own the interfaces they depend on (`FunctionDataAccessInterface`, `AntiderivativeGateway`, `HistoryRepository`, `CanvasRepository`, `PdfDocumentRepository`), and the outer layers implement them. The canvas depends on the `FormulaRecognizer` port, and `Main` injects `VitalMiniFormulaRecognizer`. Presenters and collectors use the `UiThread` port instead of Swing. `PdfStudioLauncher` receives all its collaborators through its constructor. |
 
-### Design patterns
-
-Patterns from the course:
-
-| Pattern | Classes | What it does here |
-|---|---|---|
-| **Observer** | `MathLabViewModel`, `GraphViewModel`, `PhaseViewModel`, `HistoryViewModel` (`PropertyChangeSupport`); `HistoryInteractor.onChange`; `DrawingCanvas` ink, graph and formula listeners | Presenters update view models, and `AnswerWorker`, `GraphCard` and `HistoryPanel` redraw when notified. Canvas edits notify the save-state indicator and PDF studio. |
-| **Strategy** | `CanvasTool` → `PenTool`, `EraserTool`, `SelectionTool`; `TexTypesetter` → `PdfTexTypesetter` or `TexTypesetter.NONE` | The canvas forwards each mouse gesture to the active tool (the interface's javadoc names the pattern). `InlineFormula.useTex` swaps PDF formula typesetting between pdfTeX and JLaTeXMath. |
-| **Factory** | `GraphModule.newGraphSession`, `GraphModule.phaseSessions` (`Supplier<GraphSession>` / `Supplier<PhaseSession>`); `PdfStudioLauncher.create`; `IntegrateOutputData.indefinite` / `definite` | Each graph or phase card gets a freshly built controller → interactor → presenter → view-model set, so cards never share state. |
-| **Builder** | `StackedAppBuilder` | `new StackedAppBuilder().setFormulaRecognizer(...).build()` assembles the whole window. |
-| **Adapter** | `VitalMiniFormulaRecognizer`, `NewtonAntiderivativeGateway` + `JdkNewtonHttp`, `PdfBoxOutputAdapter`, `SwingUiThread`, `DrawingCanvasSnapshotAdapter` | Each wraps a library or framework (DJL model, Newton REST API, PDFBox, the Swing event thread, the canvas) behind an interface the inner layers own. |
-| **Facade** | `PdfStudioLauncher` (implements `Us4InputBoundary`), `SharedCanvas` | `PdfStudioLauncher` is the board's single entry point to the PDF studio (material store, collector, editor controller, History). `SharedCanvas` gives pages a small capture / recognize / show-answer / show-graph API over `DrawingCanvas`. |
-
-Further patterns:
-
-| Pattern | Classes | What it does here |
-|---|---|---|
-| **Command** | `use_case.command.Command`, `CommandHistory` (invoker, 100 steps); `DrawStrokeCommand`, `EraseCommand`, `ClearCanvasCommand`, `SelectionEditCommand`, `PictureEditCommand`, `ZoomCommand`, `ResetViewCommand` | Every canvas change is a command, which gives undo/redo. |
-| **Memento** | `CanvasMemento`, `CanvasMementoOriginator` (implemented inside `DrawingCanvas`) | Edit commands keep an opaque snapshot of the canvas content to restore on undo. |
-| **Visitor** | `NodeVisitor` (`SymbolicDerivative` converter, `RationalityCheck`, `WrittenElements`, `NoiseScale`), `ValueVisitor` (`ValueRounder`, `ApproximateDigits`, `NoiseFilter`, `OutputDataMapper`), `PlotVisitor` (`PlotLookup`, `PlotPublisher`) | Operations on expression trees, values and plots are added without changing those class hierarchies. |
-| **Decorator** | `NoiseFreeOutput` (wraps an `EvaluateOutputBoundary`), `IntegralCalculateCheck` (wraps a `CalculateCheckInputBoundary`), `IntegralRouter` (wraps an `EvaluateInputBoundary`) | Each implements the same interface as the object it wraps and adds one behaviour: noise filtering, integral detection, or integral routing. |
-| **Interpreter / Composite** | `Node` and its 15 subclasses, `Context` | The parsed expression is a tree of nodes. Each node evaluates itself in a `Context` (variables, user functions, $`\pm`$ branch, step budget). |
-
 ### Known deviations
 
 - Handwriting recognition (UC1) has no interactor: the view calls the `FormulaRecognizer` port directly.
 - The popup checks return a `boolean` straight to the view instead of going through a presenter.
 - Some adapters hold UI state. For example, `PdfEditorController` keeps the page selection.
-- Several Swing classes are still large: `DrawingCanvas` (1,437 lines), `BoardWindow` (958) and `AnswerCanvasPage` (859).
+- Several Swing classes are still large: `DrawingCanvas` (1,615 lines), `BoardWindow` (1,105) and `AnswerCanvasPage` (899).
+
+---
+
+## Design Patterns
+
+> **Course requirement.** For full marks on design patterns, the team must implement at least one pattern that is **not** one of the six from the course notes (Observer, Strategy, Factory, Builder, Adapter, Façade), and only where it solves a problem the project actually has.
+
+penTex implements **nine patterns beyond the course notes**. Each was introduced to fix a concrete problem that is visible in the code or the Git history. The table gives the problem, the fix and the evidence, and the sections after it show the code. The clearest examples are named in the code itself: Command and Memento in their javadoc, Visitor in the interfaces `NodeVisitor`, `ValueVisitor` and `PlotVisitor`. The six course-notes patterns are used as well; they are summarized at the end of this section.
+
+### Patterns beyond the course notes: the problem each one solves
+
+| # | Pattern | The problem we actually had | How the pattern fixes it | Introduced by | Evidence |
+|---|---|---|---|---|---|
+| 1 | **Command** | Undo/redo lived inside the 2,610-line `DrawingCanvas` as two snapshot stacks plus 10 scattered `saveForUndo()` calls, and zooming or resetting the view could not be undone. | Every canvas change is a `Command` object run by one `CommandHistory`. Zoom and Reset view are now undoable, and the notches of one wheel gesture merge into a single step (`ZoomCommand.mergeWith`). | RAY | `a2b4137`; javadoc of `Command` and `CommandHistory` |
+| 2 | **Memento** | Undo must put the canvas content back without the commands knowing the canvas internals. It must also keep an answer that the background worker placed after the edit. | `CanvasEditCommand` stores opaque `CanvasMemento`s taken from a `CanvasMementoOriginator`, which the canvas implements. | RAY | `a2b4137`; javadoc of `CanvasMemento` and `CanvasEditCommand` |
+| 3 | **Visitor** | The calculator has 15 `Node` classes and 5 `Value` classes. Each new operation (symbolic $`\frac{d}{dx}`$, noise estimates, rounding, mapping to output data) would mean either an `instanceof` chain or a new method in every class. | `NodeVisitor`, `ValueVisitor` and `PlotVisitor`: one visitor class per operation. Adding a node type is a compile error until every visitor handles it. | Haoxiang (node, value), RAY (plot) | `4e2dbfe`; `37dc4b7` ("value visitor instead of instanceof chain"); `efaf8ae` |
+| 4 | **Chain of Responsibility** | (a) Integrals need the Newton API, while the finished, tested evaluator handles everything else locally. (b) Ridders' numeric derivative stops at about 9 digits, but the exact derivative cannot always be formed. | (a) `IntegralRouter` and `IntegralCalculateCheck` sit in front of the evaluator and the Calculate check, and pass on anything that is not an integral. (b) `FallbackDerivative` tries `ExactDerivative`, then `NumericDerivative`. | RAY (a); Haoxiang (b) | `09de531` ("router in front of evaluate"); `b6a8ba5` ("written formula first, ridders only when it cant, so no 9 digit cut") |
+| 5 | **Decorator** | Floating-point noise left tiny non-zero roots where the true answer is 0, and the clean-up lived in the answer formatter. | `NoiseFreeOutput` wraps any `EvaluateOutputBoundary`, forwards every call, and sets roots and interval ends below $`10^{-12}`$ to 0. | Haoxiang | `65f4a29` ("…go out as 0 from the use case now, not the formatter") |
+| 6 | **Template Method** | The phase-portrait card needed the same floating-card behaviour as the graph card: move, resize, buttons, click vs. drag. | `PlotCard` fixes that skeleton and calls abstract hooks filled in by `GraphCard` and `PhaseCard`. `PopupCardTool` does the same for the Graph and Phase Portrait popup buttons. | RAY | `dd765c6` ("pull the card shell out of GraphCard"), then `8b4d729` added `PhaseCard extends PlotCard` eight minutes later; `3829900` ("shared card tool base") |
+| 7 | **Interpreter + Composite** | Handwritten LaTeX ranges from arithmetic to sums, limits and logic, with variables, user functions and $`\pm`$ branches. | `MathParser` builds a `Node` tree, and each node evaluates itself in a `Context`. | Haoxiang | `11ca340` ("expr tree + MathParser") |
+| 8 | **Null Object** | pdfTeX is bundled only for macOS and Windows, so the PDF editor must also work without a TeX engine. | `TexTypesetter.NONE` is the default and keeps every formula on JLaTeXMath, so callers never check for null. | Frank | `8e96695` |
+| 9 | **Singleton** | There is exactly one Swing event thread, and presenters must post work to it without depending on Swing. | `SwingUiThread.INSTANCE` (private constructor) implements the `UiThread` port. | RAY | `a2b4137` |
+
+"Introduced by" is the author of the commit that first added the pattern's core class, or that turned existing code into the pattern. Later edits are not listed.
+
+### 1–2. Command + Memento: undo and redo on the canvas
+
+**Problem.** Before the 2026-11-27 refactor, undo was hand-written inside `DrawingCanvas`: two `Deque<Snapshot>` stacks plus a `saveForUndo()` call in each of 10 editing paths. Zoom and Reset view were not undoable. Edits can also finish later than they start: an answer from the background worker, or the rest of an eraser drag.
+
+**Solution.** `DrawingCanvas` now runs every change through one `CommandHistory` (the invoker, bounded to 100 steps):
+- **Content commands** (`DrawStrokeCommand`, `EraseCommand`, `ClearCanvasCommand`, `SelectionEditCommand`, `PictureEditCommand`) extend `CanvasEditCommand`. Executing one takes a `CanvasMemento` from the `CanvasMementoOriginator` and then runs the action. Undo first saves the current state, which keeps anything that arrived after the edit for redo, and then restores the earlier memento.
+- **Viewport commands** (`ZoomCommand`, `ResetViewCommand`) extend `ViewportCommand`.
+- **The memento is opaque.** Only the canvas that created it can read it. Commands depend on the `CanvasMementoOriginator` port, not on Swing.
+
+```java
+// interface_adapter/canvas/CanvasEditCommand.java
+@Override
+public final void execute() {
+    before = canvas.captureState();
+    action.run();
+}
+
+// view/DrawingCanvas.java
+commands.execute(new ClearCanvasCommand(contentState, this::removeEverything));
+```
+
+```mermaid
+classDiagram
+    direction LR
+    class Command
+    <<interface>> Command
+    class CanvasMementoOriginator
+    <<interface>> CanvasMementoOriginator
+    class CanvasMemento
+    <<interface>> CanvasMemento
+    class CanvasEditCommand
+    <<abstract>> CanvasEditCommand
+    Command : +execute()
+    Command : +undo()
+    Command : +redo()
+    CommandHistory : +execute(Command)
+    CommandHistory : +undo() boolean
+    CommandHistory : +redo() boolean
+    CanvasMementoOriginator : +captureState() CanvasMemento
+    CanvasMementoOriginator : +restoreState(CanvasMemento)
+    DrawingCanvas --> CommandHistory : invoker
+    CommandHistory o-- Command : undo / redo stacks
+    CanvasEditCommand ..|> Command
+    ViewportCommand ..|> Command
+    DrawStrokeCommand --|> CanvasEditCommand
+    EraseCommand --|> CanvasEditCommand
+    ClearCanvasCommand --|> CanvasEditCommand
+    SelectionEditCommand --|> CanvasEditCommand
+    PictureEditCommand --|> CanvasEditCommand
+    ZoomCommand --|> ViewportCommand
+    ResetViewCommand --|> ViewportCommand
+    CanvasEditCommand --> CanvasMementoOriginator : receiver
+    CanvasEditCommand --> CanvasMemento : before / after
+    DrawingCanvas ..> CanvasMementoOriginator : implements (inner class)
+```
+
+**Why it helps.** A new undoable action is one new command class; `CommandHistory` does not change (Open/Closed).
+
+### 3. Visitor: operations over trees, values and plots
+
+**Problem.** Commit `37dc4b7` replaced an `instanceof` chain over value types with a visitor. The same issue applied to the 15 expression-node types, which several operations need to walk besides evaluation.
+
+| Visitor interface | Implementations | Used for |
+|---|---|---|
+| `NodeVisitor<R>` | `Converter` (in `SymbolicDerivative`), `RationalityCheck`, `WrittenElements`, `Scale` / `Support` (in `NoiseScale`) | Symbolic $`\frac{d}{dx}`$ (`Converter`), whether a formula is rational from its shape (`RationalityCheck`), the elements of a written set $`\{\dots\}`$ (`WrittenElements`), and how large floating-point noise can get (`NoiseScale`) |
+| `ValueVisitor<R>` | `ValueRounder`, `ApproximateDigits`, `NoiseFilter`, `FromValue` (in `OutputDataMapper`) | Rounding, significant digits, noise removal, and turning entity values into output data for the presenter |
+| `PlotVisitor<T>` | `PlotLookup`, an anonymous visitor in `PlotPublisher` | Coordinate lookups on any plot kind, and publishing any `Plot` as output data |
+
+```java
+// entity/node/NodeVisitor.java
+// one method per node type, new node = compile error till each visitor decides
+public interface NodeVisitor<R> {
+    R visitBinary(BinaryNode node);
+    R visitCall(CallNode node);
+    R visitDerivative(DerivativeNode node);
+    // … one method for each of the 15 node types
+}
+
+// entity/symbolic/SymbolicDerivative.java
+private final NodeVisitor<Expr> outsideDerivative = new Converter(false);
+```
+
+```mermaid
+classDiagram
+    direction LR
+    class Node
+    <<abstract>> Node
+    class NodeVisitor
+    <<interface>> NodeVisitor
+    Node : +evaluate(Context) Value
+    Node : +accept(NodeVisitor) R
+    NodeVisitor : +visitBinary(BinaryNode) R
+    NodeVisitor : +visitNumber(NumberNode) R
+    NodeVisitor : +visitVariable(VariableNode) R
+    NodeVisitor : +visitSeries(SeriesNode) R
+    BinaryNode --|> Node
+    NumberNode --|> Node
+    VariableNode --|> Node
+    SeriesNode --|> Node
+    Node ..> NodeVisitor : accept calls visitX(this)
+    Converter ..|> NodeVisitor
+    RationalityCheck ..|> NodeVisitor
+    WrittenElements ..|> NodeVisitor
+    SymbolicDerivative *-- Converter
+```
+
+**Why it helps.** The `Node`, `Value` and `Plot` classes stay small. A new operation is a new visitor, and the entity classes do not change.
+
+### 4. Chain of Responsibility: handle it, or pass it on
+
+**Problem.**
+- *Integrals.* Integration needs an external API, while the local evaluator was already finished and tested. The popup's Calculate check also rejected integrals.
+- *Derivatives at a point.* The numeric (Ridders) method alone cut answers to about 9 digits.
+
+**Solution.** Each handler implements the same interface as the next one. It deals with the request if it can, and otherwise passes it on.
+- `IntegralRouter` sits in front of `EvaluateInteractor`: integrals go to `IntegrateInteractor`, and everything else is passed on unchanged.
+- `IntegralCalculateCheck` sits in front of `CalculateCheckInteractor`, so the popup offers Calculate for integrals.
+- `FallbackDerivative` tries the exact symbolic derivative first and uses the numeric one only when it cannot.
+
+```java
+// use_case/integrate/IntegralRouter.java
+if (IntegralParser.isIntegral(latex)) {
+    integrate.execute(new IntegrateInputData(latex));
+} else {
+    everythingElse.execute(inputData);
+}
+
+// entity/symbolic/Derivatives.java
+private static final PointDerivative STANDARD =
+        new FallbackDerivative(new ExactDerivative(), new NumericDerivative());
+```
+
+```mermaid
+classDiagram
+    direction LR
+    class EvaluateInputBoundary
+    <<interface>> EvaluateInputBoundary
+    class IntegrateInputBoundary
+    <<interface>> IntegrateInputBoundary
+    class CalculateCheckInputBoundary
+    <<interface>> CalculateCheckInputBoundary
+    class PointDerivative
+    <<interface>> PointDerivative
+    EvaluateController --> EvaluateInputBoundary
+    IntegralRouter ..|> EvaluateInputBoundary
+    EvaluateInteractor ..|> EvaluateInputBoundary
+    IntegralRouter --> IntegrateInputBoundary : integrals
+    IntegralRouter --> EvaluateInputBoundary : everything else
+    IntegrateInteractor ..|> IntegrateInputBoundary
+    IntegralCalculateCheck ..|> CalculateCheckInputBoundary
+    CalculateCheckInteractor ..|> CalculateCheckInputBoundary
+    IntegralCalculateCheck --> CalculateCheckInputBoundary : everything else
+    FallbackDerivative ..|> PointDerivative
+    ExactDerivative ..|> PointDerivative
+    NumericDerivative ..|> PointDerivative
+    FallbackDerivative --> PointDerivative : first, then second
+```
+
+**Why it helps.** Integral support was added without editing `EvaluateInteractor` or `CalculateCheckInteractor` (Open/Closed). `EvaluateController` still sees a single `EvaluateInputBoundary` (Liskov).
+
+### 5. Decorator: `NoiseFreeOutput`
+
+**Problem.** Floating-point noise left tiny non-zero roots and interval ends where the answer is really 0, and this was patched in the formatter.
+
+**Solution.** `EvaluateInteractor` wraps whatever presenter it receives: `this.presenter = new NoiseFreeOutput(presenter);`. `NoiseFreeOutput` implements `EvaluateOutputBoundary` and forwards every call. On the way through, it sets solutions, interval ends and excluded values below $`10^{-12}`$ to 0. Two distinct tiny values side by side are kept, because they are real. The presenter is unchanged.
+
+### 6. Template Method: shared skeletons, specialised steps
+
+**Problem.** When phase portraits were added, their cards needed exactly the same shell as graph cards, and their popup button needed the same logic as the Graph button.
+
+**Solution.**
+- **`PlotCard`** owns the card shell: dragging the header, resizing from the corner, the buttons, the mouse wheel and double-click-to-home. It calls abstract hooks (`paintCard`, `plotDragged`, `plotClicked`, `hover`, `wheel`, `resetView`), which `GraphCard` (pan, rotate, trace) and `PhaseCard` (pin solutions) fill in.
+- **`PopupCardTool<K>`** holds the shared popup-button logic. `PopupGraphing` and `PopupPhasePortrait` supply `newLive(kit)`, which is also a factory method, and the `Live.execute` / `error` steps.
+
+### 7. Interpreter + Composite: the calculator
+
+**Problem.** The calculator must evaluate whatever LaTeX is recognized, from `2+3=` to sums, limits and logic, with variables, user functions and $`\pm`$ branches, and without running forever.
+
+**Solution.** `MathParser` builds a tree of `Node` objects:
+- leaves such as `NumberNode` and `VariableNode`;
+- composites such as `BinaryNode` (`left`, `right`), `RelationNode` (`operands`) and `SeriesNode` (`lower`, `upper`, `body`).
+
+Every node interprets itself with `evaluate(Context)`. `Context` carries the variables, the user functions, the $`\pm`$ branch and the 3,000,000-step work budget.
+
+### 8–9. Null Object and Singleton
+
+- **Null Object.** pdfTeX is bundled only for macOS and Windows. `TexTypesetter.NONE` ("No engine: every formula stays with JLaTeXMath") is the default in `InlineFormula`, so the PDF editor works without a TeX engine and never checks for null.
+- **Singleton.** There is one Swing event thread. `SwingUiThread` has a private constructor and a single `public static final SwingUiThread INSTANCE`, which the composition root passes wherever the `UiThread` port is needed.
+
+### Patterns from the course notes (also used)
+
+| Pattern | Key classes | Role in penTex | Introduced by |
+|---|---|---|---|
+| **Observer** | `CanvasEvents`; `MathLabViewModel`, `GraphViewModel`, `PhaseViewModel`, `HistoryViewModel`; `HistoryInteractor.onChange` | Canvas, view-model and History changes notify subscribers. This is how the presenter → view step works. | Haoxiang, RAY, Eric |
+| **Strategy** | `CanvasTool` (`PenTool`, `EraserTool`, `SelectionTool`); `PointDerivative`; `TexTypesetter` | Swappable drawing tools, derivative methods and formula typesetters | RAY; Haoxiang; Frank |
+| **Factory / Factory Method** | `GraphModule.newGraphSession`, `GraphModule.phaseSessions`; `PopupCardTool.newLive`; `PdfStudioLauncher.create` | A fresh controller → interactor → presenter → view-model stack for every graph card | RAY |
+| **Builder** | `StackedAppBuilder` | Assembles the main window | RAY (created), extended by Eric and Haoxiang |
+| **Adapter** | `VitalMiniFormulaRecognizer`, `NewtonAntiderivativeGateway`, `PdfBoxOutputAdapter`, `SwingUiThread`, `DrawingCanvasSnapshotAdapter` | Wraps DJL, the Newton REST API, PDFBox, Swing and the canvas behind ports owned by the inner layers | Haoxiang; RAY; Eric; RAY; Eric |
+| **Facade** | `PdfStudioLauncher`, `SharedCanvas` | Single, simple entry points to the PDF studio and to the canvas | Eric; RAY |
+
+#### Strategy
+
+- **Drawing tools.** `CanvasTool` has three implementations: `PenTool`, `EraserTool` and `SelectionTool`. `CanvasInput` forwards every gesture to `canvas.activeTool()`, so choosing a tool in the toolbar only changes which object answers.
+- **Derivative at a point.** `PointDerivative` has two implementations. `ExactDerivative` evaluates the symbolic derivative of the written formula; `NumericDerivative` uses Ridders' method on samples.
+- **Typesetting PDF formulas.** `TexTypesetter` is either `PdfTexTypesetter` (bundled pdfTeX) or `TexTypesetter.NONE`. `InlineFormula.useTex(...)` chooses one at start-up.
+
+```java
+// view/drawing/CanvasInput.java — the router only knows the interface
+canvas.activeTool().press(e);
+
+```
+
+```mermaid
+classDiagram
+    direction LR
+    class CanvasTool
+    <<interface>> CanvasTool
+    class PointDerivative
+    <<interface>> PointDerivative
+    CanvasTool : +press(MouseEvent)
+    CanvasTool : +drag(MouseEvent)
+    CanvasTool : +release(MouseEvent)
+    PointDerivative : +at(body, variable, order, context) double[]
+    CanvasInput --> CanvasTool : activeTool()
+    PenTool ..|> CanvasTool
+    EraserTool ..|> CanvasTool
+    SelectionTool ..|> CanvasTool
+    ExactDerivative ..|> PointDerivative
+    NumericDerivative ..|> PointDerivative
+```
+
+#### Observer
+
+- **Canvas events.** `CanvasEvents` holds the listeners for formula, ink, view and graph events. In its own words, the canvas announces events there and recognition, the toolbar, saving and the PDF studio subscribe without the canvas knowing who they are. For example: `drawing.addInkChangeListener(board::scheduleSaveStateRefresh);`.
+- **View models.** `MathLabViewModel`, `GraphViewModel`, `PhaseViewModel` and `HistoryViewModel` wrap `PropertyChangeSupport`. Presenters set state and fire a change; `AnswerWorker`, `GraphCard` and `HistoryPanel` listen. This is how the Clean Architecture presenter → view step is implemented.
+- **History.** `HistoryInteractor.onChange` notifies `HistoryBoardPresenter` (`history.onChange(() -> ui.later(this::refresh));`).
+
+#### Factory
+
+`GraphModule.newGraphSession()` builds a complete use-case stack on every call: `GraphViewModel`, `InMemoryGraphSessionDataAccessObject`, `GraphPresenter`, `GraphFunctionInteractor`, `ExploreGraphInteractor` and both controllers. The view receives it as a `Supplier<GraphSession>` and calls it once per card, so several graphs stay live without sharing state. `GraphModule.phaseSessions(...)` does the same for phase portraits. `PdfStudioLauncher.create(...)` is a static factory for the PDF studio's default wiring.
+
+#### Builder
+
+```java
+// app/Main.java
+frame = new StackedAppBuilder()
+        .setFormulaRecognizer(new VitalMiniFormulaRecognizer(model))
+        .build();
+```
+
+#### Adapter
+
+| Adapter | Adapts | To the port |
+|---|---|---|
+| `VitalMiniFormulaRecognizer` | the DJL / TorchScript model `vital_mini` | `FormulaRecognizer` |
+| `NewtonAntiderivativeGateway` + `JdkNewtonHttp` | the Newton REST API over `java.net.http` | `AntiderivativeGateway` (`NewtonHttp`) |
+| `PdfBoxOutputAdapter` | Apache PDFBox (`PdfExporter`) | `PdfExportGateway`, `PdfPreviewGateway` |
+| `SwingUiThread` | the Swing event thread | `UiThread` |
+| `DrawingCanvasSnapshotAdapter` | the Swing `DrawingCanvas` | `CanvasSnapshotGateway` |
+
+#### Facade
+
+- **`PdfStudioLauncher`** implements `Us4InputBoundary`. It is the board's only entry point to the PDF studio, hiding the material store, the collector, the editor controller and History behind methods such as `addCalculationWithSource`, `addGraph` and `synchronizeCanvas`.
+- **`SharedCanvas`** gives every page a small API (capture a formula, recognize it, show an answer, show a graph) in front of the much larger `DrawingCanvas` and the recognizer.
+
+### Architectural patterns
+
+- **Repository:** `HistoryRepository`, `CanvasRepository`, `PdfDocumentRepository`.
+- **Gateway:** `AntiderivativeGateway`, `PdfExportGateway`, `PdfPreviewGateway`, `CanvasSnapshotGateway`.
+- **Presenter + view model:** each use case's presenter writes to its view model, and the view observes it.
+- **Dependency injection through constructors**, with a single composition root in `app` (see [Clean Architecture and SOLID](#clean-architecture-and-solid)).
 
 ---
 
@@ -789,7 +1062,7 @@ The app ships with trained weights, so this is only needed to change the model. 
 | `src/neutral network` | Python training, data preparation, export and tests |
 | `tex-engine` | Bundled pdfTeX binaries and a minimal `texmf` tree |
 
-Architecture, SOLID and design patterns are covered in [their own section](#clean-architecture-solid-and-design-patterns).
+Architecture and SOLID are covered in [Clean Architecture and SOLID](#clean-architecture-and-solid), and patterns in [Design Patterns](#design-patterns).
 
 ### Known limitations
 
